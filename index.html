@@ -211,9 +211,52 @@
 
     .wallet-box strong {
       display: block;
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       color: var(--accent);
       margin-top: 4px;
+    }
+
+    .wallet-box small {
+      display: block;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    .fx-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+    }
+
+    .fx-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fx-inline input {
+      width: 105px;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+    }
+
+    .bank-info-box {
+      background: var(--bg-input);
+      border: 1px dashed rgba(34, 211, 238, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
     }
 
     .badge {
@@ -911,7 +954,7 @@
             <label for="ccp-metodo-pago">Método de pago en la app *</label>
             <select id="ccp-metodo-pago" required>
               <option value="Wallet MultiFix">Wallet MultiFix</option>
-              <option value="Pago Móvil / Transferencia">Pago Móvil / Transferencia</option>
+              <option value="Pago Móvil / Transferencia">Pago Móvil / Transferencia (VES)</option>
               <option value="USDC / USDT">USDC / USDT</option>
             </select>
           </div>
@@ -1308,12 +1351,24 @@
       </div>
     </section>
 
-    <!-- VISTA 4: PANEL PRIVADO DE HISTORIAL, RECARGAS, RETIROS Y WALLETS -->
+    <!-- VISTA 4: PANEL PRIVADO DE HISTORIAL, RECARGAS, RETIROS Y WALLETS (USD + VES) -->
     <section id="view-historial" class="view">
       <div class="card card-highlight">
-        <span class="badge">Wallets MultiFix</span>
+        <span class="badge">Wallets MultiFix · USD y Bolívares (VES)</span>
         <h2 id="titulo-wallets">Billetera de tu cuenta</h2>
-        <p id="subtitulo-wallets">Inicia sesión para ver tu wallet privada o ingresa como Dueño para ver todas las wallets.</p>
+        <p id="subtitulo-wallets">Saldos en USD y equivalente estimado en Bolívares (VES) según tasa configurada.</p>
+
+        <div class="fx-bar">
+          <div>
+            <strong>Tasa de referencia (Bs / USD):</strong>
+            <span class="muted-note" style="display:block;margin-top:2px;">Ajustable para cálculos en bolívares.</span>
+          </div>
+          <div class="fx-inline">
+            <input type="number" id="fx-rate-input" step="0.01" min="1" value="939.55" oninput="actualizarTasaCambio()" />
+            <span class="tag">Bs/USD</span>
+          </div>
+        </div>
+
         <div id="panel-wallets"></div>
       </div>
 
@@ -1321,42 +1376,58 @@
         <span class="badge">Recargar wallet</span>
         <h2>Recarga con Pago Móvil, Transferencia, USDC o USDT</h2>
         <p>
-          Registra tu recarga y pega la referencia bancaria o hash (`tx_hash`) de USDC / USDT.
+          Registra tu operación en <strong>Bolívares (VES)</strong> o <strong>USD</strong> y pega la referencia bancaria o hash (`tx_hash`).
         </p>
 
-        <form id="form-recarga-wallet" onsubmit="registrarRecargaWallet(event)" style="margin-top: 12px;">
+        <div class="bank-info-box" style="margin-top: 10px;">
+          <strong>Datos receptivos de ejemplo (banca nacional / digital):</strong><br/>
+          Pago Móvil / Transferencia: Banesco / Banco de Venezuela · Cédula/RIF · Teléfono · Cuenta receptora.<br/>
+          Las recargas bancarias quedan en estado <strong>pendiente</strong> hasta que el dueño apruebe la referencia.
+        </div>
+
+        <form id="form-recarga-wallet" onsubmit="registrarRecargaWallet(event)" style="margin-top: 10px;">
           <div class="form-row">
             <div class="form-group">
               <label for="topup-method">Método de recarga *</label>
               <select id="topup-method" required onchange="ajustarCamposRecarga()">
-                <option value="pago_movil">Pago Móvil</option>
-                <option value="transferencia">Transferencia</option>
+                <option value="pago_movil">Pago Móvil (VES)</option>
+                <option value="transferencia">Transferencia Bancaria (VES)</option>
                 <option value="usdt">USDT</option>
                 <option value="usdc">USDC</option>
               </select>
             </div>
 
             <div class="form-group">
-              <label for="topup-network">Red o banco emisor *</label>
-              <input type="text" id="topup-network" required placeholder="Ej. Banesco / Polygon / Arbitrum / Tron" />
+              <label for="topup-network">Banco emisor o red *</label>
+              <select id="topup-network" required>
+                <option value="Banesco">Banesco</option>
+                <option value="Banco de Venezuela (BDV)">Banco de Venezuela (BDV)</option>
+                <option value="Mercantil">Mercantil</option>
+                <option value="BBVA Provincial">BBVA Provincial</option>
+                <option value="Bancaribe">Bancaribe</option>
+                <option value="Bancamiga">Bancamiga</option>
+                <option value="Polygon">Polygon (USDC/USDT)</option>
+                <option value="Arbitrum">Arbitrum (USDC/USDT)</option>
+                <option value="Tron (TRC20)">Tron / TRC20 (USDT)</option>
+              </select>
             </div>
           </div>
 
           <div class="form-row">
             <div class="form-group">
-              <label id="topup-amount-curr-label" for="topup-amount-currency">Monto enviado (VES / USD) *</label>
-              <input type="number" id="topup-amount-currency" min="0.01" step="0.01" required placeholder="Ej. 25.00" oninput="autocompletarMontoUsd()" />
+              <label id="topup-amount-curr-label" for="topup-amount-currency">Monto enviado (Bs / VES) *</label>
+              <input type="number" id="topup-amount-currency" min="0.01" step="0.01" required placeholder="Ej. 46977.50" oninput="autocompletarMontoUsd()" />
             </div>
 
             <div class="form-group">
-              <label for="topup-amount-usd">Equivalente a acreditar (USD) *</label>
-              <input type="number" id="topup-amount-usd" min="0.01" step="0.01" required placeholder="Ej. 25.00" />
+              <label for="topup-amount-usd">Equivalente en USD *</label>
+              <input type="number" id="topup-amount-usd" min="0.01" step="0.01" required placeholder="Ej. 50.00" oninput="autocompletarMontoVes()" />
             </div>
           </div>
 
           <div class="form-group">
             <label id="topup-ref-label" for="topup-reference">Referencia de Pago Móvil / Transferencia *</label>
-            <input type="text" id="topup-reference" required placeholder="Ej. 0048192034 o 0x..." />
+            <input type="text" id="topup-reference" required placeholder="Ej. 0048192034" />
           </div>
 
           <button type="submit" class="btn btn-primary">Enviar comprobante de recarga</button>
@@ -1367,32 +1438,55 @@
 
       <div id="card-retiro-wallet" class="card">
         <span class="badge">Retirar saldo (Técnico / Dueño)</span>
-        <h2>Retirar saldo desde tu wallet</h2>
+        <h2>Retirar saldo a banco de Venezuela o wallet</h2>
         <p id="subtitulo-retiro-wallet">
-          Disponible para técnicos y dueño. Indica el monto en USD, el método de cobro y tus datos de destino.
+          Disponible para técnicos y dueño. Indica el monto en USD, el banco o método de cobro y tus datos de destino.
         </p>
 
         <form id="form-retiro-wallet" onsubmit="solicitarRetiroWallet(event)" style="margin-top: 12px;">
           <div class="form-row">
             <div class="form-group">
               <label for="wd-amount">Monto a retirar (USD) *</label>
-              <input type="number" id="wd-amount" min="0.01" step="0.01" required placeholder="Ej. 20.00" />
+              <input type="number" id="wd-amount" min="0.01" step="0.01" required placeholder="Ej. 20.00" oninput="actualizarEquivalenteRetiro()" />
             </div>
 
             <div class="form-group">
               <label for="wd-method">Método de retiro *</label>
-              <select id="wd-method" required>
-                <option value="pago_movil">Pago Móvil</option>
-                <option value="transferencia">Transferencia</option>
+              <select id="wd-method" required onchange="actualizarEquivalenteRetiro()">
+                <option value="pago_movil">Pago Móvil (VES)</option>
+                <option value="transferencia">Transferencia Bancaria (VES)</option>
                 <option value="usdt">USDT</option>
                 <option value="usdc">USDC</option>
               </select>
             </div>
           </div>
 
+          <div class="form-row">
+            <div class="form-group">
+              <label for="wd-bank">Banco de Venezuela / Red *</label>
+              <select id="wd-bank" required>
+                <option value="Banesco">Banesco</option>
+                <option value="Banco de Venezuela (BDV)">Banco de Venezuela (BDV)</option>
+                <option value="Mercantil">Mercantil</option>
+                <option value="BBVA Provincial">BBVA Provincial</option>
+                <option value="Bancaribe">Bancaribe</option>
+                <option value="Bancamiga">Bancamiga</option>
+                <option value="Polygon">Polygon</option>
+                <option value="Arbitrum">Arbitrum</option>
+                <option value="Tron (TRC20)">Tron (TRC20)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="wd-id-phone">Teléfono / Cédula o Wallet *</label>
+              <input type="text" id="wd-id-phone" required placeholder="Ej. 0414-0000000 / V-12345678" />
+            </div>
+          </div>
+
           <div class="form-group">
-            <label for="wd-destination">Datos de destino (teléfono/banco/cédula o wallet/red) *</label>
-            <input type="text" id="wd-destination" required placeholder="Ej. 0414-0000000 Banesco V-12345678 o dirección USDT Polygon" />
+            <label for="wd-destination">Cuenta bancaria o dirección de destino *</label>
+            <input type="text" id="wd-destination" required placeholder="Ej. 0134-... o dirección USDT/USDC" />
+            <div id="wd-ves-preview" class="muted-note">Equivalente estimado en Bs: 0,00 VES</div>
           </div>
 
           <button type="submit" class="btn btn-secondary">Solicitar retiro de saldo</button>
@@ -1765,12 +1859,13 @@
       return data;
     }
 
-    const STORAGE_KEY = "multifix_state_v28";
+    const STORAGE_KEY = "multifix_state_v29";
     let rutaPrimerPaso = "cliente";
     let filtroRapidoTecnicos = "todos";
 
     const estadoInicial = {
       activeUser: null,
+      fxRateVesPerUsd: 939.55,
       wallets: {
         users: {
           maria_gomez: 150.0
@@ -1787,14 +1882,15 @@
           id: "top-demo-1",
           profileId: "usr-demo-1",
           username: "maria_gomez",
-          method: "usdt",
-          network: "Polygon",
-          currency: "USDT",
-          amountCurrency: 50.0,
+          method: "pago_movil",
+          network: "Banesco",
+          currency: "VES",
+          amountCurrency: 46977.5,
           amountUsd: 50.0,
-          reference: "0x8a92f1c44b71e902d3a11c9f08b2e711",
+          fxRate: 939.55,
+          reference: "0048192034",
           status: "aprobada",
-          date: "2026-11-28"
+          date: "2026-12-13"
         }
       ],
       withdrawals: [],
@@ -1962,9 +2058,8 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
-          localStorage.getItem("multifix_state_v27") ||
-          localStorage.getItem("multifix_state_v26") ||
-          localStorage.getItem("multifix_state_v25");
+          localStorage.getItem("multifix_state_v28") ||
+          localStorage.getItem("multifix_state_v27");
         if (!raw) return structuredClone(estadoInicial);
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.technicians)) {
@@ -1980,7 +2075,11 @@
             };
           });
         }
-        return { ...structuredClone(estadoInicial), ...parsed };
+        return {
+          ...structuredClone(estadoInicial),
+          ...parsed,
+          fxRateVesPerUsd: Math.max(1, Number(parsed.fxRateVesPerUsd || estadoInicial.fxRateVesPerUsd))
+        };
       } catch {
         return structuredClone(estadoInicial);
       }
@@ -1988,6 +2087,25 @@
 
     function guardarEstado() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getFxRate() {
+      return Math.max(1, Number(state.fxRateVesPerUsd || 939.55));
+    }
+
+    function formatVes(usdAmount) {
+      const ves = Number(usdAmount || 0) * getFxRate();
+      return `${ves.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Bs`;
+    }
+
+    function actualizarTasaCambio() {
+      const input = document.getElementById("fx-rate-input");
+      const val = Math.max(1, Number(input?.value || getFxRate()));
+      state.fxRateVesPerUsd = val;
+      guardarEstado();
+      autocompletarMontoUsd();
+      actualizarEquivalenteRetiro();
+      renderTodo();
     }
 
     function mostrarToast(msg) {
@@ -2572,15 +2690,38 @@
         currLabel.textContent = `Monto enviado (${method.toUpperCase()}) *`;
       } else {
         refLabel.textContent = "Referencia de Pago Móvil / Transferencia *";
-        currLabel.textContent = "Monto enviado (VES / USD) *";
+        currLabel.textContent = "Monto enviado (Bs / VES) *";
       }
+      autocompletarMontoUsd();
     }
 
     function autocompletarMontoUsd() {
       const method = document.getElementById("topup-method").value;
       const val = Number(document.getElementById("topup-amount-currency").value || 0);
-      if ((method === "usdt" || method === "usdc") && val > 0) {
+      if (val <= 0) return;
+      if (method === "usdt" || method === "usdc") {
         document.getElementById("topup-amount-usd").value = val.toFixed(2);
+      } else {
+        document.getElementById("topup-amount-usd").value = (val / getFxRate()).toFixed(2);
+      }
+    }
+
+    function autocompletarMontoVes() {
+      const method = document.getElementById("topup-method").value;
+      const usd = Number(document.getElementById("topup-amount-usd").value || 0);
+      if (usd <= 0) return;
+      if (method === "usdt" || method === "usdc") {
+        document.getElementById("topup-amount-currency").value = usd.toFixed(2);
+      } else {
+        document.getElementById("topup-amount-currency").value = (usd * getFxRate()).toFixed(2);
+      }
+    }
+
+    function actualizarEquivalenteRetiro() {
+      const amt = Number(document.getElementById("wd-amount")?.value || 0);
+      const el = document.getElementById("wd-ves-preview");
+      if (el) {
+        el.textContent = `Equivalente estimado en Bs: ${formatVes(amt)} (Tasa: ${getFxRate().toFixed(2)} Bs/USD)`;
       }
     }
 
@@ -2592,10 +2733,13 @@
         return;
       }
       const method = document.getElementById("topup-method").value;
-      const network = document.getElementById("topup-network").value.trim();
+      const network = document.getElementById("topup-network").value;
       const amountCurrency = Number(document.getElementById("topup-amount-currency").value || 0);
       const amountUsd = Math.max(0.01, Number(document.getElementById("topup-amount-usd").value || 0));
       const reference = document.getElementById("topup-reference").value.trim();
+
+      const esBancario = method === "pago_movil" || method === "transferencia";
+      const statusInicial = esBancario ? "pendiente" : "aprobada";
 
       state.topups.unshift({
         id: "top-" + Date.now(),
@@ -2603,21 +2747,40 @@
         username: state.activeUser.username,
         method,
         network,
-        currency: method === "usdt" || method === "usdc" ? method.toUpperCase() : "VES/USD",
+        currency: method === "usdt" || method === "usdc" ? method.toUpperCase() : "VES",
         amountCurrency,
         amountUsd,
+        fxRate: getFxRate(),
         reference,
-        status: "aprobada",
+        status: statusInicial,
         date: new Date().toISOString().slice(0, 10)
       });
 
-      state.wallets.users[state.activeUser.username] =
-        Number(state.wallets.users[state.activeUser.username] || 0) + amountUsd;
+      if (!esBancario) {
+        state.wallets.users[state.activeUser.username] =
+          Number(state.wallets.users[state.activeUser.username] || 0) + amountUsd;
+      }
 
       guardarEstado();
       document.getElementById("form-recarga-wallet").reset();
       ajustarCamposRecarga();
-      mostrarToast(`+$${amountUsd.toFixed(2)} acreditados a tu wallet.`);
+      mostrarToast(
+        esBancario
+          ? "Recarga registrada como PENDIENTE. El dueño verificará la referencia bancaria."
+          : `+$${amountUsd.toFixed(2)} acreditados a tu wallet.`
+      );
+      renderTodo();
+    }
+
+    function aprobarRecargaWallet(topupId) {
+      if (!esDueno()) return;
+      const top = state.topups.find((t) => t.id === topupId);
+      if (!top || top.status === "aprobada") return;
+      top.status = "aprobada";
+      state.wallets.users[top.username] =
+        Number(state.wallets.users[top.username] || 0) + Number(top.amountUsd || 0);
+      guardarEstado();
+      mostrarToast(`Recarga de @${top.username} aprobada (+$${Number(top.amountUsd).toFixed(2)}).`);
       renderTodo();
     }
 
@@ -2635,6 +2798,8 @@
 
       const amount = Math.max(0.01, Number(document.getElementById("wd-amount").value || 0));
       const method = document.getElementById("wd-method").value;
+      const bank = document.getElementById("wd-bank").value;
+      const idPhone = document.getElementById("wd-id-phone").value.trim();
       const destination = document.getElementById("wd-destination").value.trim();
 
       const disponible = esDueno()
@@ -2657,7 +2822,11 @@
         username: state.activeUser.username,
         role: state.activeUser.role,
         amount,
+        amountVes: Number((amount * getFxRate()).toFixed(2)),
+        fxRate: getFxRate(),
         method,
+        bank,
+        idPhone,
         destination,
         status: "procesado",
         date: new Date().toISOString().slice(0, 10)
@@ -2665,11 +2834,17 @@
 
       guardarEstado();
       document.getElementById("form-retiro-wallet").reset();
+      actualizarEquivalenteRetiro();
       mostrarToast("Solicitud de retiro registrada.");
       renderTodo();
     }
 
     function renderTodo() {
+      const fxInput = document.getElementById("fx-rate-input");
+      if (fxInput && document.activeElement !== fxInput) {
+        fxInput.value = getFxRate().toFixed(2);
+      }
+
       const badge = document.getElementById("session-badge");
       const authBtn = document.getElementById("btn-auth-top");
       const activeCard = document.getElementById("active-user-card");
@@ -2908,8 +3083,8 @@
                   <p style="font-size:0.82rem;">${r.details || ""}</p>
                   ${r.workPerformed ? `<p style="font-size:0.8rem;margin-top:6px;color:#cbd5e1;"><strong>Trabajo realizado:</strong> ${r.workPerformed}</p>` : ""}
                   <div class="detail-grid">
-                    <div><span>Estimado servicio:</span><br/><strong>$${Number(r.laborAmount || 0).toFixed(2)} USD</strong></div>
-                    <div><span>Total pagado:</span><br/><strong>${r.paidInApp ? "$" + Number(r.totalPaid || 0).toFixed(2) + " USD" : "Pendiente"}</strong></div>
+                    <div><span>Estimado servicio:</span><br/><strong>$${Number(r.laborAmount || 0).toFixed(2)} USD</strong><br/><span class="muted-note">${formatVes(r.laborAmount || 0)}</span></div>
+                    <div><span>Total pagado:</span><br/><strong>${r.paidInApp ? "$" + Number(r.totalPaid || 0).toFixed(2) + " USD" : "Pendiente"}</strong><br/><span class="muted-note">${r.paidInApp ? formatVes(r.totalPaid || 0) : ""}</span></div>
                   </div>
                   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
                     ${btnTomar}
@@ -2931,8 +3106,8 @@
           panelCom.innerHTML = `
             <div class="private-commission-box">
               <div><strong>Comisión configurada:</strong> ${(OWNER_COMMISSION_RATE * 100).toFixed(0)}% sobre mano de obra</div>
-              <div><strong>Saldo acumulado Dueño:</strong> $${Number(state.wallets.owner || 0).toFixed(2)} USD</div>
-              <div><strong>Ventas de repuestos / consumibles:</strong> $${Number(state.wallets.partsSales || 0).toFixed(2)} USD</div>
+              <div><strong>Saldo acumulado Dueño:</strong> $${Number(state.wallets.owner || 0).toFixed(2)} USD (${formatVes(state.wallets.owner || 0)})</div>
+              <div><strong>Ventas de repuestos / consumibles:</strong> $${Number(state.wallets.partsSales || 0).toFixed(2)} USD (${formatVes(state.wallets.partsSales || 0)})</div>
             </div>
           `;
         } else {
@@ -2941,17 +3116,90 @@
         }
       }
 
+      // Recargas y retiros en vista Wallet y Hist.
+      const listaRecargas = document.getElementById("lista-recargas-wallet");
+      if (listaRecargas) {
+        const visibleTopups = !state.activeUser
+          ? []
+          : esDueno()
+          ? state.topups
+          : state.topups.filter((t) => t.username === state.activeUser.username);
+
+        listaRecargas.innerHTML = visibleTopups.length
+          ? visibleTopups
+              .map((t) => {
+                const isPend = t.status === "pendiente";
+                const approveBtn =
+                  esDueno() && isPend
+                    ? `<button type="button" class="btn btn-success btn-sm" onclick="aprobarRecargaWallet('${t.id}')">Aprobar recarga</button>`
+                    : "";
+                return `
+                  <div class="item-card">
+                    <div class="item-top">
+                      <div>
+                        <strong>$${Number(t.amountUsd || 0).toFixed(2)} USD</strong>
+                        <div class="muted-note">${formatVes(t.amountUsd || 0)} · ${t.method} · ${t.network} · Ref: <strong>${t.reference}</strong></div>
+                        <div class="muted-note">Usuario: @${t.username} · ${t.date}</div>
+                      </div>
+                      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+                        <span class="tag ${isPend ? "tag-warn" : "tag-ok"}">${isPend ? "Pendiente" : "Aprobada"}</span>
+                        ${approveBtn}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<p class="muted-note">Sin recargas registradas para mostrar.</p>`;
+      }
+
+      const listaRetiros = document.getElementById("lista-retiros-wallet");
+      if (listaRetiros) {
+        const visibleWd = !state.activeUser
+          ? []
+          : esDueno()
+          ? state.withdrawals
+          : state.withdrawals.filter((w) => w.username === state.activeUser.username);
+
+        listaRetiros.innerHTML = visibleWd.length
+          ? visibleWd
+              .map(
+                (w) => `
+                <div class="item-card">
+                  <div class="item-top">
+                    <div>
+                      <strong>$${Number(w.amount || 0).toFixed(2)} USD</strong>
+                      <div class="muted-note">${formatVes(w.amount || 0)} · ${w.method} · ${w.bank || ""}</div>
+                      <div class="muted-note">Destino: ${w.idPhone || ""} · ${w.destination || ""} · @${w.username}</div>
+                    </div>
+                    <span class="tag tag-ok">${w.status}</span>
+                  </div>
+                </div>
+              `
+              )
+              .join("")
+          : `<p class="muted-note">Sin retiros registrados.</p>`;
+      }
+
       // Wallets e historial privado
       const panelWallets = document.getElementById("panel-wallets");
       const histPriv = document.getElementById("contenido-historial-privado");
       if (!state.activeUser) {
-        panelWallets.innerHTML = `<p class="muted-note" style="margin-top:8px;">Inicia sesión para consultar tu saldo disponible.</p>`;
+        panelWallets.innerHTML = `<p class="muted-note" style="margin-top:8px;">Inicia sesión para consultar tu saldo disponible en USD y Bolívares (VES).</p>`;
         histPriv.innerHTML = `<p class="muted-note" style="margin-top:8px;">Inicia sesión para ver tu historial privado de servicios, repuestos y pagos.</p>`;
       } else if (esDueno()) {
         panelWallets.innerHTML = `
           <div class="wallet-grid">
-            <div class="wallet-box"><span>Wallet Dueño (Comisiones)</span><strong>$${Number(state.wallets.owner || 0).toFixed(2)}</strong></div>
-            <div class="wallet-box"><span>Ventas Repuestos</span><strong>$${Number(state.wallets.partsSales || 0).toFixed(2)}</strong></div>
+            <div class="wallet-box">
+              <span>Wallet Dueño (Comisiones)</span>
+              <strong>$${Number(state.wallets.owner || 0).toFixed(2)}</strong>
+              <small>${formatVes(state.wallets.owner || 0)}</small>
+            </div>
+            <div class="wallet-box">
+              <span>Ventas Repuestos</span>
+              <strong>$${Number(state.wallets.partsSales || 0).toFixed(2)}</strong>
+              <small>${formatVes(state.wallets.partsSales || 0)}</small>
+            </div>
           </div>
         `;
         const partsHtml = state.partsSales
@@ -2978,8 +3226,16 @@
         const techBal = Number(state.wallets.technicians[u] || 0);
         panelWallets.innerHTML = `
           <div class="wallet-grid">
-            <div class="wallet-box"><span>Saldo Cliente (@${u})</span><strong>$${clientBal.toFixed(2)}</strong></div>
-            <div class="wallet-box"><span>Saldo Técnico (@${u})</span><strong>$${techBal.toFixed(2)}</strong></div>
+            <div class="wallet-box">
+              <span>Saldo Cliente (@${u})</span>
+              <strong>$${clientBal.toFixed(2)}</strong>
+              <small>${formatVes(clientBal)}</small>
+            </div>
+            <div class="wallet-box">
+              <span>Saldo Técnico (@${u})</span>
+              <strong>$${techBal.toFixed(2)}</strong>
+              <small>${formatVes(techBal)}</small>
+            </div>
           </div>
         `;
         const myParts = state.partsSales.filter((p) => p.client === u);
@@ -3005,6 +3261,7 @@
       }
     }
 
+    actualizarEquivalenteRetiro();
     renderTodo();
   </script>
 </body>
