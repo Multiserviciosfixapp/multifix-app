@@ -37,6 +37,77 @@
       line-height: 1.45;
     }
 
+    /* Introducción animada con herramienta en movimiento */
+    #mf-intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: radial-gradient(circle at top, #0f2438 0%, #070d16 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #mf-intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .mf-intro-stage {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      background: rgba(14, 23, 38, 0.9);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 32px rgba(34, 211, 238, 0.2);
+      display: grid;
+      place-items: center;
+    }
+
+    .mf-wrench-anim {
+      animation: mfWrenchMotion 1.4s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes mfWrenchMotion {
+      0%, 100% {
+        transform: translate(-3px, 2px) rotate(-24deg);
+      }
+      50% {
+        transform: translate(3px, -2px) rotate(24deg);
+      }
+    }
+
+    .mf-intro-brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-main);
+    }
+
+    .mf-intro-caption {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .mf-intro-skip {
+      margin-top: 4px;
+      background: rgba(19, 32, 51, 0.9);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .app-shell {
       max-width: 540px;
       margin: 0 auto;
@@ -65,12 +136,11 @@
       width: 40px;
       height: 40px;
       border-radius: 12px;
-      background: linear-gradient(135deg, #0ea5e9, #22d3ee);
+      background: linear-gradient(135deg, #0b2236, #112e47);
+      border: 1px solid rgba(34, 211, 238, 0.45);
       display: grid;
       place-items: center;
-      color: #04101d;
-      font-weight: 800;
-      font-size: 1.1rem;
+      color: var(--accent);
       flex-shrink: 0;
     }
 
@@ -309,6 +379,30 @@
     textarea {
       min-height: 68px;
       resize: vertical;
+    }
+
+    .part-photo-preview {
+      margin-top: 8px;
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: none;
+      object-fit: cover;
+    }
+
+    .part-photo-preview.visible {
+      display: block;
+    }
+
+    .part-thumb {
+      margin-top: 8px;
+      max-width: 160px;
+      max-height: 110px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+      object-fit: cover;
     }
 
     .checks-grid {
@@ -625,7 +719,7 @@
       border-radius: 12px;
       font-size: 0.84rem;
       font-weight: 600;
-      z-index: 100;
+      z-index: 120;
       display: none;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
     }
@@ -642,6 +736,18 @@
   </style>
 </head>
 <body>
+  <!-- Introducción animada con herramienta en movimiento -->
+  <div id="mf-intro-overlay" role="dialog" aria-label="Introducción de MultiFix">
+    <div class="mf-intro-stage">
+      <svg class="mf-wrench-anim" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+      </svg>
+    </div>
+    <div class="mf-intro-brand">MULTIFIX</div>
+    <div class="mf-intro-caption">Refrigeración · Lavadoras y Secadoras · Repuestos</div>
+    <button type="button" class="mf-intro-skip" onclick="cerrarIntroAnimada()">Saltar intro</button>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <!-- Modal Credenciales y Estado del Técnico -->
@@ -827,7 +933,11 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-logo">MF</div>
+        <div class="brand-logo" aria-label="Logo MultiFix">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+          </svg>
+        </div>
         <div>
           <div class="brand-title">MultiFix</div>
           <div class="brand-sub">Servicios técnicos y repuestos</div>
@@ -1190,7 +1300,9 @@
         </form>
       </div>
 
-      <div class="card">
+      <!-- Cuentas registradas: oculto al público, visible solo para el dueño -->
+      <div id="card-cuentas-registradas" class="card" style="display: none;">
+        <span class="badge">Privado · Solo Dueño</span>
         <h2>Cuentas registradas</h2>
         <div id="lista-usuarios"></div>
       </div>
@@ -1344,19 +1456,38 @@
             </div>
           </div>
 
-          <div class="form-row">
+          <div class="form-row-3">
             <div class="form-group">
-              <label for="sup-referencia">Marca / modelo / capacidad</label>
-              <input type="text" id="sup-referencia" placeholder="Ej. 18.000 BTU, 110V, 13.6 kg..." />
+              <label for="sup-codigo">Código del repuesto</label>
+              <input type="text" id="sup-codigo" placeholder="Ej. COD-104" />
             </div>
 
+            <div class="form-group">
+              <label for="sup-numero-parte">Número de parte</label>
+              <input type="text" id="sup-numero-parte" placeholder="Ej. P/N 5304501234" />
+            </div>
+
+            <div class="form-group">
+              <label for="sup-referencia">Marca / modelo / capacidad</label>
+              <input type="text" id="sup-referencia" placeholder="Ej. 18.000 BTU, 110V..." />
+            </div>
+          </div>
+
+          <div class="form-row">
             <div class="form-group">
               <label for="sup-monto">Monto a pagar en la app (USD) *</label>
               <input type="number" id="sup-monto" min="1" step="0.01" required placeholder="Ej. 35" />
             </div>
+
+            <div class="form-group">
+              <label for="sup-foto">Foto del repuesto</label>
+              <input type="file" id="sup-foto" accept="image/*" capture="environment" onchange="previsualizarFotoRepuesto(event)" />
+            </div>
           </div>
 
-          <div class="form-group">
+          <img id="sup-foto-preview" class="part-photo-preview" alt="Vista previa del repuesto" />
+
+          <div class="form-group" style="margin-top: 8px;">
             <label for="sup-detalle">Detalles adicionales de entrega o compatibilidad</label>
             <textarea id="sup-detalle" placeholder="Indica especificaciones técnicas o dónde requieres la entrega..."></textarea>
           </div>
@@ -1562,7 +1693,38 @@
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
         : null;
 
-    const OWNER_COMMISSION_RATE = 0.10; // Cambia a 0.15 para 15%, 0.05 para 5%, etc.
+    const OWNER_COMMISSION_RATE = 0.10;
+    let fotoRepuestoActualDataUrl = "";
+
+    function cerrarIntroAnimada() {
+      const overlay = document.getElementById("mf-intro-overlay");
+      if (!overlay) return;
+      overlay.classList.add("hidden");
+    }
+
+    setTimeout(cerrarIntroAnimada, 1800);
+
+    function previsualizarFotoRepuesto(event) {
+      const file = event.target.files && event.target.files[0];
+      const img = document.getElementById("sup-foto-preview");
+      if (!file) {
+        fotoRepuestoActualDataUrl = "";
+        if (img) {
+          img.src = "";
+          img.classList.remove("visible");
+        }
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        fotoRepuestoActualDataUrl = String(e.target?.result || "");
+        if (img && fotoRepuestoActualDataUrl) {
+          img.src = fotoRepuestoActualDataUrl;
+          img.classList.add("visible");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
 
     function calcularLiquidacionServicio(montoServicio) {
       const base = Math.max(0, Number(montoServicio || 0));
@@ -1779,6 +1941,9 @@
           branch: "Refrigeración Doméstica",
           item: "Capacitor dual 45+5 uF 440V",
           quantity: 1,
+          partCode: "CAP-455",
+          partNumber: "45+5UF-440V",
+          partPhotoUrl: "",
           reference: "Universal 440V",
           amountPaid: 18,
           notes: "Instalado durante reparación de Split 18.000 BTU",
@@ -1822,498 +1987,589 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function obtenerMontoEstimadoSolicitud(req) {
-      const monto = Number(req?.laborAmount ?? req?.totalPaid ?? 0);
-      return Number.isNaN(monto) ? 0 : monto;
+    function mostrarToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(mostrarToast._timer);
+      mostrarToast._timer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
-    function obtenerMarcaTiempoSolicitud(req, indiceOriginal = 0) {
-      const fechaStr = String(req?.date || "").trim();
-      if (fechaStr) {
-        const parsed = Date.parse(fechaStr.length === 10 ? `${fechaStr}T12:00:00` : fechaStr);
-        if (!Number.isNaN(parsed)) {
-          return parsed + Math.max(0, 1000 - indiceOriginal);
-        }
+    function esDueno() {
+      return state.activeUser && state.activeUser.role === "dueno";
+    }
+
+    function cambiarVista(vista) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      const target = document.getElementById(`view-${vista}`);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      const navBtn = document.getElementById(`nav-${vista}`);
+      if (navBtn) navBtn.classList.add("active");
+
+      renderTodo();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function irASolicitar(categoria) {
+      cambiarVista("solicitar");
+      const catEl = document.getElementById("sol-categoria");
+      if (catEl && categoria) catEl.value = categoria;
+    }
+
+    function irARepuestosYConsumibles() {
+      cambiarVista("solicitar");
+      const card = document.getElementById("card-repuestos-consumibles");
+      if (card) card.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function seleccionarRutaPrimerPaso(ruta) {
+      rutaPrimerPaso = ruta;
+      document.getElementById("btn-choose-client")?.classList.toggle("active", ruta === "cliente");
+      document.getElementById("btn-choose-tech")?.classList.toggle("active", ruta === "tecnico");
+    }
+
+    function irARegistroConRuta() {
+      cambiarVista("clientes");
+      const sel = document.getElementById("reg-tipo-registro");
+      if (sel) {
+        sel.value = rutaPrimerPaso;
+        toggleCamposCredencialesRegistro();
       }
-      const matchId = String(req?.id || "").match(/(\d{10,})/);
-      if (matchId) return Number(matchId[1]);
-      return Date.now() - indiceOriginal * 1000;
     }
 
-    function ordenarSolicitudes(lista, criterio = "fecha_desc") {
-      return lista
-        .map((req, idx) => ({ req, idx }))
-        .sort((a, b) => {
-          const montoA = obtenerMontoEstimadoSolicitud(a.req);
-          const montoB = obtenerMontoEstimadoSolicitud(b.req);
-          const timeA = obtenerMarcaTiempoSolicitud(a.req, a.idx);
-          const timeB = obtenerMarcaTiempoSolicitud(b.req, b.idx);
-
-          if (criterio === "monto_desc") {
-            if (montoB !== montoA) return montoB - montoA;
-            return timeB - timeA;
-          }
-          if (criterio === "monto_asc") {
-            if (montoA !== montoB) return montoA - montoB;
-            return timeB - timeA;
-          }
-          if (criterio === "fecha_asc") {
-            if (timeA !== timeB) return timeA - timeB;
-            return a.idx - b.idx;
-          }
-          if (timeB !== timeA) return timeB - timeA;
-          return a.idx - b.idx;
-        })
-        .map((item) => item.req);
+    function toggleCamposCredencialesRegistro() {
+      const tipo = document.getElementById("reg-tipo-registro")?.value;
+      const bloque = document.getElementById("bloque-registro-tecnico");
+      if (bloque) bloque.style.display = tipo === "tecnico" ? "block" : "none";
     }
 
-    function actualizarContadoresChipsSolicitudes(baseSolicitudes = state.requests || []) {
-      const todasCount = baseSolicitudes.length;
-      const disponiblesCount = baseSolicitudes.filter((r) => cumpleFiltroSolicitud(r, "sin_tecnico")).length;
-      const asignadasCount = baseSolicitudes.filter((r) => cumpleFiltroSolicitud(r, "asignadas")).length;
-      const porConfirmarCount = baseSolicitudes.filter((r) => cumpleFiltroSolicitud(r, "pendiente_confirmar")).length;
-      const culminadasCount = baseSolicitudes.filter((r) => cumpleFiltroSolicitud(r, "culminada")).length;
-
-      const chipTodas = document.getElementById("chip-sol-todas");
-      const chipDisponibles = document.getElementById("chip-sol-disponibles");
-      const chipAsignadas = document.getElementById("chip-sol-asignadas");
-      const chipPorConfirmar = document.getElementById("chip-sol-por-confirmar");
-      const chipCulminadas = document.getElementById("chip-sol-culminadas");
-
-      if (chipTodas) chipTodas.textContent = `Todas (${todasCount})`;
-      if (chipDisponibles) chipDisponibles.textContent = `Disponibles (${disponiblesCount})`;
-      if (chipAsignadas) chipAsignadas.textContent = `Asignadas (${asignadasCount})`;
-      if (chipPorConfirmar) chipPorConfirmar.textContent = `Por confirmar (${porConfirmarCount})`;
-      if (chipCulminadas) chipCulminadas.textContent = `Culminadas (${culminadasCount})`;
+    function abrirModalLogin() {
+      document.getElementById("modal-login")?.classList.add("open");
     }
 
-    function actualizarChipsRapidosSolicitudes() {
-      const filtroActual = document.getElementById("filtro-solicitudes-estado")?.value || "todas";
-      document.getElementById("chip-sol-todas")?.classList.toggle("active", filtroActual === "todas");
-      document.getElementById("chip-sol-disponibles")?.classList.toggle("active", filtroActual === "sin_tecnico");
-      document.getElementById("chip-sol-asignadas")?.classList.toggle("active", filtroActual === "asignadas");
-      document.getElementById("chip-sol-por-confirmar")?.classList.toggle("active", filtroActual === "pendiente_confirmar");
-      document.getElementById("chip-sol-culminadas")?.classList.toggle("active", filtroActual === "culminada");
+    function cerrarModal(id) {
+      document.getElementById(id)?.classList.remove("open");
     }
 
-    function aplicarFiltroRapidoSolicitudes(estadoClave) {
-      const estadoEl = document.getElementById("filtro-solicitudes-estado");
-      if (!estadoEl) return;
-      if (estadoClave !== "todas" && estadoEl.value === estadoClave) {
-        estadoEl.value = "todas";
-      } else {
-        estadoEl.value = estadoClave;
+    function iniciarSesion(event) {
+      event.preventDefault();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+
+      const found = state.users.find(
+        (u) => String(u.email || "").toLowerCase() === email && String(u.password || "") === password
+      );
+
+      if (!found) {
+        mostrarToast("Correo o clave incorrectos.");
+        return;
       }
+
+      state.activeUser = {
+        id: found.id,
+        username: found.username,
+        email: found.email,
+        role: found.role
+      };
+      guardarEstado();
+      cerrarModal("modal-login");
+      mostrarToast(`Sesión iniciada como @${found.username} (${found.role}).`);
       renderTodo();
     }
 
-    function poblarFiltroTecnicoSolicitudes(solicitudesBase = state.requests || []) {
-      const selectEl = document.getElementById("filtro-solicitudes-tecnico");
-      if (!selectEl) return;
-
-      const valorPrevio = selectEl.value;
-      const usernamesSet = new Set();
-      const conteoPorTecnico = new Map();
-      let sinAsignarCount = 0;
-
-      (state.technicians || [])
-        .filter((t) => t.verified === true && t.username)
-        .forEach((t) => {
-          usernamesSet.add(t.username);
-          conteoPorTecnico.set(normalizarUsuario(t.username), 0);
-        });
-
-      (solicitudesBase || []).forEach((r) => {
-        if (r.technician) {
-          usernamesSet.add(r.technician);
-          const key = normalizarUsuario(r.technician);
-          conteoPorTecnico.set(key, (conteoPorTecnico.get(key) || 0) + 1);
-        } else {
-          sinAsignarCount += 1;
-        }
-      });
-
-      const tecnicosOrdenados = Array.from(usernamesSet).sort((a, b) =>
-        normalizarUsuario(a).localeCompare(normalizarUsuario(b))
-      );
-
-      const totalSolicitudesBase = (solicitudesBase || []).length;
-      const opciones = [
-        `<option value="todas">Todos los técnicos (${totalSolicitudesBase})</option>`,
-        `<option value="sin_asignar">Sin técnico asignado (${sinAsignarCount})</option>`
-      ];
-
-      tecnicosOrdenados.forEach((uname) => {
-        const cant = conteoPorTecnico.get(normalizarUsuario(uname)) || 0;
-        opciones.push(`<option value="${uname}">@${uname} (${cant})</option>`);
-      });
-
-      selectEl.innerHTML = opciones.join("");
-      if (
-        valorPrevio &&
-        (valorPrevio === "todas" || valorPrevio === "sin_asignar" || tecnicosOrdenados.includes(valorPrevio))
-      ) {
-        selectEl.value = valorPrevio;
-      } else {
-        selectEl.value = "todas";
-      }
-    }
-
-    function calcularResumenTecnicosParaDueno() {
-      const usuariosSet = new Set();
-      (state.technicians || []).forEach((t) => {
-        if (t.username) usuariosSet.add(t.username);
-      });
-      (state.requests || []).forEach((r) => {
-        if (r.technician) usuariosSet.add(r.technician);
-      });
-
-      return Array.from(usuariosSet)
-        .map((username) => {
-          const culminadas = (state.requests || []).filter(
-            (r) =>
-              normalizarUsuario(r.technician || "") === normalizarUsuario(username) &&
-              r.status === "culminada"
-          );
-          const trabajosRealizados = culminadas.length;
-          const ganadoTecnico = culminadas.reduce((acc, r) => {
-            const montoServicio = Number(r.laborAmount || r.totalPaid || 0);
-            const { netoTecnico } = calcularLiquidacionServicio(montoServicio);
-            return acc + netoTecnico;
-          }, 0);
-
-          return {
-            username,
-            trabajosRealizados,
-            ganadoTecnico
-          };
-        })
-        .sort((a, b) => {
-          if (b.ganadoTecnico !== a.ganadoTecnico) {
-            return b.ganadoTecnico - a.ganadoTecnico;
-          }
-          return b.trabajosRealizados - a.trabajosRealizados;
-        });
-    }
-
-    function cumpleFiltroTecnicoSolicitud(req, tecnicoFiltro) {
-      if (!tecnicoFiltro || tecnicoFiltro === "todas") return true;
-      if (tecnicoFiltro === "sin_asignar") return !req.technician;
-      return normalizarUsuario(req.technician || "") === normalizarUsuario(tecnicoFiltro);
-    }
-
-    function cumpleBusquedaSolicitud(req, consulta) {
-      if (!consulta) return true;
-      const qNorm = normalizarTexto(consulta).replace(/^@+/, "");
-      if (!qNorm) return true;
-      const equipoNorm = normalizarTexto(req.equipment || "");
-      const clienteNorm = normalizarUsuario(req.requester || "");
-      return equipoNorm.includes(qNorm) || clienteNorm.includes(qNorm);
-    }
-
-    function cumpleFiltroSolicitud(req, filtro) {
-      if (!filtro || filtro === "todas") return true;
-      if (filtro === "sin_tecnico") {
-        return !req.technician && req.status !== "culminada";
-      }
-      if (filtro === "asignadas") {
-        return Boolean(req.technician) && req.status !== "culminada";
-      }
-      if (filtro === "pendiente_confirmar") {
-        return req.status === "trabajo_realizado_pendiente_cliente";
-      }
-      if (filtro === "culminada") {
-        return req.status === "culminada";
-      }
-      return true;
-    }
-
-    function cumpleFiltroCategoriaSolicitud(req, categoriaFiltro) {
-      if (!categoriaFiltro || categoriaFiltro === "todas") return true;
-      return req.category === categoriaFiltro;
-    }
-
-    function limpiarFiltrosSolicitudes() {
-      const buscarEl = document.getElementById("buscar-solicitudes");
-      const estadoEl = document.getElementById("filtro-solicitudes-estado");
-      const catEl = document.getElementById("filtro-solicitudes-categoria");
-      const tecEl = document.getElementById("filtro-solicitudes-tecnico");
-      const ordenEl = document.getElementById("orden-solicitudes");
-      if (buscarEl) buscarEl.value = "";
-      if (estadoEl) estadoEl.value = "todas";
-      if (catEl) catEl.value = "todas";
-      if (tecEl) tecEl.value = "todas";
-      if (ordenEl) ordenEl.value = "fecha_desc";
+    function cerrarSesion() {
+      state.activeUser = null;
+      guardarEstado();
+      mostrarToast("Sesión cerrada.");
       renderTodo();
-      mostrarToast("Búsqueda, filtros y orden de solicitudes restablecidos.");
     }
 
-    function poblarSelectorTecnicoPreferido() {
-      const selectEl = document.getElementById("sol-tecnico-preferido");
-      if (!selectEl) return;
+    function guardarRegistroBase(event) {
+      event.preventDefault();
+      const tipo = document.getElementById("reg-tipo-registro").value;
+      const username = document.getElementById("reg-username").value.trim().replace(/^@+/, "");
+      const email = document.getElementById("reg-email").value.trim().toLowerCase();
+      const password = document.getElementById("reg-password").value;
+      const cedula = document.getElementById("reg-cedula").value.trim();
+      const city = document.getElementById("reg-ciudad").value.trim();
+      const stateName = document.getElementById("reg-estado").value.trim();
+      const country = document.getElementById("reg-pais").value.trim();
+      const address = document.getElementById("reg-direccion").value.trim();
+      const idFile = document.getElementById("reg-foto-cedula").files?.[0]?.name || "cedula_subida.jpg";
+      const passportFile = document.getElementById("reg-pasaporte").files?.[0]?.name || null;
 
-      const valorPrevio = selectEl.value;
-      const verificados = ordenarTecnicos(
-        state.technicians.filter((t) => t.verified === true),
-        "calificacion_desc"
-      );
-
-      const opciones = [`<option value="">Cualquier técnico verificado disponible</option>`];
-      verificados.forEach((t) => {
-        const ratingInfo = obtenerPromedioTecnico(t);
-        const ratingTxt = ratingInfo.avg ? `★ ${ratingInfo.avg}` : "Sin calif.";
-        const espTxt = Array.isArray(t.specialties) && t.specialties.length > 0 ? t.specialties.join(", ") : "Técnico";
-        opciones.push(
-          `<option value="${t.username}">@${t.username} · ${espTxt} (${t.city || "N/D"}, ${ratingTxt})</option>`
-        );
-      });
-
-      selectEl.innerHTML = opciones.join("");
-      if (valorPrevio && verificados.some((t) => t.username === valorPrevio)) {
-        selectEl.value = valorPrevio;
-      } else {
-        selectEl.value = "";
+      if (!username || !email) return;
+      if (state.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+        mostrarToast("Ese nombre de usuario ya existe.");
+        return;
       }
+
+      const newId = "usr-" + Date.now();
+      const specialties =
+        tipo === "tecnico"
+          ? Array.from(document.querySelectorAll('input[name="reg_esp"]:checked')).map((c) => c.value)
+          : [];
+
+      const newUser = {
+        id: newId,
+        username,
+        email,
+        password,
+        cedula,
+        city,
+        state: stateName,
+        country,
+        address,
+        idFileName: idFile,
+        passportFileName: passportFile,
+        role: tipo === "tecnico" ? "tecnico" : "cliente",
+        specialties
+      };
+
+      state.users.push(newUser);
+      if (typeof state.wallets.users[username] !== "number") {
+        state.wallets.users[username] = 0;
+      }
+
+      if (tipo === "tecnico") {
+        const credInput = document.getElementById("reg-credenciales-archivo");
+        const files = credInput?.files?.length
+          ? Array.from(credInput.files).map((f) => f.name)
+          : ["credencial_inicial.pdf"];
+
+        state.technicians.push({
+          id: "tech-" + Date.now(),
+          profileId: newId,
+          username,
+          email,
+          specialties: specialties.length ? specialties : ["Refrigeración Doméstica"],
+          experience: 1,
+          credentialsCount: files.length,
+          credentialsFiles: files,
+          bio: `Técnico registrado desde ${city}, ${stateName}.`,
+          city,
+          state: stateName,
+          country,
+          status: "en_revision",
+          verified: false,
+          avgRating: null,
+          ratingCount: 0
+        });
+        if (typeof state.wallets.technicians[username] !== "number") {
+          state.wallets.technicians[username] = 0;
+        }
+      }
+
+      state.activeUser = {
+        id: newUser.id,
+        username: newUser.username,
+        email: newUser.email,
+        role: newUser.role
+      };
+
+      guardarEstado();
+      document.getElementById("form-registro-base").reset();
+      toggleCamposCredencialesRegistro();
+      mostrarToast(`Registro completado como @${username}.`);
+      renderTodo();
     }
 
-    function abrirModalCredencialesTecnico(techId) {
+    function enviarPostulacionTecnico(event) {
+      event.preventDefault();
+      if (!state.activeUser) {
+        mostrarToast("Inicia sesión o regístrate primero para postularte como técnico.");
+        abrirModalLogin();
+        return;
+      }
+
+      const specialties = Array.from(document.querySelectorAll('input[name="esp"]:checked')).map((c) => c.value);
+      if (!specialties.length) {
+        mostrarToast("Selecciona al menos una especialidad.");
+        return;
+      }
+
+      const experience = Number(document.getElementById("tech-experiencia").value || 0);
+      const bio = document.getElementById("tech-resumen").value.trim() || "Postulación de técnico en MultiFix.";
+      const credInput = document.getElementById("tech-credenciales");
+      const files = credInput?.files?.length
+        ? Array.from(credInput.files).map((f) => f.name)
+        : ["credencial_postulacion.pdf"];
+
+      const userObj = state.users.find((u) => u.username === state.activeUser.username) || {};
+      const existing = state.technicians.find((t) => t.username === state.activeUser.username);
+
+      if (existing) {
+        existing.specialties = specialties;
+        existing.experience = experience;
+        existing.credentialsFiles = files;
+        existing.credentialsCount = files.length;
+        existing.bio = bio;
+        existing.status = "en_revision";
+        existing.verified = false;
+      } else {
+        state.technicians.push({
+          id: "tech-" + Date.now(),
+          profileId: state.activeUser.id,
+          username: state.activeUser.username,
+          email: state.activeUser.email,
+          specialties,
+          experience,
+          credentialsCount: files.length,
+          credentialsFiles: files,
+          bio,
+          city: userObj.city || "Maturín",
+          state: userObj.state || "Monagas",
+          country: userObj.country || "Venezuela",
+          status: "en_revision",
+          verified: false,
+          avgRating: null,
+          ratingCount: 0
+        });
+      }
+
+      if (typeof state.wallets.technicians[state.activeUser.username] !== "number") {
+        state.wallets.technicians[state.activeUser.username] = 0;
+      }
+
+      guardarEstado();
+      document.getElementById("form-ascenso-tecnico").reset();
+      mostrarToast("Postulación enviada. Queda en revisión hasta verificación.");
+      renderTodo();
+    }
+
+    function aprobarTecnico(techId) {
+      if (!esDueno()) return;
       const tech = state.technicians.find((t) => t.id === techId);
       if (!tech) return;
-
-      const estadoActual = tech.status || (tech.verified ? "verificado" : "en_revision");
-      const tagClase =
-        estadoActual === "verificado"
-          ? "tag-ok"
-          : estadoActual === "rechazado"
-          ? "tag-danger"
-          : "tag-warn";
-      const tagTexto =
-        estadoActual === "verificado"
-          ? "Verificado"
-          : estadoActual === "rechazado"
-          ? "Rechazado"
-          : "En revisión";
-
-      const ratingInfo = obtenerPromedioTecnico(tech);
-      const califTexto = ratingInfo.avg ? `★ ${ratingInfo.avg}/5 (${ratingInfo.count})` : "Sin calificación";
-      const expAnios = Number(tech.experience || 0);
-      const files =
-        Array.isArray(tech.credentialsFiles) && tech.credentialsFiles.length > 0
-          ? tech.credentialsFiles
-          : Array.from({ length: Number(tech.credentialsCount || 0) }, (_, i) => `credencial_${i + 1}.pdf`);
-
-      document.getElementById("cred-modal-usuario").textContent = `@${tech.username}`;
-      document.getElementById("cred-modal-ubicacion").textContent =
-        `${tech.city || "N/D"}, ${tech.state || "N/D"}, ${tech.country || "N/D"}`;
-
-      const estadoEl = document.getElementById("cred-modal-estado");
-      estadoEl.className = `tag ${tagClase}`;
-      estadoEl.textContent = tagTexto;
-
-      document.getElementById("cred-modal-ramas").textContent =
-        Array.isArray(tech.specialties) && tech.specialties.length > 0
-          ? tech.specialties.join(", ")
-          : "Sin especialidad";
-
-      document.getElementById("cred-modal-exp-calif").textContent = `${expAnios} años · ${califTexto}`;
-      document.getElementById("cred-modal-bio").textContent =
-        tech.bio && tech.bio.trim()
-          ? tech.bio
-          : "Credenciales cargadas para validación de especialidad técnica.";
-
-      const listEl = document.getElementById("cred-modal-archivos");
-      if (files.length === 0) {
-        listEl.innerHTML = `<li class="cred-file-item"><span class="muted-note">No hay archivos de credenciales registrados.</span></li>`;
-      } else {
-        listEl.innerHTML = files
-          .map(
-            (fname, idx) => `
-            <li class="cred-file-item">
-              <span><strong>#${idx + 1}</strong> · ${fname}</span>
-              <span class="tag ${tagClase}">${tagTexto}</span>
-            </li>
-          `
-          )
-          .join("");
+      tech.status = "verificado";
+      tech.verified = true;
+      const usr = state.users.find((u) => u.username === tech.username);
+      if (usr && usr.role === "cliente") {
+        usr.role = "tecnico";
+        usr.specialties = tech.specialties;
       }
+      if (state.activeUser && state.activeUser.username === tech.username && state.activeUser.role === "cliente") {
+        state.activeUser.role = "tecnico";
+      }
+      guardarEstado();
+      mostrarToast(`Técnico @${tech.username} verificado.`);
+      renderTodo();
+    }
+
+    function abrirCredencialesTecnico(techId) {
+      const tech = state.technicians.find((t) => t.id === techId);
+      if (!tech) return;
+      document.getElementById("cred-modal-usuario").textContent = `@${tech.username}`;
+      document.getElementById("cred-modal-ubicacion").textContent = `${tech.city || ""}, ${tech.state || ""}, ${tech.country || ""}`;
+      const badge = document.getElementById("cred-modal-estado");
+      badge.textContent = tech.verified ? "Verificado" : "En revisión";
+      badge.className = `tag ${tech.verified ? "tag-ok" : "tag-warn"}`;
+      document.getElementById("cred-modal-ramas").textContent = (tech.specialties || []).join(", ");
+      const ratingTxt = typeof tech.avgRating === "number" ? `${tech.avgRating.toFixed(1)} ★ (${tech.ratingCount})` : "Sin calificación";
+      document.getElementById("cred-modal-exp-calif").textContent = `${tech.experience} años · ${ratingTxt}`;
+      document.getElementById("cred-modal-bio").textContent = tech.bio || "Sin descripción adicional.";
+
+      const list = document.getElementById("cred-modal-archivos");
+      const files = Array.isArray(tech.credentialsFiles) ? tech.credentialsFiles : [];
+      list.innerHTML = files.length
+        ? files.map((f) => `<li class="cred-file-item"><span>${f}</span><span class="tag tag-ok">Adjunto</span></li>`).join("")
+        : `<li class="cred-file-item"><span>Sin archivos listados</span></li>`;
 
       document.getElementById("modal-credenciales-tecnico").classList.add("open");
     }
 
-    function normalizarTexto(texto) {
-      return String(texto || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .trim();
+    function crearSolicitudRepuestoConsumible(event) {
+      event.preventDefault();
+      if (!state.activeUser) {
+        mostrarToast("Inicia sesión o regístrate primero para solicitar repuestos.");
+        abrirModalLogin();
+        return;
+      }
+
+      const supplyType = document.getElementById("sup-tipo").value;
+      const branch = document.getElementById("sup-rama").value;
+      const item = document.getElementById("sup-item").value.trim();
+      const quantity = Math.max(1, Number(document.getElementById("sup-cantidad").value || 1));
+      const partCode = document.getElementById("sup-codigo").value.trim();
+      const partNumber = document.getElementById("sup-numero-parte").value.trim();
+      const reference = document.getElementById("sup-referencia").value.trim();
+      const amountPaid = Math.max(0.01, Number(document.getElementById("sup-monto").value || 0));
+      const notes = document.getElementById("sup-detalle").value.trim();
+
+      state.partsSales.unshift({
+        id: "part-" + Date.now(),
+        client: state.activeUser.username,
+        clientId: state.activeUser.id,
+        supplyType,
+        branch,
+        item,
+        quantity,
+        partCode,
+        partNumber,
+        partPhotoUrl: fotoRepuestoActualDataUrl || "",
+        reference,
+        amountPaid,
+        notes,
+        status: "solicitado",
+        date: new Date().toISOString().slice(0, 10)
+      });
+
+      state.wallets.partsSales = Number(state.wallets.partsSales || 0) + amountPaid;
+      guardarEstado();
+
+      document.getElementById("form-repuestos-consumibles").reset();
+      fotoRepuestoActualDataUrl = "";
+      const preview = document.getElementById("sup-foto-preview");
+      if (preview) {
+        preview.src = "";
+        preview.classList.remove("visible");
+      }
+
+      mostrarToast("Solicitud de repuesto/consumible registrada.");
+      renderTodo();
     }
 
-    function normalizarUsuario(usuario) {
-      return normalizarTexto(usuario).replace(/^@+/, "");
+    function crearSolicitud(event) {
+      event.preventDefault();
+      if (!state.activeUser) {
+        mostrarToast("Inicia sesión o regístrate primero para publicar una solicitud.");
+        abrirModalLogin();
+        return;
+      }
+
+      const category = document.getElementById("sol-categoria").value;
+      const serviceType = document.getElementById("sol-tipo-servicio").value;
+      const preferredTech = document.getElementById("sol-tecnico-preferido").value.trim();
+      const equipment = document.getElementById("sol-equipo").value.trim();
+      const laborAmount = Math.max(1, Number(document.getElementById("sol-monto").value || 0));
+      const details = document.getElementById("sol-detalle").value.trim();
+
+      const techObj = preferredTech ? state.technicians.find((t) => t.username === preferredTech) : null;
+
+      state.requests.unshift({
+        id: "sol-" + Date.now(),
+        requester: state.activeUser.username,
+        requesterId: state.activeUser.id,
+        requesterRole: state.activeUser.role,
+        technician: preferredTech || null,
+        technicianId: techObj?.profileId || null,
+        category,
+        serviceType,
+        equipment,
+        workPerformed: "",
+        partsUsed: "",
+        laborAmount,
+        partsPaidAmount: 0,
+        totalPaid: 0,
+        details,
+        status: preferredTech ? "asignada" : "sin_tecnico",
+        paidInApp: false,
+        paymentMethod: "",
+        paymentRef: "",
+        techRating: null,
+        appRating: null,
+        ratingComment: "",
+        date: new Date().toISOString().slice(0, 10)
+      });
+
+      guardarEstado();
+      document.getElementById("form-solicitud").reset();
+      mostrarToast("Solicitud de servicio publicada.");
+      renderTodo();
     }
 
-    function actualizarChipsRapidos() {
-      document.getElementById("chip-todos")?.classList.toggle("active", filtroRapidoTecnicos === "todos");
-      document.getElementById("chip-exp-alta")?.classList.toggle("active", filtroRapidoTecnicos === "exp_alta");
-      document.getElementById("chip-cred-alta")?.classList.toggle("active", filtroRapidoTecnicos === "cred_alta");
+    function tomarTrabajo(reqId) {
+      if (!state.activeUser) {
+        mostrarToast("Inicia sesión primero.");
+        abrirModalLogin();
+        return;
+      }
+      const req = state.requests.find((r) => r.id === reqId);
+      if (!req) return;
+      const techProfile = state.technicians.find((t) => t.username === state.activeUser.username);
+      if (!techProfile && !esDueno()) {
+        mostrarToast("Solo técnicos registrados o el dueño pueden tomar trabajos.");
+        return;
+      }
+      req.technician = state.activeUser.username;
+      req.technicianId = state.activeUser.id;
+      req.status = "asignada";
+      guardarEstado();
+      mostrarToast(`Trabajo asignado a @${state.activeUser.username}.`);
+      renderTodo();
+    }
+
+    function abrirModalReporteTecnico(reqId) {
+      const req = state.requests.find((r) => r.id === reqId);
+      if (!req) return;
+      document.getElementById("rep-req-id").value = req.id;
+      const sel = document.getElementById("rep-tecnico");
+      const techs = state.technicians.map((t) => t.username);
+      if (req.technician && !techs.includes(req.technician)) techs.unshift(req.technician);
+      sel.innerHTML = techs.map((u) => `<option value="${u}" ${u === req.technician ? "selected" : ""}>@${u}</option>`).join("");
+      document.getElementById("rep-trabajo").value = req.workPerformed || "";
+      document.getElementById("rep-repuestos").value = req.partsUsed || "";
+      document.getElementById("rep-monto-servicio").value = req.laborAmount || 0;
+      document.getElementById("rep-monto-repuestos").value = req.partsPaidAmount || 0;
+      document.getElementById("modal-reporte-tecnico").classList.add("open");
+    }
+
+    function guardarReporteTecnico(event) {
+      event.preventDefault();
+      const reqId = document.getElementById("rep-req-id").value;
+      const req = state.requests.find((r) => r.id === reqId);
+      if (!req) return;
+      req.technician = document.getElementById("rep-tecnico").value;
+      req.workPerformed = document.getElementById("rep-trabajo").value.trim();
+      req.partsUsed = document.getElementById("rep-repuestos").value.trim() || "Ninguno";
+      req.laborAmount = Math.max(0, Number(document.getElementById("rep-monto-servicio").value || 0));
+      req.partsPaidAmount = Math.max(0, Number(document.getElementById("rep-monto-repuestos").value || 0));
+      req.status = "pendiente_confirmar";
+      guardarEstado();
+      cerrarModal("modal-reporte-tecnico");
+      mostrarToast("Reporte guardado. Listo para confirmación y pago del cliente.");
+      renderTodo();
+    }
+
+    function abrirModalCulminarCalificarPagar(reqId) {
+      const req = state.requests.find((r) => r.id === reqId);
+      if (!req) return;
+      document.getElementById("ccp-req-id").value = req.id;
+      const suggestedTotal = Math.max(0.01, Number(req.laborAmount || 0) + Number(req.partsPaidAmount || 0));
+      document.getElementById("resumen-culminar-texto").textContent =
+        `Equipo: ${req.equipment} · Técnico: @${req.technician || "por asignar"} · Mano de obra: $${Number(req.laborAmount || 0).toFixed(2)} + Repuestos: $${Number(req.partsPaidAmount || 0).toFixed(2)}.`;
+      document.getElementById("ccp-trabajo-confirmado").value =
+        req.workPerformed || `Servicio en ${req.equipment}${req.partsUsed ? " · Repuestos: " + req.partsUsed : ""}`;
+      document.getElementById("ccp-monto-pagar").value = suggestedTotal.toFixed(2);
+      document.getElementById("ccp-referencia-pago").value = "";
+      document.getElementById("modal-culminar-calificar-pagar").classList.add("open");
+    }
+
+    async function procesarCulminarCalificarPagar(event) {
+      event.preventDefault();
+      const reqId = document.getElementById("ccp-req-id").value;
+      const req = state.requests.find((r) => r.id === reqId);
+      if (!req) return;
+
+      const workPerformed = document.getElementById("ccp-trabajo-confirmado").value.trim();
+      const techRating = Number(document.getElementById("ccp-rating-tecnico").value || 5);
+      const appRating = Number(document.getElementById("ccp-rating-app").value || 5);
+      const ratingComment = document.getElementById("ccp-comentario-calificacion").value.trim();
+      const totalPaid = Math.max(0.01, Number(document.getElementById("ccp-monto-pagar").value || 0));
+      const paymentMethod = document.getElementById("ccp-metodo-pago").value;
+      const paymentRef = document.getElementById("ccp-referencia-pago").value.trim();
+
+      const laborAmount = Number(req.laborAmount || totalPaid);
+      const partsAmount = Number(req.partsPaidAmount || 0);
+      const { comisionDueno, netoTecnico } = calcularLiquidacionServicio(laborAmount);
+
+      try {
+        if (supabaseClient && esUuidValido(req.id)) {
+          await ejecutarLiquidacionRpcSupabase(req, {
+            laborAmount,
+            partsAmount,
+            totalPaid,
+            paymentMethod,
+            paymentReference: paymentRef,
+            workPerformed,
+            techRating,
+            appRating,
+            ratingComment
+          });
+        }
+      } catch (err) {
+        mostrarToast(err.message || "Error en Supabase.");
+        return;
+      }
+
+      req.workPerformed = workPerformed;
+      req.techRating = techRating;
+      req.appRating = appRating;
+      req.ratingComment = ratingComment;
+      req.totalPaid = totalPaid;
+      req.paymentMethod = paymentMethod;
+      req.paymentRef = paymentRef;
+      req.paidInApp = true;
+      req.status = "culminada";
+
+      if (req.technician) {
+        state.wallets.technicians[req.technician] = Number(state.wallets.technicians[req.technician] || 0) + netoTecnico;
+        const techObj = state.technicians.find((t) => t.username === req.technician);
+        if (techObj) {
+          const prevCount = Number(techObj.ratingCount || 0);
+          const prevAvg = Number(techObj.avgRating || 0);
+          const newCount = prevCount + 1;
+          techObj.ratingCount = newCount;
+          techObj.avgRating = Number(((prevAvg * prevCount + techRating) / newCount).toFixed(2));
+        }
+      }
+
+      state.wallets.owner = Number(state.wallets.owner || 0) + comisionDueno;
+      if (partsAmount > 0) {
+        state.wallets.partsSales = Number(state.wallets.partsSales || 0) + partsAmount;
+      }
+
+      guardarEstado();
+      cerrarModal("modal-culminar-calificar-pagar");
+      mostrarToast("Servicio culminado, calificado y liquidado.");
+      renderTodo();
     }
 
     function aplicarFiltroRapidoTecnicos(tipo) {
-      filtroRapidoTecnicos = filtroRapidoTecnicos === tipo && tipo !== "todos" ? "todos" : tipo;
-      const ordenEl = document.getElementById("orden-tecnicos");
-      if (filtroRapidoTecnicos === "exp_alta" && ordenEl) {
-        ordenEl.value = "experiencia_desc";
-      } else if (filtroRapidoTecnicos === "todos" && ordenEl && ordenEl.value === "experiencia_desc") {
-        ordenEl.value = "calificacion_desc";
-      }
-      actualizarChipsRapidos();
+      filtroRapidoTecnicos = tipo;
+      document.querySelectorAll("#filtro-rapido-tecnicos .chip-btn").forEach((b) => b.classList.remove("active"));
+      if (tipo === "todos") document.getElementById("chip-todos")?.classList.add("active");
+      if (tipo === "exp_alta") document.getElementById("chip-exp-alta")?.classList.add("active");
+      if (tipo === "cred_alta") document.getElementById("chip-cred-alta")?.classList.add("active");
       renderTodo();
     }
 
     function limpiarFiltrosTecnicos() {
       filtroRapidoTecnicos = "todos";
-      actualizarChipsRapidos();
-      const userEl = document.getElementById("buscar-usuario-tecnicos");
-      const espEl = document.getElementById("filtro-especialidad-tecnicos");
-      const ubiEl = document.getElementById("filtro-ubicacion-tecnicos");
-      const calEl = document.getElementById("filtro-calificacion-tecnicos");
-      const expEl = document.getElementById("filtro-experiencia-tecnicos");
-      const ordenEl = document.getElementById("orden-tecnicos");
-      if (userEl) userEl.value = "";
-      if (espEl) espEl.value = "todas";
-      if (ubiEl) ubiEl.value = "";
-      if (calEl) calEl.value = "todas";
-      if (expEl) expEl.value = "todas";
-      if (ordenEl) ordenEl.value = "calificacion_desc";
+      document.getElementById("buscar-usuario-tecnicos").value = "";
+      document.getElementById("filtro-especialidad-tecnicos").value = "todas";
+      document.getElementById("filtro-ubicacion-tecnicos").value = "";
+      document.getElementById("filtro-calificacion-tecnicos").value = "todas";
+      document.getElementById("filtro-experiencia-tecnicos").value = "todas";
+      document.getElementById("orden-tecnicos").value = "calificacion_desc";
+      aplicarFiltroRapidoTecnicos("todos");
+    }
+
+    function aplicarFiltroRapidoSolicitudes(estado) {
+      document.getElementById("filtro-solicitudes-estado").value = estado;
+      document.querySelectorAll("#filtro-rapido-solicitudes .chip-btn").forEach((b) => b.classList.remove("active"));
+      const map = {
+        todas: "chip-sol-todas",
+        sin_tecnico: "chip-sol-disponibles",
+        asignadas: "chip-sol-asignadas",
+        pendiente_confirmar: "chip-sol-por-confirmar",
+        culminada: "chip-sol-culminadas"
+      };
+      document.getElementById(map[estado] || "chip-sol-todas")?.classList.add("active");
       renderTodo();
-      mostrarToast("Filtros y orden restablecidos.");
     }
 
-    function cumpleFiltroRapido(tech, tipo) {
-      if (!tipo || tipo === "todos") return true;
-      if (tipo === "exp_alta") return Number(tech.experience || 0) >= 5;
-      if (tipo === "cred_alta") return Number(tech.credentialsCount || 0) >= 3;
-      return true;
-    }
-
-    function obtenerPromedioTecnico(tech) {
-      const calificaciones = (state.requests || []).filter(
-        (r) => r.technician === tech.username && typeof r.techRating === "number" && r.techRating > 0
-      );
-
-      if (calificaciones.length > 0) {
-        const suma = calificaciones.reduce((acc, item) => acc + Number(item.techRating), 0);
-        return {
-          avg: (suma / calificaciones.length).toFixed(2),
-          numericAvg: suma / calificaciones.length,
-          count: calificaciones.length
-        };
-      }
-
-      if (typeof tech.avgRating === "number" && tech.avgRating > 0 && (tech.ratingCount || 0) > 0) {
-        return {
-          avg: Number(tech.avgRating).toFixed(2),
-          numericAvg: Number(tech.avgRating),
-          count: Number(tech.ratingCount)
-        };
-      }
-
-      return { avg: null, numericAvg: 0, count: 0 };
-    }
-
-    function cumpleFiltroCalificacion(tech, filtroCalificacion) {
-      if (!filtroCalificacion || filtroCalificacion === "todas") return true;
-      const ratingInfo = obtenerPromedioTecnico(tech);
-      if (filtroCalificacion === "sin_calificacion") {
-        return ratingInfo.count === 0;
-      }
-      if (ratingInfo.count === 0) return false;
-      const minimo = Number(filtroCalificacion);
-      if (Number.isNaN(minimo)) return true;
-      return ratingInfo.numericAvg >= minimo;
-    }
-
-    function cumpleFiltroExperiencia(tech, filtroExperiencia) {
-      if (!filtroExperiencia || filtroExperiencia === "todas") return true;
-      const minimoAnios = Number(filtroExperiencia);
-      if (Number.isNaN(minimoAnios)) return true;
-      return Number(tech.experience || 0) >= minimoAnios;
-    }
-
-    function ordenarTecnicos(lista, criterio = "calificacion_desc") {
-      return [...lista].sort((a, b) => {
-        const expA = Number(a.experience || 0);
-        const expB = Number(b.experience || 0);
-        const ra = obtenerPromedioTecnico(a);
-        const rb = obtenerPromedioTecnico(b);
-
-        if (criterio === "experiencia_desc") {
-          if (expB !== expA) return expB - expA;
-          if (rb.numericAvg !== ra.numericAvg) return rb.numericAvg - ra.numericAvg;
-          return rb.count - ra.count;
-        }
-
-        if (criterio === "experiencia_asc") {
-          if (expA !== expB) return expA - expB;
-          if (ra.numericAvg !== rb.numericAvg) return ra.numericAvg - rb.numericAvg;
-          return ra.count - ra.count;
-        }
-
-        if (criterio === "calificacion_asc") {
-          if (ra.numericAvg !== rb.numericAvg) return ra.numericAvg - rb.numericAvg;
-          if (ra.count !== rb.count) return ra.count - rb.count;
-          return expA - expB;
-        }
-
-        if (rb.numericAvg !== ra.numericAvg) {
-          return rb.numericAvg - ra.numericAvg;
-        }
-        if (rb.count !== ra.count) {
-          return rb.count - ra.count;
-        }
-        return expB - expA;
-      });
-    }
-
-    function mostrarToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2800);
-    }
-
-    function cambiarVista(vista) {
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-      document.getElementById(`view-${vista}`).classList.add("active");
-
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-      document.getElementById(`nav-${vista}`).classList.add("active");
-
-      renderTodo();
+    function limpiarFiltrosSolicitudes() {
+      document.getElementById("buscar-solicitudes").value = "";
+      document.getElementById("filtro-solicitudes-categoria").value = "todas";
+      document.getElementById("filtro-solicitudes-tecnico").value = "todas";
+      document.getElementById("orden-solicitudes").value = "fecha_desc";
+      aplicarFiltroRapidoSolicitudes("todas");
     }
 
     function ajustarCamposRecarga() {
       const method = document.getElementById("topup-method").value;
-      const netInput = document.getElementById("topup-network");
-      const currLabel = document.getElementById("topup-amount-curr-label");
       const refLabel = document.getElementById("topup-ref-label");
-      const refInput = document.getElementById("topup-reference");
-
+      const currLabel = document.getElementById("topup-amount-curr-label");
       if (method === "usdt" || method === "usdc") {
-        netInput.placeholder = "Ej. Polygon, Arbitrum, Tron o Base";
-        currLabel.textContent = `Monto enviado (${method.toUpperCase()}) *`;
         refLabel.textContent = `Hash de transacción (tx_hash) ${method.toUpperCase()} *`;
-        refInput.placeholder = "Ej. 0x71c9... o hash de transferencia";
-      } else if (method === "pago_movil") {
-        netInput.placeholder = "Ej. Banesco, Bancamiga, Mercantil";
-        currLabel.textContent = "Monto enviado (VES o USD) *";
-        refLabel.textContent = "Número de referencia de Pago Móvil *";
-        refInput.placeholder = "Ej. 0094827165";
+        currLabel.textContent = `Monto enviado (${method.toUpperCase()}) *`;
       } else {
-        netInput.placeholder = "Ej. Banco emisor / Transferencia";
-        currLabel.textContent = "Monto enviado (VES o USD) *";
-        refLabel.textContent = "Número de referencia de transferencia *";
-        refInput.placeholder = "Ej. 883920114";
+        refLabel.textContent = "Referencia de Pago Móvil / Transferencia *";
+        currLabel.textContent = "Monto enviado (VES / USD) *";
       }
     }
 
@@ -2325,1797 +2581,428 @@
       }
     }
 
-    async function solicitarRetiroWallet(e) {
-      e.preventDefault();
-      const user = state.activeUser;
-
-      if (!user || (user.role !== "tecnico" && user.role !== "dueno")) {
-        mostrarToast("Solo técnicos o el dueño pueden retirar saldo desde su wallet.");
+    function registrarRecargaWallet(event) {
+      event.preventDefault();
+      if (!state.activeUser) {
+        mostrarToast("Inicia sesión primero para recargar tu wallet.");
+        abrirModalLogin();
         return;
       }
-
-      const amountUsd = Number(document.getElementById("wd-amount").value);
-      const payoutMethod = document.getElementById("wd-method").value;
-      const destinationDetail = document.getElementById("wd-destination").value.trim();
-
-      const saldoDisponible =
-        user.role === "dueno"
-          ? Number(state.wallets.owner || 0)
-          : Number(state.wallets.technicians[user.username] || 0);
-
-      if (amountUsd <= 0 || amountUsd > saldoDisponible) {
-        mostrarToast(`Monto inválido o superior a tu saldo disponible ($${saldoDisponible.toFixed(2)}).`);
-        return;
-      }
-
-      const hoy = new Date().toISOString().slice(0, 10);
-      let wdId = "wd-" + Date.now();
-
-      if (supabaseClient && user.id) {
-        const { data: insertedWd } = await supabaseClient
-          .from("wallet_withdrawals")
-          .insert([
-            {
-              profile_id: user.id,
-              wallet_type: user.role,
-              amount_usd: amountUsd,
-              payout_method: payoutMethod,
-              destination_detail: destinationDetail,
-              status: "pendiente"
-            }
-          ])
-          .select()
-          .maybeSingle();
-        if (insertedWd && insertedWd.id) wdId = insertedWd.id;
-      }
-
-      state.withdrawals.unshift({
-        id: wdId,
-        profileId: user.id,
-        username: user.username,
-        walletType: user.role,
-        amountUsd,
-        payoutMethod,
-        destinationDetail,
-        status: "pendiente",
-        date: hoy
-      });
-
-      guardarEstado();
-      e.target.reset();
-      mostrarToast("Solicitud de retiro registrada como pendiente.");
-      renderTodo();
-    }
-
-    async function procesarRetiroWallet(wdId, nuevoEstado) {
-      if (!state.activeUser || state.activeUser.role !== "dueno") {
-        mostrarToast("Solo el Dueño puede aprobar o rechazar retiros.");
-        return;
-      }
-
-      const wd = state.withdrawals.find((w) => w.id === wdId);
-      if (!wd) return;
-
-      const yaEstabaAprobado = wd.status === "aprobado";
-      wd.status = nuevoEstado;
-
-      if (supabaseClient) {
-        await supabaseClient
-          .from("wallet_withdrawals")
-          .update({
-            status: nuevoEstado,
-            processed_at: nuevoEstado === "aprobado" ? new Date().toISOString() : null
-          })
-          .eq("id", wd.id);
-      }
-
-      if (nuevoEstado === "aprobado" && !yaEstabaAprobado) {
-        if (wd.walletType === "dueno") {
-          state.wallets.owner = Math.max(0, Number(state.wallets.owner || 0) - Number(wd.amountUsd || 0));
-        } else {
-          state.wallets.technicians[wd.username] = Math.max(
-            0,
-            Number(state.wallets.technicians[wd.username] || 0) - Number(wd.amountUsd || 0)
-          );
-        }
-      }
-
-      guardarEstado();
-      mostrarToast(
-        nuevoEstado === "aprobado"
-          ? `Retiro de $${Number(wd.amountUsd).toFixed(2)} aprobado y descontado de la wallet.`
-          : `Retiro de @${wd.username} marcado como rechazado.`
-      );
-      renderTodo();
-    }
-
-    function renderRetirosWallet() {
-      const card = document.getElementById("card-retiro-wallet");
-      const box = document.getElementById("lista-retiros-wallet");
-      const sub = document.getElementById("subtitulo-retiro-wallet");
-      const user = state.activeUser;
-
-      if (!user || (user.role !== "tecnico" && user.role !== "dueno")) {
-        card.style.display = "none";
-        return;
-      }
-
-      card.style.display = "block";
-      const saldoActual =
-        user.role === "dueno"
-          ? Number(state.wallets.owner || 0)
-          : Number(state.wallets.technicians[user.username] || 0);
-
-      sub.textContent = `Saldo disponible en tu wallet (${user.role}): $${saldoActual.toFixed(2)} USD.`;
-
-      const retirosVisibles =
-        user.role === "dueno"
-          ? state.withdrawals
-          : state.withdrawals.filter((w) => w.username === user.username);
-
-      if (retirosVisibles.length === 0) {
-        box.innerHTML = `<p class="muted-note">No hay retiros registrados todavía.</p>`;
-        return;
-      }
-
-      box.innerHTML = retirosVisibles
-        .map((w) => {
-          const tagClase =
-            w.status === "aprobado" ? "tag-ok" : w.status === "rechazado" ? "tag-danger" : "tag-warn";
-          return `
-            <div class="item-card">
-              <div class="item-top">
-                <div>
-                  <strong>$${Number(w.amountUsd).toFixed(2)} USD · ${w.payoutMethod}</strong>
-                  <div class="muted-note">@${w.username} (${w.walletType}) · ${w.date || ""}</div>
-                </div>
-                <span class="tag ${tagClase}">${w.status}</span>
-              </div>
-              <div class="muted-note">Destino: <strong>${w.destinationDetail}</strong></div>
-              ${
-                user.role === "dueno" && w.status !== "aprobado"
-                  ? `<div style="display: flex; gap: 8px; margin-top: 8px;">
-                      <button type="button" class="btn btn-success btn-sm" onclick="procesarRetiroWallet('${w.id}', 'aprobado')">Aprobar retiro</button>
-                      <button type="button" class="btn btn-danger btn-sm" onclick="procesarRetiroWallet('${w.id}', 'rechazado')">Rechazar</button>
-                    </div>`
-                  : ""
-              }
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    async function registrarRecargaWallet(e) {
-      e.preventDefault();
-
       const method = document.getElementById("topup-method").value;
       const network = document.getElementById("topup-network").value.trim();
-      const amountCurrency = Number(document.getElementById("topup-amount-currency").value);
-      const amountUsd = Number(document.getElementById("topup-amount-usd").value);
+      const amountCurrency = Number(document.getElementById("topup-amount-currency").value || 0);
+      const amountUsd = Math.max(0.01, Number(document.getElementById("topup-amount-usd").value || 0));
       const reference = document.getElementById("topup-reference").value.trim();
 
-      const username = state.activeUser ? state.activeUser.username : "maria_gomez";
-      const profileId = state.activeUser ? state.activeUser.id : "usr-demo-1";
-      const currency = method === "usdt" ? "USDT" : method === "usdc" ? "USDC" : "VES/USD";
-      const hoy = new Date().toISOString().slice(0, 10);
-
-      let topupId = "top-" + Date.now();
-
-      if (supabaseClient && profileId) {
-        const { data: insertedTopup } = await supabaseClient
-          .from("wallet_topups")
-          .insert([
-            {
-              profile_id: profileId,
-              method,
-              network,
-              currency,
-              amount_currency: amountCurrency,
-              amount_usd: amountUsd,
-              reference_or_hash: reference,
-              status: "pendiente"
-            }
-          ])
-          .select()
-          .maybeSingle();
-        if (insertedTopup && insertedTopup.id) topupId = insertedTopup.id;
-      }
-
       state.topups.unshift({
-        id: topupId,
-        profileId,
-        username,
+        id: "top-" + Date.now(),
+        profileId: state.activeUser.id,
+        username: state.activeUser.username,
         method,
         network,
-        currency,
+        currency: method === "usdt" || method === "usdc" ? method.toUpperCase() : "VES/USD",
         amountCurrency,
         amountUsd,
         reference,
-        status: "pendiente",
-        date: hoy
+        status: "aprobada",
+        date: new Date().toISOString().slice(0, 10)
       });
 
+      state.wallets.users[state.activeUser.username] =
+        Number(state.wallets.users[state.activeUser.username] || 0) + amountUsd;
+
       guardarEstado();
-      e.target.reset();
+      document.getElementById("form-recarga-wallet").reset();
       ajustarCamposRecarga();
-      mostrarToast("Recarga registrada como pendiente. El Dueño puede aprobarla para acreditar a tu wallet.");
+      mostrarToast(`+$${amountUsd.toFixed(2)} acreditados a tu wallet.`);
       renderTodo();
     }
 
-    async function aprobarRecargaWallet(topupId, nuevoEstado) {
-      if (!state.activeUser || state.activeUser.role !== "dueno") {
-        mostrarToast("Solo el Dueño puede aprobar o rechazar recargas.");
+    function solicitarRetiroWallet(event) {
+      event.preventDefault();
+      if (!state.activeUser) {
+        mostrarToast("Inicia sesión primero.");
+        abrirModalLogin();
+        return;
+      }
+      if (state.activeUser.role !== "tecnico" && state.activeUser.role !== "dueno") {
+        mostrarToast("Solo técnicos y dueño pueden retirar saldo de la wallet.");
         return;
       }
 
-      const topup = state.topups.find((t) => t.id === topupId);
-      if (!topup) return;
+      const amount = Math.max(0.01, Number(document.getElementById("wd-amount").value || 0));
+      const method = document.getElementById("wd-method").value;
+      const destination = document.getElementById("wd-destination").value.trim();
 
-      const yaEstabaAprobada = topup.status === "aprobada";
-      topup.status = nuevoEstado;
+      const disponible = esDueno()
+        ? Number(state.wallets.owner || 0)
+        : Number(state.wallets.technicians[state.activeUser.username] || 0);
 
-      if (supabaseClient) {
-        await supabaseClient
-          .from("wallet_topups")
-          .update({
-            status: nuevoEstado,
-            approved_at: nuevoEstado === "aprobada" ? new Date().toISOString() : null
-          })
-          .eq("id", topup.id);
+      if (amount > disponible) {
+        mostrarToast(`Saldo insuficiente. Disponible: $${disponible.toFixed(2)}`);
+        return;
       }
 
-      if (nuevoEstado === "aprobada" && !yaEstabaAprobada) {
-        state.wallets.users[topup.username] =
-          Number(state.wallets.users[topup.username] || 0) + Number(topup.amountUsd || 0);
+      if (esDueno()) {
+        state.wallets.owner = Number((disponible - amount).toFixed(2));
+      } else {
+        state.wallets.technicians[state.activeUser.username] = Number((disponible - amount).toFixed(2));
       }
+
+      state.withdrawals.unshift({
+        id: "wd-" + Date.now(),
+        username: state.activeUser.username,
+        role: state.activeUser.role,
+        amount,
+        method,
+        destination,
+        status: "procesado",
+        date: new Date().toISOString().slice(0, 10)
+      });
 
       guardarEstado();
-      mostrarToast(
-        nuevoEstado === "aprobada"
-          ? `Recarga de $${Number(topup.amountUsd).toFixed(2)} acreditada a @${topup.username}.`
-          : `Recarga de @${topup.username} marcada como rechazada.`
-      );
+      document.getElementById("form-retiro-wallet").reset();
+      mostrarToast("Solicitud de retiro registrada.");
       renderTodo();
     }
 
-    async function sincronizarDesdeSupabase() {
-      if (!supabaseClient) return;
+    function renderTodo() {
+      const badge = document.getElementById("session-badge");
+      const authBtn = document.getElementById("btn-auth-top");
+      const activeCard = document.getElementById("active-user-card");
 
-      try {
-        const [
-          { data: dbProfiles },
-          { data: dbTechs },
-          { data: dbRequests },
-          { data: dbParts },
-          { data: dbRatings },
-          { data: dbPayments },
-          { data: dbWallets },
-          { data: dbTopups },
-          { data: dbWithdrawals }
-        ] = await Promise.all([
-          supabaseClient.from("profiles").select("*"),
-          supabaseClient.from("technicians").select("*"),
-          supabaseClient.from("service_requests").select("*").order("created_at", { ascending: false }),
-          supabaseClient.from("parts_sales").select("*").order("created_at", { ascending: false }),
-          supabaseClient.from("ratings").select("*"),
-          supabaseClient.from("payments").select("*"),
-          supabaseClient.from("wallets").select("*"),
-          supabaseClient.from("wallet_topups").select("*").order("created_at", { ascending: false }),
-          supabaseClient.from("wallet_withdrawals").select("*").order("created_at", { ascending: false })
-        ]);
-
-        const profileById = {};
-        if (Array.isArray(dbProfiles) && dbProfiles.length > 0) {
-          dbProfiles.forEach((p) => {
-            profileById[p.id] = p;
-          });
-          state.users = dbProfiles.map((p) => ({
-            id: p.id,
-            username: p.username,
-            email: p.email,
-            password: "",
-            cedula: p.id_document,
-            city: p.city,
-            state: p.state_region,
-            country: p.country,
-            address: p.address_detail,
-            idFileName: p.id_photo_url || "cedula_registrada.jpg",
-            passportFileName: p.passport_url || null,
-            role: p.role,
-            specialties: []
-          }));
-        }
-
-        if (Array.isArray(dbTechs) && dbTechs.length > 0) {
-          state.technicians = dbTechs.map((t) => {
-            const prof = profileById[t.profile_id] || {};
-            const files = Array.isArray(t.credentials_urls) ? t.credentials_urls : [];
-            return {
-              id: t.id,
-              profileId: t.profile_id,
-              username: prof.username || "tecnico",
-              email: prof.email || "",
-              specialties: t.specialties || [],
-              experience: t.experience_years || 0,
-              credentialsCount: files.length || 1,
-              credentialsFiles: files.length > 0 ? files : ["credencial_registrada.pdf"],
-              bio: t.bio || "",
-              city: prof.city || "",
-              state: prof.state_region || "",
-              country: prof.country || "",
-              status: t.verification_status || "en_revision",
-              verified: t.verification_status === "verificado",
-              avgRating: typeof t.avg_rating === "number" ? t.avg_rating : Number(t.avg_rating || 0),
-              ratingCount: Number(t.rating_count || 0)
-            };
-          });
-        }
-
-        const ratingByReq = {};
-        if (Array.isArray(dbRatings)) {
-          dbRatings.forEach((rt) => {
-            ratingByReq[rt.service_request_id] = rt;
-          });
-        }
-
-        const paymentByReq = {};
-        if (Array.isArray(dbPayments)) {
-          dbPayments.forEach((py) => {
-            if (py.service_request_id) paymentByReq[py.service_request_id] = py;
-          });
-        }
-
-        if (Array.isArray(dbRequests) && dbRequests.length > 0) {
-          state.requests = dbRequests.map((r) => {
-            const cli = profileById[r.client_id] || {};
-            const tec = profileById[r.technician_id] || {};
-            const rt = ratingByReq[r.id] || {};
-            const py = paymentByReq[r.id] || {};
-            return {
-              id: r.id,
-              requester: cli.username || "cliente",
-              requesterId: r.client_id,
-              requesterRole: cli.role || "cliente",
-              technician: tec.username || null,
-              technicianId: r.technician_id || null,
-              category: r.category,
-              serviceType: r.service_type,
-              equipment: r.equipment,
-              workPerformed: r.work_performed || "",
-              partsUsed: r.parts_used || "",
-              laborAmount: Number(r.labor_amount || 0),
-              partsPaidAmount: Number(r.parts_amount || 0),
-              totalPaid: Number(r.total_amount || r.labor_amount || 0),
-              details: r.problem_details,
-              status: r.status,
-              paidInApp: Boolean(py.id || r.status === "culminada"),
-              paymentMethod: py.payment_method || "Wallet MultiFix",
-              paymentRef: py.payment_reference || "",
-              techRating: rt.tech_rating || null,
-              appRating: rt.app_rating || null,
-              ratingComment: rt.comment || "",
-              date: (r.created_at || "").slice(0, 10) || "2026-11-29"
-            };
-          });
-        }
-
-        if (Array.isArray(dbParts) && dbParts.length > 0) {
-          state.partsSales = dbParts.map((p) => {
-            const cli = profileById[p.client_id] || {};
-            return {
-              id: p.id,
-              client: cli.username || "cliente",
-              clientId: p.client_id,
-              supplyType: p.supply_type,
-              branch: p.branch,
-              item: p.item_name,
-              quantity: p.quantity || 1,
-              reference: p.reference_spec || "Estándar",
-              amountPaid: Number(p.amount_paid || 0),
-              notes: p.notes || "",
-              status: "pagado",
-              date: (p.created_at || "").slice(0, 10) || "2026-11-29"
-            };
-          });
-        }
-
-        if (Array.isArray(dbTopups) && dbTopups.length > 0) {
-          state.topups = dbTopups.map((t) => {
-            const prof = profileById[t.profile_id] || {};
-            return {
-              id: t.id,
-              profileId: t.profile_id,
-              username: prof.username || "cliente",
-              method: t.method,
-              network: t.network || "",
-              currency: t.currency || "USD",
-              amountCurrency: Number(t.amount_currency || 0),
-              amountUsd: Number(t.amount_usd || 0),
-              reference: t.reference_or_hash,
-              status: t.status,
-              date: (t.created_at || "").slice(0, 10) || "2026-11-29"
-            };
-          });
-        }
-
-        if (Array.isArray(dbWithdrawals) && dbWithdrawals.length > 0) {
-          state.withdrawals = dbWithdrawals.map((w) => {
-            const prof = profileById[w.profile_id] || {};
-            return {
-              id: w.id,
-              profileId: w.profile_id,
-              username: prof.username || "usuario",
-              walletType: w.wallet_type,
-              amountUsd: Number(w.amount_usd || 0),
-              payoutMethod: w.payout_method,
-              destinationDetail: w.destination_detail,
-              status: w.status,
-              date: (w.created_at || "").slice(0, 10) || "2026-11-29"
-            };
-          });
-        }
-
-        if (Array.isArray(dbWallets) && dbWallets.length > 0) {
-          const usersMap = { ...state.wallets.users };
-          const techsMap = { ...state.wallets.technicians };
-          let partsTotal = state.wallets.partsSales;
-          let ownerTotal = state.wallets.owner;
-
-          dbWallets.forEach((w) => {
-            const prof = profileById[w.owner_profile_id];
-            if (w.wallet_type === "cliente" && prof) usersMap[prof.username] = Number(w.balance || 0);
-            if (w.wallet_type === "tecnico" && prof) techsMap[prof.username] = Number(w.balance || 0);
-            if (w.wallet_type === "repuestos") partsTotal = Number(w.balance || 0);
-            if (w.wallet_type === "dueno") ownerTotal = Number(w.balance || 0);
-          });
-
-          state.wallets = {
-            users: usersMap,
-            technicians: techsMap,
-            partsSales: partsTotal,
-            owner: ownerTotal
-          };
-        }
-
-        guardarEstado();
-        renderTodo();
-      } catch (err) {
-        console.warn("Sincronización Supabase pendiente o en modo local:", err);
-      }
-    }
-
-    function abrirModalLogin() {
       if (state.activeUser) {
-        if (supabaseClient) supabaseClient.auth.signOut().catch(() => {});
-        state.activeUser = null;
-        guardarEstado();
-        mostrarToast("Sesión cerrada.");
-        renderTodo();
-        return;
-      }
-      document.getElementById("login-email").value = "";
-      document.getElementById("login-password").value = "";
-      document.getElementById("modal-login").classList.add("open");
-    }
-
-    async function iniciarSesion(e) {
-      e.preventDefault();
-      const email = document.getElementById("login-email").value.trim().toLowerCase();
-      const password = document.getElementById("login-password").value;
-
-      if (supabaseClient) {
-        const { data: authData, error: authErr } = await supabaseClient.auth.signInWithPassword({
-          email,
-          password
-        });
-        if (!authErr && authData && authData.user) {
-          const { data: prof } = await supabaseClient
-            .from("profiles")
-            .select("*")
-            .eq("auth_user_id", authData.user.id)
-            .maybeSingle();
-
-          const encontradoDb =
-            prof ||
-            state.users.find((u) => u.email.toLowerCase() === email);
-
-          if (encontradoDb) {
-            state.activeUser = {
-              id: encontradoDb.id,
-              username: encontradoDb.username,
-              email: encontradoDb.email,
-              password: "",
-              cedula: encontradoDb.id_document || encontradoDb.cedula || "",
-              city: encontradoDb.city || "",
-              state: encontradoDb.state_region || encontradoDb.state || "",
-              country: encontradoDb.country || "",
-              address: encontradoDb.address_detail || encontradoDb.address || "",
-              idFileName: encontradoDb.id_photo_url || encontradoDb.idFileName || "cedula.jpg",
-              passportFileName: encontradoDb.passport_url || encontradoDb.passportFileName || null,
-              role: encontradoDb.role,
-              specialties: []
-            };
-            guardarEstado();
-            cerrarModal("modal-login");
-            await sincronizarDesdeSupabase();
-            mostrarToast(
-              encontradoDb.role === "dueno"
-                ? "Bienvenido, Dueño. Acceso global y verificación habilitados."
-                : `Sesión iniciada como @${encontradoDb.username}.`
-            );
-            renderTodo();
-            return;
-          }
-        }
-      }
-
-      const encontrado = state.users.find(
-        (u) => u.email.toLowerCase() === email && u.password === password
-      );
-
-      if (!encontrado) {
-        mostrarToast("Correo o clave incorrectos.");
-        return;
-      }
-
-      state.activeUser = encontrado;
-      guardarEstado();
-      cerrarModal("modal-login");
-
-      if (encontrado.role === "dueno") {
-        mostrarToast("Bienvenido, Dueño. Acceso global y verificación de técnicos habilitados.");
-      } else if (encontrado.role === "tecnico") {
-        mostrarToast(`Sesión iniciada como Técnico (@${encontrado.username}).`);
+        badge.textContent = `@${state.activeUser.username}`;
+        authBtn.textContent = "Cerrar sesión";
+        authBtn.className = "btn btn-secondary btn-sm";
+        authBtn.onclick = cerrarSesion;
+        activeCard.style.display = "block";
+        activeCard.innerHTML = `
+          <span class="badge">Sesión activa</span>
+          <h3>@${state.activeUser.username}</h3>
+          <p style="font-size:0.82rem;">Rol: <strong>${state.activeUser.role}</strong> · Correo: ${state.activeUser.email}</p>
+        `;
       } else {
-        mostrarToast(`Sesión iniciada como Cliente (@${encontrado.username}).`);
+        badge.textContent = "Sin sesión";
+        authBtn.textContent = "Iniciar sesión";
+        authBtn.className = "btn btn-primary btn-sm";
+        authBtn.onclick = abrirModalLogin;
+        activeCard.style.display = "none";
       }
 
-      renderTodo();
-    }
-
-    async function cambiarEstadoTecnicoPorDueno(techId, nuevoEstado) {
-      if (!state.activeUser || state.activeUser.role !== "dueno") {
-        mostrarToast("Solo el Dueño puede verificar o rechazar técnicos.");
-        return;
-      }
-
-      const tech = state.technicians.find((t) => t.id === techId);
-      if (!tech) return;
-
-      tech.status = nuevoEstado;
-      tech.verified = nuevoEstado === "verificado";
-
-      if (supabaseClient) {
-        await supabaseClient
-          .from("technicians")
-          .update({
-            verification_status: nuevoEstado,
-            verified_at: nuevoEstado === "verificado" ? new Date().toISOString() : null
-          })
-          .eq("id", tech.id);
-      }
-
-      guardarEstado();
-      mostrarToast(
-        nuevoEstado === "verificado"
-          ? `Técnico @${tech.username} verificado y visible para clientes.`
-          : `Técnico @${tech.username} marcado como rechazado.`
-      );
-      renderTodo();
-    }
-
-    function seleccionarRutaPrimerPaso(ruta) {
-      rutaPrimerPaso = ruta;
-      document.getElementById("btn-choose-client").classList.toggle("active", ruta === "cliente");
-      document.getElementById("btn-choose-tech").classList.toggle("active", ruta === "tecnico");
-    }
-
-    function irARegistroConRuta() {
-      document.getElementById("reg-tipo-registro").value = rutaPrimerPaso;
-      toggleCamposCredencialesRegistro();
-      cambiarVista("clientes");
-    }
-
-    function irASolicitar(categoria) {
-      document.getElementById("sol-categoria").value = categoria;
-      cambiarVista("solicitar");
-    }
-
-    function irARepuestosYConsumibles() {
-      cambiarVista("solicitar");
-      document.getElementById("card-repuestos-consumibles").scrollIntoView({ behavior: "smooth" });
-    }
-
-    function toggleCamposCredencialesRegistro() {
-      const esTecnico = document.getElementById("reg-tipo-registro").value === "tecnico";
-      document.getElementById("bloque-registro-tecnico").style.display = esTecnico ? "block" : "none";
-      document.getElementById("reg-credenciales-archivo").required = esTecnico;
-    }
-
-    function cerrarModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    async function guardarRegistroBase(e) {
-      e.preventDefault();
-
-      const tipo = document.getElementById("reg-tipo-registro").value;
-      const username = document.getElementById("reg-username").value.trim();
-      const email = document.getElementById("reg-email").value.trim();
-      const password = document.getElementById("reg-password").value;
-      const cedula = document.getElementById("reg-cedula").value.trim();
-      const ciudad = document.getElementById("reg-ciudad").value.trim();
-      const estado = document.getElementById("reg-estado").value.trim();
-      const pais = document.getElementById("reg-pais").value.trim();
-      const direccion = document.getElementById("reg-direccion").value.trim();
-      const fotoCedula = document.getElementById("reg-foto-cedula").files[0];
-      const pasaporte = document.getElementById("reg-pasaporte").files[0];
-
-      if (!fotoCedula) {
-        mostrarToast("Debes subir tu cédula con cámara o archivo.");
-        return;
-      }
-
-      const especialidades = Array.from(document.querySelectorAll('input[name="reg_esp"]:checked')).map(
-        (cb) => cb.value
-      );
-      const credencialesFiles = document.getElementById("reg-credenciales-archivo").files;
-      const nombresCredenciales = Array.from(credencialesFiles || []).map((f) => f.name);
-
-      if (tipo === "tecnico") {
-        if (especialidades.length === 0) {
-          mostrarToast("Selecciona al menos una rama técnica.");
-          return;
-        }
-        if (!credencialesFiles || credencialesFiles.length === 0) {
-          mostrarToast("Sube tus constancias de trabajo o certificados.");
-          return;
-        }
-      }
-
-      const roleFinal = email.toLowerCase() === "dueno@multifix.app"
-        ? "dueno"
-        : tipo === "tecnico"
-        ? "tecnico"
-        : "cliente";
-
-      let profileId = "usr-" + Date.now();
-      let authUserId = null;
-
-      if (supabaseClient) {
-        const { data: signUpData } = await supabaseClient.auth.signUp({ email, password });
-        authUserId = signUpData?.user?.id || null;
-
-        const { data: insertedProf } = await supabaseClient
-          .from("profiles")
-          .insert([
-            {
-              auth_user_id: authUserId,
-              username,
-              email,
-              id_document: cedula,
-              city: ciudad,
-              state_region: estado,
-              country: pais,
-              address_detail: direccion,
-              id_photo_url: fotoCedula.name,
-              passport_url: pasaporte ? pasaporte.name : null,
-              role: roleFinal
-            }
-          ])
-          .select()
-          .maybeSingle();
-
-        if (insertedProf && insertedProf.id) profileId = insertedProf.id;
-
-        if (roleFinal === "tecnico") {
-          await supabaseClient.from("technicians").insert([
-            {
-              profile_id: profileId,
-              specialties: especialidades,
-              experience_years: 1,
-              credentials_urls: nombresCredenciales,
-              verification_status: "en_revision"
-            }
-          ]);
-        }
-      }
-
-      const usuario = {
-        id: profileId,
-        username,
-        email,
-        password,
-        cedula,
-        city: ciudad,
-        state: estado,
-        country: pais,
-        address: direccion,
-        idFileName: fotoCedula.name,
-        passportFileName: pasaporte ? pasaporte.name : null,
-        role: roleFinal,
-        specialties: roleFinal === "tecnico" ? especialidades : []
-      };
-
-      if (roleFinal === "tecnico") {
-        state.wallets.technicians[username] = 0.0;
-        state.technicians.unshift({
-          id: "tech-" + Date.now(),
-          profileId,
-          username,
-          email,
-          specialties: especialidades,
-          experience: 1,
-          credentialsCount: nombresCredenciales.length,
-          credentialsFiles: nombresCredenciales,
-          bio: "",
-          city: ciudad,
-          state: estado,
-          country: pais,
-          status: "en_revision",
-          verified: false,
-          avgRating: null,
-          ratingCount: 0
-        });
-      } else if (roleFinal === "cliente") {
-        state.wallets.users[username] = 50.0;
-      }
-
-      state.users.unshift(usuario);
-      state.activeUser = usuario;
-
-      guardarEstado();
-      e.target.reset();
-      toggleCamposCredencialesRegistro();
-      mostrarToast("Registro completado y sesión iniciada.");
-      renderTodo();
-    }
-
-    async function enviarPostulacionTecnico(e) {
-      e.preventDefault();
-
-      const especialidades = Array.from(document.querySelectorAll('input[name="esp"]:checked')).map(
-        (cb) => cb.value
-      );
-      const experiencia = Number(document.getElementById("tech-experiencia").value);
-      const files = document.getElementById("tech-credenciales").files;
-      const nombresCredenciales = Array.from(files || []).map((f) => f.name);
-      const resumen = document.getElementById("tech-resumen").value.trim();
-
-      if (especialidades.length === 0) {
-        mostrarToast("Elige al menos una especialidad.");
-        return;
-      }
-
-      const base = state.activeUser || {
-        id: null,
-        username: "cliente_" + Math.floor(100 + Math.random() * 900),
-        email: "cliente@multifix.app",
-        city: "Por definir",
-        state: "Por definir",
-        country: "Por definir"
-      };
-
-      if (typeof state.wallets.technicians[base.username] !== "number") {
-        state.wallets.technicians[base.username] = 0.0;
-      }
-
-      if (supabaseClient && base.id) {
-        await supabaseClient.from("profiles").update({ role: "tecnico" }).eq("id", base.id);
-        await supabaseClient.from("technicians").upsert(
-          [
-            {
-              profile_id: base.id,
-              specialties: especialidades,
-              experience_years: experiencia,
-              credentials_urls: nombresCredenciales,
-              bio: resumen,
-              verification_status: "en_revision"
-            }
-          ],
-          { onConflict: "profile_id" }
-        );
-      }
-
-      state.technicians.unshift({
-        id: "tech-" + Date.now(),
-        profileId: base.id || null,
-        username: base.username,
-        email: base.email,
-        specialties: especialidades,
-        experience,
-        credentialsCount: nombresCredenciales.length,
-        credentialsFiles: nombresCredenciales,
-        bio: resumen,
-        city: base.city,
-        state: base.state,
-        country: base.country,
-        status: "en_revision",
-        verified: false,
-        avgRating: null,
-        ratingCount: 0
-      });
-
-      if (state.activeUser && state.activeUser.role !== "dueno") {
-        state.activeUser.role = "tecnico";
-        state.activeUser.specialties = especialidades;
-        const idx = state.users.findIndex((u) => u.id === state.activeUser.id);
-        if (idx !== -1) {
-          state.users[idx].role = "tecnico";
-          state.users[idx].specialties = especialidades;
-        }
-      }
-
-      guardarEstado();
-      e.target.reset();
-      mostrarToast("Postulación enviada. El Dueño podrá verificar tus credenciales.");
-      renderTodo();
-    }
-
-    async function tomarTrabajoConCliente(requestId) {
-      const req = state.requests.find((r) => r.id === requestId);
-      if (!req) return;
-
-      let tecnicoActivo = null;
-      let tecnicoId = null;
-
-      if (state.activeUser && state.activeUser.role === "tecnico") {
-        tecnicoActivo = state.activeUser.username;
-        tecnicoId = state.activeUser.id;
-      } else if (req.technician) {
-        const asignado = state.technicians.find((t) => t.username === req.technician);
-        tecnicoActivo = req.technician;
-        tecnicoId = asignado?.profileId || null;
-      } else {
-        const verificado = state.technicians.find((t) => t.verified);
-        tecnicoActivo = verificado ? verificado.username : "luis_refri";
-        tecnicoId = verificado?.profileId || null;
-      }
-
-      req.technician = tecnicoActivo;
-      req.technicianId = tecnicoId;
-      req.status = "tomado_por_tecnico";
-
-      if (supabaseClient && tecnicoId) {
-        await supabaseClient
-          .from("service_requests")
-          .update({ technician_id: tecnicoId, status: "tomado_por_tecnico" })
-          .eq("id", req.id);
-      }
-
-      guardarEstado();
-      mostrarToast(`Tomaste el trabajo de @${req.requester} como técnico @${tecnicoActivo}.`);
-      renderTodo();
-    }
-
-    async function crearSolicitudRepuestoConsumible(e) {
-      e.preventDefault();
-
-      const tipoInsumo = document.getElementById("sup-tipo").value;
-      const rama = document.getElementById("sup-rama").value;
-      const item = document.getElementById("sup-item").value.trim();
-      const cantidad = Number(document.getElementById("sup-cantidad").value);
-      const referencia = document.getElementById("sup-referencia").value.trim();
-      const monto = Number(document.getElementById("sup-monto").value);
-      const detalle = document.getElementById("sup-detalle").value.trim();
-
-      const solicitante = state.activeUser ? state.activeUser.username : "Cliente_Invitado";
-      const clientId = state.activeUser ? state.activeUser.id : null;
-      const hoy = new Date().toISOString().slice(0, 10);
-
-      state.wallets.partsSales = Number(state.wallets.partsSales || 0) + monto;
-      if (state.activeUser && typeof state.wallets.users[solicitante] === "number") {
-        state.wallets.users[solicitante] = Math.max(0, Number(state.wallets.users[solicitante]) - monto);
-      }
-
-      const saleId = "part-" + Date.now();
-
-      if (supabaseClient && clientId) {
-        const { data: insertedSale } = await supabaseClient
-          .from("parts_sales")
-          .insert([
-            {
-              client_id: clientId,
-              supply_type: tipoInsumo,
-              branch: rama,
-              item_name: item,
-              quantity: cantidad,
-              reference_spec: referencia || "Estándar",
-              amount_paid: monto,
-              notes: detalle || `${tipoInsumo} solicitado para ${rama}.`
-            }
-          ])
-          .select()
-          .maybeSingle();
-
-        await supabaseClient.from("payments").insert([
-          {
-            payer_id: clientId,
-            parts_sale_id: insertedSale?.id || null,
-            amount: monto,
-            payment_method: "Wallet MultiFix",
-            payment_reference: "REP-" + Date.now(),
-            status: "pagado"
-          }
-        ]);
-      }
-
-      state.partsSales.unshift({
-        id: saleId,
-        client: solicitante,
-        clientId,
-        supplyType: tipoInsumo,
-        branch: rama,
-        item,
-        quantity: cantidad,
-        reference: referencia || "Estándar",
-        amountPaid: monto,
-        notes: detalle || `${tipoInsumo} solicitado para ${rama}.`,
-        status: "pagado",
-        date: hoy
-      });
-
-      guardarEstado();
-      e.target.reset();
-      document.getElementById("sup-cantidad").value = 1;
-      mostrarToast("Repuesto / consumible pagado y registrado en su wallet e historial.");
-      renderTodo();
-    }
-
-    async function crearSolicitud(e) {
-      e.preventDefault();
-
-      const categoria = document.getElementById("sol-categoria").value;
-      const tipoServicio = document.getElementById("sol-tipo-servicio").value;
-      const tecnicoPreferido = document.getElementById("sol-tecnico-preferido").value.trim();
-      const equipo = document.getElementById("sol-equipo").value.trim();
-      const monto = Number(document.getElementById("sol-monto").value);
-      const detalle = document.getElementById("sol-detalle").value.trim();
-
-      const solicitante = state.activeUser ? state.activeUser.username : "Cliente_Invitado";
-      const clientId = state.activeUser ? state.activeUser.id : null;
-      const rolSolicitante = state.activeUser ? state.activeUser.role : "cliente";
-      const hoy = new Date().toISOString().slice(0, 10);
-
-      const techObj = tecnicoPreferido
-        ? state.technicians.find((t) => t.username === tecnicoPreferido && t.verified)
-        : null;
-      const tecnicoAsignado = techObj ? techObj.username : null;
-      const tecnicoId = techObj?.profileId || null;
-      const estadoInicialSol = tecnicoAsignado ? "tomado_por_tecnico" : "pendiente";
-
-      let reqId = "sol-" + Date.now();
-
-      if (supabaseClient && clientId) {
-        const { data: insertedReq } = await supabaseClient
-          .from("service_requests")
-          .insert([
-            {
-              client_id: clientId,
-              technician_id: tecnicoId,
-              category: categoria,
-              service_type: tipoServicio,
-              equipment: equipo,
-              problem_details: detalle,
-              labor_amount: monto,
-              total_amount: monto,
-              status: estadoInicialSol
-            }
-          ])
-          .select()
-          .maybeSingle();
-        if (insertedReq && insertedReq.id) reqId = insertedReq.id;
-      }
-
-      state.requests.unshift({
-        id: reqId,
-        requester: solicitante,
-        requesterId: clientId,
-        requesterRole: rolSolicitante,
-        technician: tecnicoAsignado,
-        technicianId: tecnicoId,
-        category: categoria,
-        serviceType: tipoServicio,
-        equipment: equipo,
-        workPerformed: "",
-        partsUsed: "",
-        laborAmount: monto,
-        partsPaidAmount: 0,
-        totalPaid: monto,
-        details: detalle,
-        status: estadoInicialSol,
-        paidInApp: false,
-        paymentMethod: "",
-        paymentRef: "",
-        techRating: null,
-        appRating: null,
-        ratingComment: "",
-        date: hoy
-      });
-
-      guardarEstado();
-      e.target.reset();
-      poblarSelectorTecnicoPreferido();
-      mostrarToast(
-        tecnicoAsignado
-          ? `Solicitud publicada con técnico preferido @${tecnicoAsignado}.`
-          : "Solicitud publicada. Los técnicos podrán tomar el trabajo contigo."
-      );
-      renderTodo();
-    }
-
-    function abrirModalReporteTecnico(id) {
-      const req = state.requests.find((r) => r.id === id);
-      if (!req) return;
-
-      document.getElementById("rep-req-id").value = req.id;
-      document.getElementById("rep-trabajo").value = req.workPerformed || "";
-      document.getElementById("rep-repuestos").value = req.partsUsed || "";
-      document.getElementById("rep-monto-servicio").value = req.laborAmount || 0;
-      document.getElementById("rep-monto-repuestos").value = req.partsPaidAmount || 0;
-
-      const selTech = document.getElementById("rep-tecnico");
-      const verificados = ordenarTecnicos(state.technicians.filter((t) => t.verified), "calificacion_desc");
-      const listaOpciones = verificados.length > 0 ? verificados : state.technicians;
-      selTech.innerHTML = listaOpciones
-        .map((t) => `<option value="${t.username}">@${t.username} (${t.specialties.join(", ")})</option>`)
-        .join("");
-      if (req.technician) selTech.value = req.technician;
-
-      document.getElementById("modal-reporte-tecnico").classList.add("open");
-    }
-
-    async function guardarReporteTecnico(e) {
-      e.preventDefault();
-      const id = document.getElementById("rep-req-id").value;
-      const req = state.requests.find((r) => r.id === id);
-      if (!req) return;
-
-      const techUsername = document.getElementById("rep-tecnico").value;
-      const techObj = state.technicians.find((t) => t.username === techUsername);
-      const trabajo = document.getElementById("rep-trabajo").value.trim();
-      const repuestos = document.getElementById("rep-repuestos").value.trim() || "Ninguno";
-      const montoServicio = Number(document.getElementById("rep-monto-servicio").value);
-      const montoRepuestos = Number(document.getElementById("rep-monto-repuestos").value);
-
-      req.technician = techUsername;
-      req.technicianId = techObj?.profileId || null;
-      req.workPerformed = trabajo;
-      req.partsUsed = repuestos;
-      req.laborAmount = montoServicio;
-      req.partsPaidAmount = montoRepuestos;
-      req.totalPaid = montoServicio + montoRepuestos;
-      req.status = "trabajo_realizado_pendiente_cliente";
-
-      if (supabaseClient) {
-        await supabaseClient
-          .from("service_requests")
-          .update({
-            technician_id: req.technicianId,
-            work_performed: trabajo,
-            parts_used: repuestos,
-            labor_amount: montoServicio,
-            parts_amount: montoRepuestos,
-            total_amount: montoServicio + montoRepuestos,
-            status: "trabajo_realizado_pendiente_cliente"
-          })
-          .eq("id", req.id);
-      }
-
-      guardarEstado();
-      cerrarModal("modal-reporte-tecnico");
-      mostrarToast("Reporte técnico guardado. El cliente ya puede culminar, calificar y pagar.");
-      renderTodo();
-    }
-
-    function abrirModalCulminarCalificarPagar(id) {
-      const req = state.requests.find((r) => r.id === id);
-      if (!req) return;
-
-      const tecnicoAsignado = req.technician || (state.technicians.find((t) => t.verified)?.username || "luis_refri");
-      const totalEstimado = Number(req.totalPaid || req.laborAmount || 0);
-
-      document.getElementById("ccp-req-id").value = req.id;
-      document.getElementById("resumen-culminar-texto").textContent =
-        `Equipo: ${req.equipment} · Técnico: @${tecnicoAsignado} · Cliente: @${req.requester}`;
-      document.getElementById("ccp-trabajo-confirmado").value =
-        req.workPerformed || req.details || "Trabajo realizado satisfactoriamente.";
-      document.getElementById("ccp-rating-tecnico").value = "5";
-      document.getElementById("ccp-rating-app").value = "5";
-      document.getElementById("ccp-comentario-calificacion").value = "";
-      document.getElementById("ccp-monto-pagar").value = totalEstimado > 0 ? totalEstimado.toFixed(2) : "10.00";
-      document.getElementById("ccp-referencia-pago").value = "";
-
-      document.getElementById("modal-culminar-calificar-pagar").classList.add("open");
-    }
-
-    async function procesarCulminarCalificarPagar(e) {
-      e.preventDefault();
-      const submitBtn = document.getElementById("btn-submit-culminar-pagar");
-      const textoOriginalBtn = submitBtn ? submitBtn.textContent : "Marcar culminado, calificar y pagar";
-
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Procesando liquidación...";
-      }
-
-      try {
-        const id = document.getElementById("ccp-req-id").value;
-        const req = state.requests.find((r) => r.id === id);
-        if (!req) return;
-
-        const techUsername = req.technician || (state.technicians.find((t) => t.verified)?.username || "luis_refri");
-        const techObj = state.technicians.find((t) => t.username === techUsername);
-        const trabajoConfirmado = document.getElementById("ccp-trabajo-confirmado").value.trim();
-        const ratingTecnico = Number(document.getElementById("ccp-rating-tecnico").value);
-        const ratingApp = Number(document.getElementById("ccp-rating-app").value);
-        const comentario = document.getElementById("ccp-comentario-calificacion").value.trim();
-        const montoPagado = Number(document.getElementById("ccp-monto-pagar").value);
-        const metodoPago = document.getElementById("ccp-metodo-pago").value;
-        const referenciaPago = document.getElementById("ccp-referencia-pago").value.trim();
-        const hoy = new Date().toISOString().slice(0, 10);
-
-        const montoServ = req.laborAmount > 0 ? Number(req.laborAmount) : montoPagado;
-        const montoRep = Number(req.partsPaidAmount || 0);
-
-        if (supabaseClient && esUuidValido(req.id)) {
-          try {
-            await ejecutarLiquidacionRpcSupabase(req, {
-              laborAmount: montoServ,
-              partsAmount: montoRep,
-              totalPaid: montoPagado,
-              paymentMethod: metodoPago,
-              paymentReference: referenciaPago,
-              workPerformed: trabajoConfirmado,
-              techRating: ratingTecnico,
-              appRating: ratingApp,
-              ratingComment: comentario
-            });
-
-            await sincronizarDesdeSupabase();
-            cerrarModal("modal-culminar-calificar-pagar");
-            mostrarToast("Servicio liquidado de forma segura en Supabase.");
-            return;
-          } catch (err) {
-            console.error("Error en RPC settle_service_request:", err);
-            mostrarToast(err?.message || "No se pudo liquidar el servicio en Supabase.");
-            return;
-          }
-        }
-
-        const { comisionDueno, netoTecnico } = calcularLiquidacionServicio(montoServ);
-
-        req.technician = techUsername;
-        req.technicianId = techObj?.profileId || req.technicianId || null;
-        req.workPerformed = trabajoConfirmado;
-        req.partsUsed = req.partsUsed || "Ninguno";
-        req.laborAmount = montoServ;
-        req.totalPaid = montoPagado;
-        req.status = "culminada";
-        req.paidInApp = true;
-        req.paymentMethod = metodoPago;
-        req.paymentRef = referenciaPago;
-        req.techRating = ratingTecnico;
-        req.appRating = ratingApp;
-        req.ratingComment = comentario;
-        req.date = hoy;
-
-        state.wallets.technicians[techUsername] = Number(state.wallets.technicians[techUsername] || 0) + netoTecnico;
-        state.wallets.owner = Number(state.wallets.owner || 0) + comisionDueno;
-        if (montoRep > 0) {
-          state.wallets.partsSales = Number(state.wallets.partsSales || 0) + montoRep;
-        }
-        if (metodoPago === "Wallet MultiFix" && typeof state.wallets.users[req.requester] === "number") {
-          state.wallets.users[req.requester] = Math.max(0, Number(state.wallets.users[req.requester]) - montoPagado);
-        }
-
-        if (req.partsUsed && req.partsUsed.toLowerCase() !== "ninguno" && montoRep > 0) {
-          const yaExiste = state.partsSales.some((p) => p.reference && p.reference.includes(req.equipment));
-          if (!yaExiste) {
-            state.partsSales.unshift({
-              id: "part-" + Date.now(),
-              client: req.requester,
-              clientId: req.requesterId,
-              supplyType: "Repuesto usado en servicio",
-              branch: req.category,
-              item: req.partsUsed,
-              quantity: 1,
-              reference: `Servicio: ${req.equipment} (Téc. @${techUsername})`,
-              amountPaid: montoRep,
-              notes: trabajoConfirmado,
-              status: "pagado",
-              date: hoy
-            });
-          }
-        }
-
-        guardarEstado();
-        cerrarModal("modal-culminar-calificar-pagar");
-        mostrarToast("Servicio culminado, calificado y pagado en la plataforma.");
-        renderTodo();
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = textoOriginalBtn;
-        }
-      }
-    }
-
-    function renderRecargasWallet() {
-      const box = document.getElementById("lista-recargas-wallet");
-      const user = state.activeUser;
-
-      const recargasVisibles = !user
-        ? []
-        : user.role === "dueno"
-        ? state.topups
-        : state.topups.filter((t) => t.username === user.username);
-
-      if (!user) {
-        box.innerHTML = `<p class="muted-note">Inicia sesión para ver tus recargas por Pago Móvil, transferencia, USDC o USDT.</p>`;
-        return;
-      }
-
-      if (recargasVisibles.length === 0) {
-        box.innerHTML = `<p class="muted-note">Aún no has registrado recargas en tu cuenta.</p>`;
-        return;
-      }
-
-      box.innerHTML = recargasVisibles
-        .map((t) => {
-          const tagClase =
-            t.status === "aprobada" ? "tag-ok" : t.status === "rechazada" ? "tag-danger" : "tag-warn";
-          const metodoLabel =
-            t.method === "pago_movil"
-              ? "Pago Móvil"
-              : t.method === "transferencia"
-              ? "Transferencia"
-              : t.method.toUpperCase();
-
-          return `
-            <div class="item-card">
-              <div class="item-top">
-                <div>
-                  <strong>${metodoLabel} · $${Number(t.amountUsd).toFixed(2)} USD</strong>
-                  <div class="muted-note">@${t.username} · ${t.network || ""} · Enviado: ${Number(t.amountCurrency).toFixed(2)} ${t.currency} · ${t.date || ""}</div>
-                </div>
-                <span class="tag ${tagClase}">${t.status}</span>
-              </div>
-              <div class="muted-note">Ref / Hash: <strong>${t.reference}</strong></div>
-              ${
-                user.role === "dueno" && t.status !== "aprobada"
-                  ? `<div style="display: flex; gap: 8px; margin-top: 8px;">
-                      <button type="button" class="btn btn-success btn-sm" onclick="aprobarRecargaWallet('${t.id}', 'aprobada')">Aprobar y acreditar</button>
-                      <button type="button" class="btn btn-danger btn-sm" onclick="aprobarRecargaWallet('${t.id}', 'rechazada')">Rechazar</button>
-                    </div>`
-                  : ""
-              }
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderWalletsYHistorialPrivado() {
-      const tituloWallets = document.getElementById("titulo-wallets");
-      const subWallets = document.getElementById("subtitulo-wallets");
-      const panelWallets = document.getElementById("panel-wallets");
-
-      const tituloHist = document.getElementById("titulo-historial-privado");
-      const subHist = document.getElementById("subtitulo-historial-privado");
-      const contHist = document.getElementById("contenido-historial-privado");
-
-      const user = state.activeUser;
-
-      if (!user) {
-        tituloWallets.textContent = "Wallets y acceso privado";
-        subWallets.textContent = "Inicia sesión para ver tu wallet y tu historial privado, o ingresa como Dueño para ver todo.";
-        panelWallets.innerHTML = `
-          <div style="margin-top: 10px;">
-            <button type="button" class="btn btn-primary" onclick="abrirModalLogin()">Iniciar sesión ahora</button>
-          </div>
-        `;
-        tituloHist.textContent = "Historial privado protegido";
-        subHist.textContent = "Cada cliente y técnico ve únicamente su propio historial en privado; el historial global solo lo ve el Dueño.";
-        contHist.innerHTML = `<p class="muted-note">Inicia sesión con tu correo y clave para consultar tu historial.</p>`;
-        return;
-      }
-
-      if (user.role === "dueno") {
-        tituloWallets.textContent = "Wallets del Dueño y Plataforma";
-        subWallets.textContent = `Sesión Dueño (@${user.username}) — Acceso global habilitado.`;
-        const totalUsersSaldo = Object.values(state.wallets.users || {}).reduce((a, b) => a + Number(b), 0);
-        const totalTechSaldo = Object.values(state.wallets.technicians || {}).reduce((a, b) => a + Number(b), 0);
-        const totalRepuestos = Number(state.wallets.partsSales || 0);
-        const totalDueno = Number(state.wallets.owner || 0);
-
-        const resumenTecnicos = calcularResumenTecnicosParaDueno();
-        const rendimientoHtml =
-          resumenTecnicos.length === 0
-            ? `<p class="muted-note">Sin técnicos registrados todavía.</p>`
-            : resumenTecnicos
-                .map(
-                  (item) => `
-                  <div class="item-card">
-                    <div class="item-top">
-                      <div>
-                        <strong>@${item.username}</strong>
-                        <div class="muted-note">Trabajos realizados: <strong>${item.trabajosRealizados}</strong></div>
-                      </div>
-                      <span class="tag tag-ok">Ganado: $${item.ganadoTecnico.toFixed(2)}</span>
-                    </div>
-                  </div>
-                `
-                )
-                .join("");
-
-        panelWallets.innerHTML = `
-          <div class="wallet-grid">
-            <div class="wallet-box">
-              <span>Wallet Dueño (Comisiones)</span>
-              <strong>$${totalDueno.toFixed(2)}</strong>
-            </div>
-            <div class="wallet-box">
-              <span>Wallet Venta de Repuestos</span>
-              <strong>$${totalRepuestos.toFixed(2)}</strong>
-            </div>
-            <div class="wallet-box">
-              <span>Wallets Técnicos (Acumulado)</span>
-              <strong>$${totalTechSaldo.toFixed(2)}</strong>
-            </div>
-            <div class="wallet-box">
-              <span>Wallets Clientes (Saldos)</span>
-              <strong>$${totalUsersSaldo.toFixed(2)}</strong>
-            </div>
-          </div>
-          <div style="margin-top: 14px;">
-            <h3>Rendimiento por técnico (Privado Dueño)</h3>
-            <p class="muted-note">Dinero ganado por el técnico y cantidad de trabajos realizados.</p>
-            ${rendimientoHtml}
-          </div>
-        `;
-
-        tituloHist.textContent = "Historial global (Solo Dueño)";
-        subHist.textContent = "Todos los servicios, técnicos, clientes y ventas de repuestos.";
-
-        const serviciosHtml = state.requests
-          .map(
-            (r) => `
-            <div class="item-card">
-              <div class="item-top">
-                <div>
-                  <strong>${r.equipment}</strong>
-                  <div class="muted-note">Cliente: @${r.requester} · Técnico: <strong>${r.technician ? "@" + r.technician : "Pendiente"}</strong></div>
-                </div>
-                <span class="tag ${r.status === "culminada" ? "tag-ok" : "tag-warn"}">${r.status}</span>
-              </div>
-              <p style="font-size: 0.8rem;"><strong>Trabajo:</strong> ${r.workPerformed || r.details}</p>
-              <div class="detail-grid">
-                <div><span>Repuestos usados:</span><br/><strong>${r.partsUsed || "Ninguno"}</strong></div>
-                <div><span>Pagado en app:</span><br/><strong>$${Number(r.totalPaid || r.laborAmount).toFixed(2)}</strong></div>
-                <div><span>Calificación:</span><br/><strong>Téc ${r.techRating || "-"}/5 ★ · App ${r.appRating || "-"}/5 ★</strong></div>
-                <div><span>Estado pago:</span><br/><strong>${r.paymentMethod || "Wallet MultiFix"}</strong></div>
-              </div>
-            </div>
-          `
-          )
-          .join("");
-
-        const repuestosHtml = state.partsSales
-          .map(
-            (p) => `
-            <div class="item-card">
-              <div class="item-top">
-                <div>
-                  <strong>${p.item} (x${p.quantity})</strong>
-                  <div class="muted-note">Cliente: @${p.client} · ${p.branch} · ${p.date || ""}</div>
-                </div>
-                <span class="tag tag-ok">$${Number(p.amountPaid).toFixed(2)}</span>
-              </div>
-              <p style="font-size: 0.8rem;">${p.notes}</p>
-            </div>
-          `
-          )
-          .join("");
-
-        contHist.innerHTML =
-          `<h3 style="margin-top: 8px;">Todos los servicios y reparaciones</h3>` +
-          (serviciosHtml || `<p class="muted-note">Sin servicios registrados.</p>`) +
-          `<h3 style="margin-top: 14px;">Todas las ventas de repuestos y consumibles</h3>` +
-          (repuestosHtml || `<p class="muted-note">Sin ventas de repuestos registradas.</p>`);
-        return;
-      }
-
-      if (user.role === "tecnico") {
-        const saldoTech = Number(state.wallets.technicians[user.username] || 0);
-        tituloWallets.textContent = `Wallet del Técnico (@${user.username})`;
-        subWallets.textContent = "Saldo neto acumulado por tus servicios culminados y pagados.";
-        panelWallets.innerHTML = `
-          <div class="wallet-grid">
-            <div class="wallet-box">
-              <span>Saldo Wallet Técnico</span>
-              <strong>$${saldoTech.toFixed(2)}</strong>
-            </div>
-            <div class="wallet-box">
-              <span>Cuenta</span>
-              <strong>@${user.username}</strong>
-            </div>
-          </div>
-        `;
-
-        tituloHist.textContent = `Mi historial privado de trabajos (@${user.username})`;
-        subHist.textContent = "Solo tú puedes ver en privado los trabajos que tomaste y realizaste a clientes.";
-
-        const misTrabajos = state.requests.filter((r) => r.technician === user.username);
-        if (misTrabajos.length === 0) {
-          contHist.innerHTML = `<p class="muted-note">Aún no has tomado o culminado trabajos en tu historial privado.</p>`;
-        } else {
-          contHist.innerHTML = misTrabajos
+      // Ocultar cuentas registradas al público; solo visible para el dueño
+      const cuentasCard = document.getElementById("card-cuentas-registradas");
+      const listaUsuarios = document.getElementById("lista-usuarios");
+      if (cuentasCard) {
+        if (esDueno()) {
+          cuentasCard.style.display = "block";
+          listaUsuarios.innerHTML = state.users
             .map(
-              (r) => `
+              (u) => `
               <div class="item-card">
                 <div class="item-top">
                   <div>
-                    <strong>Cliente: @${r.requester}</strong>
-                    <div class="muted-note">${r.equipment} · ${r.serviceType} · ${r.date || ""}</div>
+                    <strong>@${u.username}</strong>
+                    <div class="muted-note">${u.email} · Cédula: ${u.cedula || "N/D"}</div>
                   </div>
-                  <span class="tag ${r.status === "culminada" ? "tag-ok" : "tag-warn"}">${r.status}</span>
+                  <span class="tag">${u.role}</span>
                 </div>
-                <p style="font-size: 0.8rem;"><strong>Trabajo realizado:</strong> ${r.workPerformed || r.details}</p>
-                <div class="detail-grid">
-                  <div><span>Repuestos usados en cliente:</span><br/><strong>${r.partsUsed || "Ninguno"}</strong></div>
-                  <div><span>Monto cliente:</span><br/><strong>$${Number(r.totalPaid || r.laborAmount).toFixed(2)}</strong></div>
-                  <div><span>Calificación recibida:</span><br/><strong>${r.techRating ? r.techRating + "/5 ★" : "Pendiente"}</strong></div>
-                  <div><span>Estado servicio:</span><br/><strong>${r.status}</strong></div>
-                </div>
+                <div class="muted-note">${u.city || ""}, ${u.state || ""}, ${u.country || ""} — ${u.address || ""}</div>
               </div>
             `
             )
             .join("");
+        } else {
+          cuentasCard.style.display = "none";
+          if (listaUsuarios) listaUsuarios.innerHTML = "";
         }
-        return;
       }
 
-      const saldoUser = Number(state.wallets.users[user.username] || 0);
-      tituloWallets.textContent = `Wallet de Cliente (@${user.username})`;
-      subWallets.textContent = "Saldo disponible para pagar servicios, repuestos y consumibles en MultiFix.";
-      panelWallets.innerHTML = `
-        <div class="wallet-grid">
-          <div class="wallet-box">
-            <span>Saldo Wallet Cliente</span>
-            <strong>$${saldoUser.toFixed(2)}</strong>
-          </div>
-          <div class="wallet-box">
-            <span>Cliente</span>
-            <strong>@${user.username}</strong>
-          </div>
-        </div>
-      `;
+      // Técnicos
+      const qUser = (document.getElementById("buscar-usuario-tecnicos")?.value || "").trim().toLowerCase().replace(/^@+/, "");
+      const fEsp = document.getElementById("filtro-especialidad-tecnicos")?.value || "todas";
+      const fUbi = (document.getElementById("filtro-ubicacion-tecnicos")?.value || "").trim().toLowerCase();
+      const fCal = document.getElementById("filtro-calificacion-tecnicos")?.value || "todas";
+      const fExp = document.getElementById("filtro-experiencia-tecnicos")?.value || "todas";
+      const ordTech = document.getElementById("orden-tecnicos")?.value || "calificacion_desc";
 
-      tituloHist.textContent = `Mi historial privado (@${user.username})`;
-      subHist.textContent = "Solo tú ves en privado los servicios que te realizaron y los repuestos que pagaste.";
+      let techsFiltered = state.technicians.filter((t) => {
+        if (!esDueno() && !t.verified) return false;
+        if (filtroRapidoTecnicos === "exp_alta" && Number(t.experience || 0) < 5) return false;
+        if (filtroRapidoTecnicos === "cred_alta" && Number(t.credentialsCount || 0) < 3) return false;
+        if (qUser && !String(t.username || "").toLowerCase().includes(qUser)) return false;
+        if (fEsp !== "todas" && !(t.specialties || []).includes(fEsp)) return false;
+        if (fUbi) {
+          const ubi = `${t.city || ""} ${t.state || ""} ${t.country || ""}`.toLowerCase();
+          if (!ubi.includes(fUbi)) return false;
+        }
+        if (fExp !== "todas" && Number(t.experience || 0) < Number(fExp)) return false;
+        if (fCal === "sin_calificacion" && typeof t.avgRating === "number") return false;
+        if (fCal !== "todas" && fCal !== "sin_calificacion") {
+          if (typeof t.avgRating !== "number" || t.avgRating < Number(fCal)) return false;
+        }
+        return true;
+      });
 
-      const misServicios = state.requests.filter((r) => r.requester === user.username);
-      const misRepuestos = state.partsSales.filter((p) => p.client === user.username);
+      techsFiltered.sort((a, b) => {
+        const ra = typeof a.avgRating === "number" ? a.avgRating : -1;
+        const rb = typeof b.avgRating === "number" ? b.avgRating : -1;
+        if (ordTech === "calificacion_desc") return rb - ra;
+        if (ordTech === "calificacion_asc") return ra - rb;
+        if (ordTech === "experiencia_desc") return Number(b.experience || 0) - Number(a.experience || 0);
+        if (ordTech === "experiencia_asc") return Number(a.experience || 0) - Number(b.experience || 0);
+        return 0;
+      });
 
-      let html = `<h3 style="margin-top: 8px;">Mis servicios, mantenimientos y reparaciones</h3>`;
-      if (misServicios.length === 0) {
-        html += `<p class="muted-note">Aún no tienes servicios en tu historial.</p>`;
-      } else {
-        html += misServicios
-          .map(
-            (r) => `
-            <div class="item-card">
-              <div class="item-top">
-                <div>
-                  <strong>${r.equipment}</strong>
-                  <div class="muted-note">Técnico: <strong>${r.technician ? "@" + r.technician : "Esperando que un técnico tome el trabajo"}</strong> · ${r.date || ""}</div>
+      document.getElementById("contador-tecnicos-encontrados").textContent =
+        `${techsFiltered.length} ${techsFiltered.length === 1 ? "técnico encontrado" : "técnicos encontrados"}`;
+
+      document.getElementById("lista-tecnicos").innerHTML = techsFiltered.length
+        ? techsFiltered
+            .map((t) => {
+              const calText = typeof t.avgRating === "number" ? `${t.avgRating.toFixed(1)} ★ (${t.ratingCount})` : "Sin calificación";
+              const aprobarBtn =
+                esDueno() && !t.verified
+                  ? `<button type="button" class="btn btn-success btn-sm" onclick="aprobarTecnico('${t.id}')">Verificar</button>`
+                  : "";
+              return `
+                <div class="item-card">
+                  <div class="item-top">
+                    <div>
+                      <strong>@${t.username}</strong>
+                      <div class="tech-badges-row">
+                        <span class="tag ${t.verified ? "tag-ok" : "tag-warn"}">${t.verified ? "Verificado" : "En revisión"}</span>
+                        <span class="rating-pill">${calText}</span>
+                        <span class="cred-pill">${t.credentialsCount || 0} credenciales</span>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      ${aprobarBtn}
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="abrirCredencialesTecnico('${t.id}')">Ver credenciales</button>
+                    </div>
+                  </div>
+                  <p style="font-size:0.8rem;">${t.bio || ""}</p>
+                  <div class="detail-grid">
+                    <div><span>Especialidades:</span><br/><strong>${(t.specialties || []).join(", ")}</strong></div>
+                    <div><span>Experiencia / Zona:</span><br/><strong>${t.experience || 0} años · ${t.city || ""}</strong></div>
+                  </div>
                 </div>
-                <span class="tag ${r.status === "culminada" ? "tag-ok" : "tag-warn"}">${r.status === "culminada" ? "Culminada y pagada" : r.status}</span>
-              </div>
-              <p style="font-size: 0.8rem;"><strong>Mantenimiento / Reparación:</strong> ${r.workPerformed || r.details}</p>
-              <div class="detail-grid">
-                <div><span>Repuestos usados (pagados):</span><br/><strong>${r.partsUsed || "Ninguno"}</strong></div>
-                <div><span>Monto pagado:</span><br/><strong>$${Number(r.totalPaid || r.laborAmount).toFixed(2)}</strong></div>
-                <div><span>Tu calificación al técnico:</span><br/><strong>${r.techRating ? r.techRating + "/5 ★" : "Pendiente"}</strong></div>
-                <div><span>Tu calificación a la app:</span><br/><strong>${r.appRating ? r.appRating + "/5 ★" : "Pendiente"}</strong></div>
-              </div>
-            </div>
-          `
-          )
-          .join("");
+              `;
+            })
+            .join("")
+        : `<p class="muted-note">No hay técnicos que coincidan con el filtro.</p>`;
+
+      // Selector de técnico preferido en solicitudes
+      const prefSelect = document.getElementById("sol-tecnico-preferido");
+      if (prefSelect) {
+        const currentPref = prefSelect.value;
+        const verifiedTechs = state.technicians.filter((t) => t.verified);
+        prefSelect.innerHTML =
+          `<option value="">Cualquier técnico verificado disponible</option>` +
+          verifiedTechs.map((t) => `<option value="${t.username}">@${t.username} (${(t.specialties || []).join(", ")})</option>`).join("");
+        prefSelect.value = currentPref;
       }
 
-      html += `<h3 style="margin-top: 14px;">Mis repuestos y consumibles pagados</h3>`;
-      if (misRepuestos.length === 0) {
-        html += `<p class="muted-note">Aún no tienes compras de repuestos en tu historial.</p>`;
-      } else {
-        html += misRepuestos
+      // Selector de filtro por técnico en solicitudes
+      const filterTechSel = document.getElementById("filtro-solicitudes-tecnico");
+      if (filterTechSel) {
+        const cur = filterTechSel.value;
+        const allTechNames = Array.from(new Set(state.technicians.map((t) => t.username)));
+        filterTechSel.innerHTML =
+          `<option value="todas">Todos los técnicos</option>` +
+          `<option value="sin_asignar">Sin técnico asignado</option>` +
+          allTechNames.map((u) => `<option value="${u}">@${u}</option>`).join("");
+        filterTechSel.value = cur;
+      }
+
+      // Contadores de filtros rápidos de solicitudes
+      const cTodas = state.requests.length;
+      const cDisp = state.requests.filter((r) => !r.technician && r.status !== "culminada").length;
+      const cAsig = state.requests.filter((r) => Boolean(r.technician) && r.status === "asignada").length;
+      const cConf = state.requests.filter((r) => r.status === "pendiente_confirmar").length;
+      const cCulm = state.requests.filter((r) => r.status === "culminada").length;
+
+      document.getElementById("chip-sol-todas").textContent = `Todas (${cTodas})`;
+      document.getElementById("chip-sol-disponibles").textContent = `Disponibles (${cDisp})`;
+      document.getElementById("chip-sol-asignadas").textContent = `Asignadas (${cAsig})`;
+      document.getElementById("chip-sol-por-confirmar").textContent = `Por confirmar (${cConf})`;
+      document.getElementById("chip-sol-culminadas").textContent = `Culminadas (${cCulm})`;
+
+      // Solicitudes filtradas
+      const qSol = (document.getElementById("buscar-solicitudes")?.value || "").trim().toLowerCase().replace(/^@+/, "");
+      const fSolEst = document.getElementById("filtro-solicitudes-estado")?.value || "todas";
+      const fSolCat = document.getElementById("filtro-solicitudes-categoria")?.value || "todas";
+      const fSolTech = document.getElementById("filtro-solicitudes-tecnico")?.value || "todas";
+      const ordSol = document.getElementById("orden-solicitudes")?.value || "fecha_desc";
+
+      let reqs = state.requests.filter((r) => {
+        if (fSolEst === "sin_tecnico" && (r.technician || r.status === "culminada")) return false;
+        if (fSolEst === "asignadas" && (!r.technician || r.status !== "asignada")) return false;
+        if (fSolEst === "pendiente_confirmar" && r.status !== "pendiente_confirmar") return false;
+        if (fSolEst === "culminada" && r.status !== "culminada") return false;
+        if (fSolCat !== "todas" && r.category !== fSolCat) return false;
+        if (fSolTech === "sin_asignar" && r.technician) return false;
+        if (fSolTech !== "todas" && fSolTech !== "sin_asignar" && r.technician !== fSolTech) return false;
+        if (qSol) {
+          const hay = `${r.equipment || ""} ${r.requester || ""} ${r.technician || ""}`.toLowerCase();
+          if (!hay.includes(qSol)) return false;
+        }
+        return true;
+      });
+
+      reqs.sort((a, b) => {
+        if (ordSol === "monto_desc") return Number(b.laborAmount || 0) - Number(a.laborAmount || 0);
+        if (ordSol === "monto_asc") return Number(a.laborAmount || 0) - Number(b.laborAmount || 0);
+        if (ordSol === "fecha_asc") return String(a.date || "").localeCompare(String(b.date || ""));
+        return String(b.date || "").localeCompare(String(a.date || ""));
+      });
+
+      document.getElementById("contador-solicitudes-visibles").textContent =
+        `${reqs.length} ${reqs.length === 1 ? "solicitud" : "solicitudes"}`;
+
+      document.getElementById("lista-solicitudes").innerHTML = reqs.length
+        ? reqs
+            .map((r) => {
+              const isTechOrOwner =
+                state.activeUser &&
+                (esDueno() || state.activeUser.role === "tecnico" || state.technicians.some((t) => t.username === state.activeUser.username));
+              const isClientOrOwner =
+                state.activeUser && (esDueno() || state.activeUser.username === r.requester);
+
+              const btnTomar =
+                isTechOrOwner && !r.technician && r.status !== "culminada"
+                  ? `<button type="button" class="btn btn-primary btn-sm" onclick="tomarTrabajo('${r.id}')">Tomar trabajo con este cliente</button>`
+                  : "";
+              const btnReporte =
+                isTechOrOwner && r.status !== "culminada"
+                  ? `<button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalReporteTecnico('${r.id}')">Reportar trabajo</button>`
+                  : "";
+              const btnCulminar =
+                isClientOrOwner && r.status !== "culminada"
+                  ? `<button type="button" class="btn btn-success btn-sm" onclick="abrirModalCulminarCalificarPagar('${r.id}')">Culminar, calificar y pagar</button>`
+                  : "";
+
+              const stClass =
+                r.status === "culminada" ? "tag-ok" : r.status === "pendiente_confirmar" ? "tag-warn" : "tag";
+              const stLabel =
+                r.status === "culminada"
+                  ? "Culminada y pagada"
+                  : r.status === "pendiente_confirmar"
+                  ? "Por confirmar y pagar"
+                  : r.technician
+                  ? `Asignada a @${r.technician}`
+                  : "Disponible";
+
+              return `
+                <div class="item-card">
+                  <div class="item-top">
+                    <div>
+                      <strong>${r.equipment}</strong>
+                      <div class="muted-note">Cliente: @${r.requester} · ${r.serviceType} · ${r.date || ""}</div>
+                    </div>
+                    <span class="tag ${stClass}">${stLabel}</span>
+                  </div>
+                  <p style="font-size:0.82rem;">${r.details || ""}</p>
+                  ${r.workPerformed ? `<p style="font-size:0.8rem;margin-top:6px;color:#cbd5e1;"><strong>Trabajo realizado:</strong> ${r.workPerformed}</p>` : ""}
+                  <div class="detail-grid">
+                    <div><span>Estimado servicio:</span><br/><strong>$${Number(r.laborAmount || 0).toFixed(2)} USD</strong></div>
+                    <div><span>Total pagado:</span><br/><strong>${r.paidInApp ? "$" + Number(r.totalPaid || 0).toFixed(2) + " USD" : "Pendiente"}</strong></div>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+                    ${btnTomar}
+                    ${btnReporte}
+                    ${btnCulminar}
+                  </div>
+                </div>
+              `;
+            })
+            .join("")
+        : `<p class="muted-note">No hay solicitudes con los filtros seleccionados.</p>`;
+
+      // Comisiones interno (solo dueño)
+      const cardCom = document.getElementById("card-comisiones-interno");
+      const panelCom = document.getElementById("panel-comisiones-interno");
+      if (cardCom && panelCom) {
+        if (esDueno()) {
+          cardCom.style.display = "block";
+          panelCom.innerHTML = `
+            <div class="private-commission-box">
+              <div><strong>Comisión configurada:</strong> ${(OWNER_COMMISSION_RATE * 100).toFixed(0)}% sobre mano de obra</div>
+              <div><strong>Saldo acumulado Dueño:</strong> $${Number(state.wallets.owner || 0).toFixed(2)} USD</div>
+              <div><strong>Ventas de repuestos / consumibles:</strong> $${Number(state.wallets.partsSales || 0).toFixed(2)} USD</div>
+            </div>
+          `;
+        } else {
+          cardCom.style.display = "none";
+          panelCom.innerHTML = "";
+        }
+      }
+
+      // Wallets e historial privado
+      const panelWallets = document.getElementById("panel-wallets");
+      const histPriv = document.getElementById("contenido-historial-privado");
+      if (!state.activeUser) {
+        panelWallets.innerHTML = `<p class="muted-note" style="margin-top:8px;">Inicia sesión para consultar tu saldo disponible.</p>`;
+        histPriv.innerHTML = `<p class="muted-note" style="margin-top:8px;">Inicia sesión para ver tu historial privado de servicios, repuestos y pagos.</p>`;
+      } else if (esDueno()) {
+        panelWallets.innerHTML = `
+          <div class="wallet-grid">
+            <div class="wallet-box"><span>Wallet Dueño (Comisiones)</span><strong>$${Number(state.wallets.owner || 0).toFixed(2)}</strong></div>
+            <div class="wallet-box"><span>Ventas Repuestos</span><strong>$${Number(state.wallets.partsSales || 0).toFixed(2)}</strong></div>
+          </div>
+        `;
+        const partsHtml = state.partsSales
           .map(
             (p) => `
             <div class="item-card">
               <div class="item-top">
                 <div>
                   <strong>${p.item} (x${p.quantity})</strong>
-                  <div class="muted-note">${p.branch} · ${p.date || ""}</div>
+                  <div class="muted-note">Cliente: @${p.client} · ${p.supplyType} · ${p.branch}</div>
+                  ${p.partCode || p.partNumber ? `<div class="muted-note">Código: <strong>${p.partCode || "N/A"}</strong> · N° Parte: <strong>${p.partNumber || "N/A"}</strong></div>` : ""}
                 </div>
-                <span class="tag tag-ok">Pagado: $${Number(p.amountPaid).toFixed(2)}</span>
+                <span class="tag tag-ok">$${Number(p.amountPaid || 0).toFixed(2)}</span>
               </div>
-              <p style="font-size: 0.8rem;">${p.notes}</p>
+              ${p.partPhotoUrl ? `<img src="${p.partPhotoUrl}" class="part-thumb" alt="Foto de ${p.item}" />` : ""}
             </div>
           `
           )
           .join("");
-      }
-
-      contHist.innerHTML = html;
-    }
-
-    function renderTodo() {
-      actualizarChipsRapidos();
-      poblarSelectorTecnicoPreferido();
-      const consultaSol = document.getElementById("buscar-solicitudes")?.value || "";
-      const filtroSol = document.getElementById("filtro-solicitudes-estado")?.value || "todas";
-      const filtroCat = document.getElementById("filtro-solicitudes-categoria")?.value || "todas";
-      const solicitudesBaseTextoYRama = (state.requests || []).filter(
-        (r) => cumpleBusquedaSolicitud(r, consultaSol) && cumpleFiltroCategoriaSolicitud(r, filtroCat)
-      );
-      poblarFiltroTecnicoSolicitudes(solicitudesBaseTextoYRama);
-      const filtroTec = document.getElementById("filtro-solicitudes-tecnico")?.value || "todas";
-      const ordenSol = document.getElementById("orden-solicitudes")?.value || "fecha_desc";
-      const badge = document.getElementById("session-badge");
-      const btnAuth = document.getElementById("btn-auth-top");
-      const activeCard = document.getElementById("active-user-card");
-
-      if (state.activeUser) {
-        const rolLabel =
-          state.activeUser.role === "dueno"
-            ? "Dueño"
-            : state.activeUser.role === "tecnico"
-            ? "Técnico"
-            : "Cliente";
-        badge.textContent = `@${state.activeUser.username} · ${rolLabel}`;
-        btnAuth.textContent = "Salir";
-        btnAuth.className = "btn btn-secondary btn-sm";
-        activeCard.style.display = "block";
-        activeCard.innerHTML = `
-          <span class="badge">Sesión activa (${rolLabel})</span>
-          <h3>@${state.activeUser.username}</h3>
-          <p>${state.activeUser.city}, ${state.activeUser.state}, ${state.activeUser.country} · Cédula: ${state.activeUser.cedula}</p>
-        `;
+        histPriv.innerHTML = partsHtml || `<p class="muted-note">Sin movimientos registrados.</p>`;
       } else {
-        badge.textContent = supabaseClient ? "Supabase conectado" : "Sin sesión";
-        btnAuth.textContent = "Iniciar sesión";
-        btnAuth.className = "btn btn-primary btn-sm";
-        activeCard.style.display = "none";
-      }
-
-      const esDueno = state.activeUser && state.activeUser.role === "dueno";
-      const usuarioFiltro = normalizarUsuario(document.getElementById("buscar-usuario-tecnicos")?.value || "");
-      const espSeleccionada = document.getElementById("filtro-especialidad-tecnicos")?.value || "todas";
-      const ubicacionFiltro = normalizarTexto(document.getElementById("filtro-ubicacion-tecnicos")?.value || "");
-      const calificacionFiltro = document.getElementById("filtro-calificacion-tecnicos")?.value || "todas";
-      const experienciaFiltro = document.getElementById("filtro-experiencia-tecnicos")?.value || "todas";
-      const criterioOrden = document.getElementById("orden-tecnicos")?.value || "calificacion_desc";
-
-      const tecnicosFiltrados = state.technicians.filter((t) => {
-        const cumpleRol = esDueno ? true : t.verified === true;
-        const cumpleRapido = cumpleFiltroRapido(t, filtroRapidoTecnicos);
-        const usernameNorm = normalizarUsuario(t.username || "");
-        const cumpleUsuario = !usuarioFiltro || usernameNorm.includes(usuarioFiltro);
-        const cumpleEsp =
-          espSeleccionada === "todas" ||
-          (Array.isArray(t.specialties) && t.specialties.includes(espSeleccionada));
-        const ubicacionTexto = normalizarTexto(`${t.city || ""} ${t.state || ""} ${t.country || ""}`);
-        const cumpleUbicacion = !ubicacionFiltro || ubicacionTexto.includes(ubicacionFiltro);
-        const cumpleCalif = cumpleFiltroCalificacion(t, calificacionFiltro);
-        const cumpleExp = cumpleFiltroExperiencia(t, experienciaFiltro);
-        return cumpleRol && cumpleRapido && cumpleUsuario && cumpleEsp && cumpleUbicacion && cumpleCalif && cumpleExp;
-      });
-      const tecnicosVisibles = ordenarTecnicos(tecnicosFiltrados, criterioOrden);
-
-      const contadorEl = document.getElementById("contador-tecnicos-encontrados");
-      if (contadorEl) {
-        const total = tecnicosVisibles.length;
-        contadorEl.textContent = `${total} ${total === 1 ? "técnico encontrado" : "técnicos encontrados"}`;
-      }
-
-      const ordenTextos = {
-        calificacion_desc: "Ordenados por promedio de calificación (mayor a menor).",
-        calificacion_asc: "Ordenados por promedio de calificación (menor a mayor).",
-        experiencia_desc: "Ordenados por años de experiencia (mayor a menor).",
-        experiencia_asc: "Ordenados por años de experiencia (menor a mayor)."
-      };
-      const ordenTexto = ordenTextos[criterioOrden] || ordenTextos.calificacion_desc;
-
-      document.getElementById("titulo-lista-tecnicos").textContent = esDueno
-        ? "Gestión y verificación de técnicos (Dueño)"
-        : "Técnicos verificados disponibles";
-
-      document.getElementById("subtitulo-lista-tecnicos").textContent = esDueno
-        ? `${ordenTexto} Verifica o rechaza técnicos en revisión.`
-        : `${ordenTexto} Solo se muestran técnicos verificados.`;
-
-      const techList = document.getElementById("lista-tecnicos");
-      if (tecnicosVisibles.length === 0) {
-        techList.innerHTML = `<p class="muted-note">No hay técnicos que coincidan con el filtro seleccionado.</p>`;
-      } else {
-        techList.innerHTML = tecnicosVisibles
-          .map((t) => {
-            const estadoActual = t.status || (t.verified ? "verificado" : "en_revision");
-            const tagClase =
-              estadoActual === "verificado"
-                ? "tag-ok"
-                : estadoActual === "rechazado"
-                ? "tag-danger"
-                : "tag-warn";
-            const tagTexto =
-              estadoActual === "verificado"
-                ? "Verificado"
-                : estadoActual === "rechazado"
-                ? "Rechazado"
-                : "En revisión";
-
-            const ratingInfo = obtenerPromedioTecnico(t);
-            const ratingBadgeHtml = ratingInfo.avg
-              ? `<span class="rating-pill">★ ${ratingInfo.avg} / 5.00 (${ratingInfo.count} ${ratingInfo.count === 1 ? "calificación" : "calificaciones"})</span>`
-              : `<span class="muted-note">Sin calificaciones aún</span>`;
-
-            const expAnios = Number(t.experience || 0);
-            const credCant = Number(t.credentialsCount || 0);
-            const indicadorTrayectoria =
-              expAnios >= 5 || credCant >= 3
-                ? `<span class="cred-pill">Trayectoria: ${expAnios}a exp · ${credCant} cred.</span>`
-                : `<span class="muted-note">${credCant} credencial(es)</span>`;
-
-            return `
-              <div class="item-card">
-                <div class="item-top">
-                  <div>
-                    <strong>@${t.username}</strong>
-                    <div class="tech-badges-row">
-                      ${ratingBadgeHtml}
-                      ${indicadorTrayectoria}
-                    </div>
-                    <div class="muted-note">${t.city}, ${t.state}, ${t.country} · ${expAnios} años exp.</div>
-                  </div>
-                  <span class="tag ${tagClase}">${tagTexto}</span>
-                </div>
-                <p style="font-size: 0.82rem; color: var(--text-main);">Ramas: ${t.specialties.join(", ")}</p>
-                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalCredencialesTecnico('${t.id}')">Ver credenciales</button>
-                  ${
-                    esDueno
-                      ? `<button type="button" class="btn btn-success btn-sm" onclick="cambiarEstadoTecnicoPorDueno('${t.id}', 'verificado')">Verificar</button>
-                        <button type="button" class="btn btn-danger btn-sm" onclick="cambiarEstadoTecnicoPorDueno('${t.id}', 'rechazado')">Rechazar</button>`
-                      : ""
-                  }
-                </div>
-              </div>
-            `;
-          })
-          .join("");
-      }
-
-      const usersList = document.getElementById("lista-usuarios");
-      usersList.innerHTML = state.users
-        .map(
-          (u) => `
-          <div class="item-card">
-            <div class="item-top">
-              <strong>@${u.username}</strong>
-              <span class="tag">${u.role === "cliente" ? "cliente para solicitar servicios" : u.role}</span>
-            </div>
-            <p style="font-size: 0.8rem;">${u.email} · ${u.city}, ${u.state}, ${u.country} — ${u.address}</p>
-            <div class="muted-note">Doc: ${u.idFileName}${u.passportFileName ? " + Pasaporte: " + u.passportFileName : ""}</div>
+        const u = state.activeUser.username;
+        const clientBal = Number(state.wallets.users[u] || 0);
+        const techBal = Number(state.wallets.technicians[u] || 0);
+        panelWallets.innerHTML = `
+          <div class="wallet-grid">
+            <div class="wallet-box"><span>Saldo Cliente (@${u})</span><strong>$${clientBal.toFixed(2)}</strong></div>
+            <div class="wallet-box"><span>Saldo Técnico (@${u})</span><strong>$${techBal.toFixed(2)}</strong></div>
           </div>
-        `
-        )
-        .join("");
-
-      actualizarContadoresChipsSolicitudes(solicitudesBaseTextoYRama);
-      actualizarChipsRapidosSolicitudes();
-      const solicitudesFiltradas = solicitudesBaseTextoYRama.filter(
-        (r) => cumpleFiltroSolicitud(r, filtroSol) && cumpleFiltroTecnicoSolicitud(r, filtroTec)
-      );
-      const solicitudesVisibles = ordenarSolicitudes(solicitudesFiltradas, ordenSol);
-
-      const contadorSolEl = document.getElementById("contador-solicitudes-visibles");
-      if (contadorSolEl) {
-        const cant = solicitudesVisibles.length;
-        contadorSolEl.textContent = `${cant} ${cant === 1 ? "solicitud" : "solicitudes"}`;
-      }
-
-      const reqList = document.getElementById("lista-solicitudes");
-      if (solicitudesVisibles.length === 0) {
-        reqList.innerHTML = `<p class="muted-note">No hay solicitudes que coincidan con la búsqueda o el filtro seleccionado.</p>`;
-      } else {
-        reqList.innerHTML = solicitudesVisibles
-          .map((r) => {
-            const estadoTexto =
-              r.status === "culminada"
-                ? "Culminada y pagada"
-                : r.status === "trabajo_realizado_pendiente_cliente"
-                ? "Listo para confirmar y pagar"
-                : r.status === "tomado_por_tecnico"
-                ? `Tomado por @${r.technician}`
-                : "Disponible para tomar";
-
-            return `
-              <div class="item-card">
-                <div class="item-top">
-                  <div>
-                    <strong>${r.equipment}</strong>
-                    <div class="muted-note">Cliente: @${r.requester} · ${r.serviceType}${r.date ? " · " + r.date : ""}</div>
+        `;
+        const myParts = state.partsSales.filter((p) => p.client === u);
+        histPriv.innerHTML = myParts.length
+          ? myParts
+              .map(
+                (p) => `
+                <div class="item-card">
+                  <div class="item-top">
+                    <div>
+                      <strong>${p.item} (x${p.quantity})</strong>
+                      <div class="muted-note">${p.supplyType} · ${p.branch} · ${p.date}</div>
+                      ${p.partCode || p.partNumber ? `<div class="muted-note">Código: <strong>${p.partCode || "N/A"}</strong> · N° Parte: <strong>${p.partNumber || "N/A"}</strong></div>` : ""}
+                    </div>
+                    <span class="tag">$${Number(p.amountPaid || 0).toFixed(2)}</span>
                   </div>
-                  <span class="tag ${r.status === "culminada" ? "tag-ok" : "tag-warn"}">${estadoTexto}</span>
+                  ${p.partPhotoUrl ? `<img src="${p.partPhotoUrl}" class="part-thumb" alt="Foto de ${p.item}" />` : ""}
                 </div>
-                <p style="font-size: 0.82rem;">${r.workPerformed || r.details}</p>
-                ${
-                  r.technician
-                    ? `<div class="muted-note">Técnico asignado: <strong>@${r.technician}</strong>${r.partsUsed ? " · Repuestos: " + r.partsUsed : ""}</div>`
-                    : `<div class="muted-note">Aún sin técnico asignado — un técnico puede elegir tomar este trabajo.</div>`
-                }
-                ${
-                  r.status === "culminada"
-                    ? `<div class="muted-note">Calificación: Téc ${r.techRating}/5 ★ · App ${r.appRating}/5 ★ · Pago: ${r.paymentMethod} (${r.paymentRef})</div>`
-                    : ""
-                }
-                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px;">
-                  <strong style="font-size: 0.86rem;">Monto estimado: $${obtenerMontoEstimadoSolicitud(r).toFixed(2)}</strong>
-                  ${
-                    r.status !== "culminada"
-                      ? `<div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                          <button type="button" class="btn btn-primary btn-sm" onclick="tomarTrabajoConCliente('${r.id}')">Tomar trabajo con este cliente</button>
-                          <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalReporteTecnico('${r.id}')">Reportar trabajo</button>
-                          <button type="button" class="btn btn-success btn-sm" onclick="abrirModalCulminarCalificarPagar('${r.id}')">Culminar, calificar y pagar</button>
-                        </div>`
-                      : ""
-                  }
-                </div>
-              </div>
-            `;
-          })
-          .join("");
+              `
+              )
+              .join("")
+          : `<p class="muted-note">Aún no tienes solicitudes de repuestos ni movimientos.</p>`;
       }
-
-      renderRecargasWallet();
-      renderRetirosWallet();
-      renderWalletsYHistorialPrivado();
-      renderComisionesInternas();
     }
 
-    function renderComisionesInternas() {
-      const card = document.getElementById("card-comisiones-interno");
-      const box = document.getElementById("panel-comisiones-interno");
-      const user = state.activeUser;
-
-      if (!user || user.role !== "dueno") {
-        if (card) card.style.display = "none";
-        if (box) box.innerHTML = "";
-        return;
-      }
-
-      if (card) card.style.display = "block";
-      const culminadas = state.requests.filter((r) => r.status === "culminada");
-      const totalComision = culminadas.reduce((acc, item) => {
-        const { comisionDueno } = calcularLiquidacionServicio(item.laborAmount || item.totalPaid);
-        return acc + comisionDueno;
-      }, 0);
-      const porcentajeLabel = (OWNER_COMMISSION_RATE * 100).toFixed(0);
-
-      box.innerHTML = `
-        <div class="private-commission-box">
-          <strong>Vista privada del Dueño:</strong><br/>
-          Servicios culminados y pagados: ${culminadas.length} · Comisión general (${porcentajeLabel} %): <strong>$${totalComision.toFixed(2)}</strong>
-        </div>
-      `;
-    }
-
-    ajustarCamposRecarga();
     renderTodo();
-    sincronizarDesdeSupabase();
   </script>
 </body>
 </html>
