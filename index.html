@@ -827,22 +827,18 @@
       <span class="badge">Iniciar sesión</span>
       <h3>Ingresa a tu cuenta MultiFix</h3>
       <p style="font-size: 0.82rem; margin-bottom: 10px;">
-        Inicia sesión con tu correo y clave. Si ingresas con el correo y clave del dueño, la app reconocerá automáticamente tu rol de Dueño.
+        Inicia sesión con tu correo y clave registrados en MultiFix.
       </p>
 
       <form id="form-login" onsubmit="iniciarSesion(event)">
         <div class="form-group">
           <label for="login-email">Correo electrónico *</label>
-          <input type="email" id="login-email" required placeholder="Ej. dueno@multifix.app o tu correo" />
+          <input type="email" id="login-email" required placeholder="tu_correo@ejemplo.com" />
         </div>
 
         <div class="form-group">
           <label for="login-password">Clave / Contraseña *</label>
           <input type="password" id="login-password" required placeholder="Ingresa tu clave" />
-        </div>
-
-        <div class="muted-note" style="margin-bottom: 10px;">
-          Demo dueño: <strong>dueno@multifix.app</strong> / clave: <strong>123456</strong> · Demo técnico: <strong>luis@multifix.app</strong> / <strong>123456</strong> · Demo cliente: <strong>maria@ejemplo.com</strong> / <strong>123456</strong>
         </div>
 
         <div style="display: flex; gap: 8px;">
@@ -1122,7 +1118,7 @@
             <input
               type="text"
               id="filtro-ubicacion-tecnicos"
-              placeholder="Ej. Maturín o Monagas"
+              placeholder="Ej. Cumaná o Sucre"
               oninput="renderTodo()"
             />
           </div>
@@ -1380,8 +1376,8 @@
         </p>
 
         <div class="bank-info-box" style="margin-top: 10px;">
-          <strong>Datos receptivos de ejemplo (banca nacional / digital):</strong><br/>
-          Pago Móvil / Transferencia: Banesco / Banco de Venezuela · Cédula/RIF · Teléfono · Cuenta receptora.<br/>
+          <strong>Operación con banca nacional / digital:</strong><br/>
+          Pago Móvil / Transferencia: Banesco · Banco de Venezuela · Mercantil · BBVA Provincial · Bancaribe · Bancamiga.<br/>
           Las recargas bancarias quedan en estado <strong>pendiente</strong> hasta que el dueño apruebe la referencia.
         </div>
 
@@ -1486,7 +1482,7 @@
           <div class="form-group">
             <label for="wd-destination">Cuenta bancaria o dirección de destino *</label>
             <input type="text" id="wd-destination" required placeholder="Ej. 0134-... o dirección USDT/USDC" />
-            <div id="wd-ves-preview" class="muted-note">Equivalente estimado en Bs: 0,00 VES</div>
+            <div id="wd-ves-preview" class="muted-note">Equivalente estimado en Bs: 0,00 Bs</div>
           </div>
 
           <button type="submit" class="btn btn-secondary">Solicitar retiro de saldo</button>
@@ -1783,6 +1779,7 @@
   </nav>
 
   <script>
+    // Reemplaza por tu Project URL y tu Publishable / Anon Key de Supabase (nunca service_role)
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
     const supabaseClient =
@@ -1823,6 +1820,31 @@
       reader.readAsDataURL(file);
     }
 
+    async function subirFotoRepuestoStorage(file, username) {
+      if (!file || !supabaseClient) return fotoRepuestoActualDataUrl || "";
+
+      const safeName = String(file.name || "repuesto.jpg").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const filePath = `${username || "anonimo"}/${Date.now()}-${safeName}`;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from("repuestos")
+        .upload(filePath, file, {
+          contentType: file.type || "image/jpeg",
+          cacheControl: "3600",
+          upsert: false
+        });
+
+      if (uploadError) {
+        throw new Error("No se pudo subir la foto a Storage: " + uploadError.message);
+      }
+
+      const { data } = supabaseClient.storage
+        .from("repuestos")
+        .getPublicUrl(filePath);
+
+      return data?.publicUrl || fotoRepuestoActualDataUrl || "";
+    }
+
     function calcularLiquidacionServicio(montoServicio) {
       const base = Math.max(0, Number(montoServicio || 0));
       const comisionDueno = base * OWNER_COMMISSION_RATE;
@@ -1859,7 +1881,7 @@
       return data;
     }
 
-    const STORAGE_KEY = "multifix_state_v29";
+    const STORAGE_KEY = "multifix_state_v30";
     let rutaPrimerPaso = "cliente";
     let filtroRapidoTecnicos = "todos";
 
@@ -1867,189 +1889,17 @@
       activeUser: null,
       fxRateVesPerUsd: 939.55,
       wallets: {
-        users: {
-          maria_gomez: 150.0
-        },
-        technicians: {
-          luis_refri: 40.5,
-          pedro_lavadoras: 0.0
-        },
-        partsSales: 18.0,
-        owner: 4.5
+        users: {},
+        technicians: {},
+        partsSales: 0,
+        owner: 0
       },
-      topups: [
-        {
-          id: "top-demo-1",
-          profileId: "usr-demo-1",
-          username: "maria_gomez",
-          method: "pago_movil",
-          network: "Banesco",
-          currency: "VES",
-          amountCurrency: 46977.5,
-          amountUsd: 50.0,
-          fxRate: 939.55,
-          reference: "0048192034",
-          status: "aprobada",
-          date: "2026-12-13"
-        }
-      ],
+      topups: [],
       withdrawals: [],
-      users: [
-        {
-          id: "usr-owner-1",
-          username: "dueno_multifix",
-          email: "dueno@multifix.app",
-          password: "123456",
-          cedula: "V-10.000.001",
-          city: "Maturín",
-          state: "Monagas",
-          country: "Venezuela",
-          address: "Sede Principal MultiFix",
-          idFileName: "cedula_dueno.jpg",
-          passportFileName: null,
-          role: "dueno",
-          specialties: []
-        },
-        {
-          id: "usr-demo-1",
-          username: "maria_gomez",
-          email: "maria@ejemplo.com",
-          password: "123456",
-          cedula: "V-19.320.410",
-          city: "Maturín",
-          state: "Monagas",
-          country: "Venezuela",
-          address: "Tipuro, Calle 4",
-          idFileName: "cedula_maria.jpg",
-          passportFileName: null,
-          role: "cliente",
-          specialties: []
-        },
-        {
-          id: "usr-tech-1",
-          username: "luis_refri",
-          email: "luis@multifix.app",
-          password: "123456",
-          cedula: "V-16.880.220",
-          city: "Maturín",
-          state: "Monagas",
-          country: "Venezuela",
-          address: "Las Brisas",
-          idFileName: "cedula_luis.jpg",
-          passportFileName: null,
-          role: "tecnico",
-          specialties: ["Refrigeración Doméstica", "Refrigeración Comercial"]
-        }
-      ],
-      technicians: [
-        {
-          id: "tech-demo-1",
-          profileId: "usr-tech-1",
-          username: "luis_refri",
-          email: "luis@multifix.app",
-          specialties: ["Refrigeración Doméstica", "Refrigeración Comercial"],
-          experience: 7,
-          credentialsCount: 3,
-          credentialsFiles: [
-            "certificado_refrigeracion_comercial.pdf",
-            "constancia_taller_frio_monagas.pdf",
-            "diploma_tecnico_hvac.jpg"
-          ],
-          bio: "Especialista en aires split, cavas de conservación y equipos comerciales.",
-          city: "Maturín",
-          state: "Monagas",
-          country: "Venezuela",
-          status: "verificado",
-          verified: true,
-          avgRating: null,
-          ratingCount: 0
-        },
-        {
-          id: "tech-demo-2",
-          profileId: null,
-          username: "pedro_lavadoras",
-          email: "pedro@multifix.app",
-          specialties: ["Lavadoras y Secadoras"],
-          experience: 5,
-          credentialsCount: 2,
-          credentialsFiles: [
-            "certificado_electronica_linea_blanca.pdf",
-            "constancia_servicio_lavadoras.pdf"
-          ],
-          bio: "Diagnóstico de tarjetas, motores inverter y secadoras a gas o eléctricas.",
-          city: "Caracas",
-          state: "Distrito Capital",
-          country: "Venezuela",
-          status: "verificado",
-          verified: true,
-          avgRating: null,
-          ratingCount: 0
-        },
-        {
-          id: "tech-demo-3",
-          profileId: null,
-          username: "carlos_pendiente",
-          email: "carlos.t@ejemplo.com",
-          specialties: ["Refrigeración Doméstica"],
-          experience: 2,
-          credentialsCount: 1,
-          credentialsFiles: ["constancia_practicas_split.pdf"],
-          bio: "Mantenimiento y carga refrigerante en equipos domésticos.",
-          city: "Maturín",
-          state: "Monagas",
-          country: "Venezuela",
-          status: "en_revision",
-          verified: false,
-          avgRating: null,
-          ratingCount: 0
-        }
-      ],
-      requests: [
-        {
-          id: "sol-demo-1",
-          requester: "maria_gomez",
-          requesterId: "usr-demo-1",
-          requesterRole: "cliente",
-          technician: "luis_refri",
-          technicianId: "usr-tech-1",
-          category: "refrigeracion_domestica",
-          serviceType: "Mantenimiento y reparación",
-          equipment: "Aire acondicionado Split 18.000 BTU",
-          workPerformed: "Mantenimiento preventivo, limpieza de unidad evaporadora/condensadora y reemplazo de capacitor dañado.",
-          partsUsed: "Capacitor dual 45+5 uF 440V",
-          laborAmount: 45,
-          partsPaidAmount: 18,
-          totalPaid: 63,
-          details: "El aire enfriaba poco y el compresor no arrancaba.",
-          status: "culminada",
-          paidInApp: true,
-          paymentMethod: "Wallet MultiFix",
-          paymentRef: "REF-102938",
-          techRating: 5,
-          appRating: 5,
-          ratingComment: "Excelente técnico y muy fácil coordinar y pagar en MultiFix.",
-          date: "2026-11-28"
-        }
-      ],
-      partsSales: [
-        {
-          id: "part-demo-1",
-          client: "maria_gomez",
-          clientId: "usr-demo-1",
-          supplyType: "Repuesto",
-          branch: "Refrigeración Doméstica",
-          item: "Capacitor dual 45+5 uF 440V",
-          quantity: 1,
-          partCode: "CAP-455",
-          partNumber: "45+5UF-440V",
-          partPhotoUrl: "",
-          reference: "Universal 440V",
-          amountPaid: 18,
-          notes: "Instalado durante reparación de Split 18.000 BTU",
-          status: "pagado",
-          date: "2026-11-28"
-        }
-      ]
+      users: [],
+      technicians: [],
+      requests: [],
+      partsSales: []
     };
 
     let state = cargarEstado();
@@ -2058,8 +1908,8 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
-          localStorage.getItem("multifix_state_v28") ||
-          localStorage.getItem("multifix_state_v27");
+          localStorage.getItem("multifix_state_v29") ||
+          localStorage.getItem("multifix_state_v28");
         if (!raw) return structuredClone(estadoInicial);
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.technicians)) {
@@ -2118,7 +1968,229 @@
     }
 
     function esDueno() {
-      return state.activeUser && state.activeUser.role === "dueno";
+      return Boolean(state.activeUser && state.activeUser.role === "dueno");
+    }
+
+    async function cargarPerfilAutenticado(authUser) {
+      if (!supabaseClient || !authUser) return null;
+
+      const { data: profile, error } = await supabaseClient
+        .from("profiles")
+        .select("*")
+        .eq("auth_user_id", authUser.id)
+        .maybeSingle();
+
+      if (error) {
+        console.warn("Error leyendo perfil:", error.message);
+        return null;
+      }
+
+      return profile;
+    }
+
+    async function cargarDesdeSupabase() {
+      if (!supabaseClient) return;
+
+      try {
+        const [profilesRes, techsRes, reqsRes, partsRes, topupsRes, wdRes] = await Promise.all([
+          supabaseClient.from("profiles").select("*").order("created_at", { ascending: false }),
+          supabaseClient.from("technicians").select("*").order("created_at", { ascending: false }),
+          supabaseClient.from("service_requests").select("*").order("created_at", { ascending: false }),
+          supabaseClient.from("parts_orders").select("*").order("created_at", { ascending: false }),
+          supabaseClient.from("wallet_topups").select("*").order("created_at", { ascending: false }),
+          supabaseClient.from("wallet_withdrawals").select("*").order("created_at", { ascending: false })
+        ]);
+
+        if (profilesRes.data) {
+          state.users = profilesRes.data.map((p) => ({
+            id: p.id,
+            authUserId: p.auth_user_id,
+            username: p.username,
+            email: p.email,
+            cedula: p.cedula || "",
+            city: p.city || "",
+            state: p.state || "",
+            country: p.country || "",
+            address: p.address || "",
+            idFileName: p.id_file_path || "",
+            passportFileName: p.passport_file_path || null,
+            role: p.role || "cliente",
+            specialties: []
+          }));
+
+          profilesRes.data.forEach((p) => {
+            state.wallets.users[p.username] = Number(p.wallet_user_usd || 0);
+            state.wallets.technicians[p.username] = Number(p.wallet_tech_usd || 0);
+          });
+        }
+
+        if (techsRes.data) {
+          state.technicians = techsRes.data.map((t) => ({
+            id: t.id,
+            profileId: t.profile_id,
+            username: t.username,
+            email: t.email || "",
+            specialties: Array.isArray(t.specialties) ? t.specialties : [],
+            experience: Number(t.experience || 0),
+            credentialsCount: Number(t.credentials_count || 0),
+            credentialsFiles: Array.isArray(t.credentials_files) ? t.credentials_files : [],
+            bio: t.bio || "",
+            city: t.city || "",
+            state: t.state || "",
+            country: t.country || "",
+            status: t.verified ? "verificado" : "en_revision",
+            verified: Boolean(t.verified),
+            avgRating: t.avg_rating !== null && t.avg_rating !== undefined ? Number(t.avg_rating) : null,
+            ratingCount: Number(t.rating_count || 0)
+          }));
+        }
+
+        if (reqsRes.data) {
+          state.requests = reqsRes.data.map((r) => ({
+            id: r.id,
+            requester: r.requester,
+            requesterId: r.requester_id,
+            technician: r.technician,
+            technicianId: r.technician_id,
+            category: r.category,
+            serviceType: r.service_type,
+            equipment: r.equipment,
+            workPerformed: r.work_performed || "",
+            partsUsed: r.parts_used || "",
+            laborAmount: Number(r.labor_amount || 0),
+            partsPaidAmount: Number(r.parts_paid_amount || 0),
+            totalPaid: Number(r.total_paid || 0),
+            details: r.details || "",
+            status: r.status,
+            paidInApp: Boolean(r.paid_in_app),
+            paymentMethod: r.payment_method || "",
+            paymentRef: r.payment_ref || "",
+            techRating: r.tech_rating,
+            appRating: r.app_rating,
+            ratingComment: r.rating_comment || "",
+            date: String(r.created_at || "").slice(0, 10)
+          }));
+        }
+
+        if (partsRes.data) {
+          state.partsSales = partsRes.data.map((p) => ({
+            id: p.id,
+            client: p.client,
+            clientId: p.client_id,
+            supplyType: p.supply_type,
+            branch: p.branch,
+            item: p.item,
+            quantity: Number(p.quantity || 1),
+            partCode: p.part_code || "",
+            partNumber: p.part_number || "",
+            partPhotoUrl: p.part_photo_url || "",
+            reference: p.reference || "",
+            amountPaid: Number(p.amount_paid || 0),
+            notes: p.notes || "",
+            status: p.status || "solicitado",
+            date: String(p.created_at || "").slice(0, 10)
+          }));
+        }
+
+        if (topupsRes.data) {
+          state.topups = topupsRes.data.map((t) => ({
+            id: t.id,
+            profileId: t.profile_id,
+            username: t.username,
+            method: t.method,
+            network: t.network,
+            currency: t.currency || "VES",
+            amountCurrency: Number(t.amount_currency || 0),
+            amountUsd: Number(t.amount_usd || 0),
+            fxRate: Number(t.fx_rate || getFxRate()),
+            reference: t.reference,
+            status: t.status,
+            date: String(t.created_at || "").slice(0, 10)
+          }));
+        }
+
+        if (wdRes.data) {
+          state.withdrawals = wdRes.data.map((w) => ({
+            id: w.id,
+            profileId: w.profile_id,
+            username: w.username,
+            role: w.role,
+            amount: Number(w.amount_usd || 0),
+            amountVes: Number(w.amount_ves || 0),
+            fxRate: Number(w.fx_rate || getFxRate()),
+            method: w.method,
+            bank: w.bank_or_network || "",
+            idPhone: w.id_or_phone || "",
+            destination: w.destination || "",
+            status: w.status || "procesado",
+            date: String(w.created_at || "").slice(0, 10)
+          }));
+        }
+
+        guardarEstado();
+        renderTodo();
+      } catch (err) {
+        console.warn("No se pudo sincronizar con Supabase:", err.message || err);
+      }
+    }
+
+    async function restaurarSesionSupabase() {
+      if (!supabaseClient) return;
+
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) {
+          console.warn("Error obteniendo sesión:", error.message);
+          return;
+        }
+
+        const session = data?.session;
+        if (session?.user) {
+          const profile = await cargarPerfilAutenticado(session.user);
+          state.activeUser = {
+            id: profile?.id || session.user.id,
+            authUserId: session.user.id,
+            username: profile?.username || session.user.email.split("@")[0],
+            email: session.user.email,
+            role: profile?.role || "cliente"
+          };
+          guardarEstado();
+          await cargarDesdeSupabase();
+          renderTodo();
+        } else if (state.activeUser) {
+          state.activeUser = null;
+          guardarEstado();
+          renderTodo();
+        }
+      } catch (err) {
+        console.warn("No se pudo restaurar la sesión:", err.message || err);
+      }
+    }
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if (event === "SIGNED_OUT" || !session?.user) {
+          if (state.activeUser) {
+            state.activeUser = null;
+            guardarEstado();
+            renderTodo();
+          }
+          return;
+        }
+
+        if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
+          const profile = await cargarPerfilAutenticado(session.user);
+          state.activeUser = {
+            id: profile?.id || session.user.id,
+            authUserId: session.user.id,
+            username: profile?.username || session.user.email.split("@")[0],
+            email: session.user.email,
+            role: profile?.role || "cliente"
+          };
+          guardarEstado();
+          renderTodo();
+        }
+      });
     }
 
     function cambiarVista(vista) {
@@ -2175,40 +2247,53 @@
       document.getElementById(id)?.classList.remove("open");
     }
 
-    function iniciarSesion(event) {
+    async function iniciarSesion(event) {
       event.preventDefault();
       const email = document.getElementById("login-email").value.trim().toLowerCase();
       const password = document.getElementById("login-password").value;
 
-      const found = state.users.find(
-        (u) => String(u.email || "").toLowerCase() === email && String(u.password || "") === password
-      );
-
-      if (!found) {
-        mostrarToast("Correo o clave incorrectos.");
+      if (!supabaseClient) {
+        mostrarToast("Configura SUPABASE_URL y SUPABASE_ANON_KEY para iniciar sesión.");
         return;
       }
 
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        mostrarToast("Error al iniciar sesión: " + error.message);
+        return;
+      }
+
+      const profile = await cargarPerfilAutenticado(data.user);
       state.activeUser = {
-        id: found.id,
-        username: found.username,
-        email: found.email,
-        role: found.role
+        id: profile?.id || data.user.id,
+        authUserId: data.user.id,
+        username: profile?.username || data.user.email.split("@")[0],
+        email: data.user.email,
+        role: profile?.role || "cliente"
       };
+
       guardarEstado();
       cerrarModal("modal-login");
-      mostrarToast(`Sesión iniciada como @${found.username} (${found.role}).`);
+      await cargarDesdeSupabase();
+      mostrarToast(`Sesión iniciada como @${state.activeUser.username}.`);
       renderTodo();
     }
 
-    function cerrarSesion() {
+    async function cerrarSesion() {
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
       state.activeUser = null;
       guardarEstado();
       mostrarToast("Sesión cerrada.");
       renderTodo();
     }
 
-    function guardarRegistroBase(event) {
+    async function guardarRegistroBase(event) {
       event.preventDefault();
       const tipo = document.getElementById("reg-tipo-registro").value;
       const username = document.getElementById("reg-username").value.trim().replace(/^@+/, "");
@@ -2223,82 +2308,88 @@
       const passportFile = document.getElementById("reg-pasaporte").files?.[0]?.name || null;
 
       if (!username || !email) return;
-      if (state.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
-        mostrarToast("Ese nombre de usuario ya existe.");
+
+      if (!supabaseClient) {
+        mostrarToast("Configura SUPABASE_URL y SUPABASE_ANON_KEY para registrar usuarios.");
         return;
       }
 
-      const newId = "usr-" + Date.now();
-      const specialties =
-        tipo === "tecnico"
-          ? Array.from(document.querySelectorAll('input[name="reg_esp"]:checked')).map((c) => c.value)
-          : [];
-
-      const newUser = {
-        id: newId,
-        username,
+      const { data: authData, error: authError } = await supabaseClient.auth.signUp({
         email,
-        password,
-        cedula,
-        city,
-        state: stateName,
-        country,
-        address,
-        idFileName: idFile,
-        passportFileName: passportFile,
-        role: tipo === "tecnico" ? "tecnico" : "cliente",
-        specialties
-      };
+        password
+      });
 
-      state.users.push(newUser);
-      if (typeof state.wallets.users[username] !== "number") {
-        state.wallets.users[username] = 0;
+      if (authError) {
+        mostrarToast("Error en registro: " + authError.message);
+        return;
+      }
+
+      const authUserId = authData.user?.id;
+      const roleAsignado = tipo === "tecnico" ? "tecnico" : "cliente";
+
+      const { data: insertedProfile, error: profileError } = await supabaseClient
+        .from("profiles")
+        .insert({
+          auth_user_id: authUserId,
+          username,
+          email,
+          role: roleAsignado,
+          cedula,
+          city,
+          state: stateName,
+          country,
+          address,
+          id_file_path: idFile,
+          passport_file_path: passportFile
+        })
+        .select()
+        .single();
+
+      if (profileError) {
+        mostrarToast("Cuenta creada en Auth, pero falló el perfil: " + profileError.message);
+        return;
       }
 
       if (tipo === "tecnico") {
+        const specialties = Array.from(document.querySelectorAll('input[name="reg_esp"]:checked')).map((c) => c.value);
         const credInput = document.getElementById("reg-credenciales-archivo");
         const files = credInput?.files?.length
           ? Array.from(credInput.files).map((f) => f.name)
           : ["credencial_inicial.pdf"];
 
-        state.technicians.push({
-          id: "tech-" + Date.now(),
-          profileId: newId,
+        await supabaseClient.from("technicians").insert({
+          profile_id: insertedProfile.id,
           username,
           email,
           specialties: specialties.length ? specialties : ["Refrigeración Doméstica"],
           experience: 1,
-          credentialsCount: files.length,
-          credentialsFiles: files,
+          credentials_count: files.length,
+          credentials_files: files,
           bio: `Técnico registrado desde ${city}, ${stateName}.`,
           city,
           state: stateName,
           country,
-          status: "en_revision",
-          verified: false,
-          avgRating: null,
-          ratingCount: 0
+          verified: false
         });
-        if (typeof state.wallets.technicians[username] !== "number") {
-          state.wallets.technicians[username] = 0;
-        }
       }
 
       state.activeUser = {
-        id: newUser.id,
-        username: newUser.username,
-        email: newUser.email,
-        role: newUser.role
+        id: insertedProfile.id,
+        authUserId,
+        username: insertedProfile.username,
+        email: insertedProfile.email,
+        role: insertedProfile.role
       };
 
       guardarEstado();
       document.getElementById("form-registro-base").reset();
       toggleCamposCredencialesRegistro();
+      await cargarDesdeSupabase();
       mostrarToast(`Registro completado como @${username}.`);
       renderTodo();
     }
 
-    function enviarPostulacionTecnico(event) {
+    async function enviarPostulacionTecnico(event) {
       event.preventDefault();
       if (!state.activeUser) {
         mostrarToast("Inicia sesión o regístrate primero para postularte como técnico.");
@@ -2320,62 +2411,89 @@
         : ["credencial_postulacion.pdf"];
 
       const userObj = state.users.find((u) => u.username === state.activeUser.username) || {};
-      const existing = state.technicians.find((t) => t.username === state.activeUser.username);
 
-      if (existing) {
-        existing.specialties = specialties;
-        existing.experience = experience;
-        existing.credentialsFiles = files;
-        existing.credentialsCount = files.length;
-        existing.bio = bio;
-        existing.status = "en_revision";
-        existing.verified = false;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("technicians").upsert(
+          {
+            profile_id: esUuidValido(state.activeUser.id) ? state.activeUser.id : null,
+            username: state.activeUser.username,
+            email: state.activeUser.email,
+            specialties,
+            experience,
+            credentials_count: files.length,
+            credentials_files: files,
+            bio,
+            city: userObj.city || "Cumaná",
+            state: userObj.state || "Sucre",
+            country: userObj.country || "Venezuela",
+            verified: false
+          },
+          { onConflict: "username" }
+        );
+        if (error) {
+          mostrarToast("Error enviando postulación: " + error.message);
+          return;
+        }
+        await cargarDesdeSupabase();
       } else {
-        state.technicians.push({
-          id: "tech-" + Date.now(),
-          profileId: state.activeUser.id,
-          username: state.activeUser.username,
-          email: state.activeUser.email,
-          specialties,
-          experience,
-          credentialsCount: files.length,
-          credentialsFiles: files,
-          bio,
-          city: userObj.city || "Maturín",
-          state: userObj.state || "Monagas",
-          country: userObj.country || "Venezuela",
-          status: "en_revision",
-          verified: false,
-          avgRating: null,
-          ratingCount: 0
-        });
+        const existing = state.technicians.find((t) => t.username === state.activeUser.username);
+        if (existing) {
+          existing.specialties = specialties;
+          existing.experience = experience;
+          existing.credentialsFiles = files;
+          existing.credentialsCount = files.length;
+          existing.bio = bio;
+          existing.status = "en_revision";
+          existing.verified = false;
+        } else {
+          state.technicians.push({
+            id: "tech-" + Date.now(),
+            profileId: state.activeUser.id,
+            username: state.activeUser.username,
+            email: state.activeUser.email,
+            specialties,
+            experience,
+            credentialsCount: files.length,
+            credentialsFiles: files,
+            bio,
+            city: userObj.city || "Cumaná",
+            state: userObj.state || "Sucre",
+            country: userObj.country || "Venezuela",
+            status: "en_revision",
+            verified: false,
+            avgRating: null,
+            ratingCount: 0
+          });
+        }
+        guardarEstado();
       }
 
-      if (typeof state.wallets.technicians[state.activeUser.username] !== "number") {
-        state.wallets.technicians[state.activeUser.username] = 0;
-      }
-
-      guardarEstado();
       document.getElementById("form-ascenso-tecnico").reset();
       mostrarToast("Postulación enviada. Queda en revisión hasta verificación.");
       renderTodo();
     }
 
-    function aprobarTecnico(techId) {
+    async function aprobarTecnico(techId) {
       if (!esDueno()) return;
       const tech = state.technicians.find((t) => t.id === techId);
       if (!tech) return;
-      tech.status = "verificado";
-      tech.verified = true;
-      const usr = state.users.find((u) => u.username === tech.username);
-      if (usr && usr.role === "cliente") {
-        usr.role = "tecnico";
-        usr.specialties = tech.specialties;
+
+      if (supabaseClient && esUuidValido(techId)) {
+        const { error } = await supabaseClient
+          .from("technicians")
+          .update({ verified: true })
+          .eq("id", techId);
+        if (error) {
+          mostrarToast("Error verificando técnico: " + error.message);
+          return;
+        }
+        await cargarDesdeSupabase();
+      } else {
+        tech.status = "verificado";
+        tech.verified = true;
+        guardarEstado();
       }
-      if (state.activeUser && state.activeUser.username === tech.username && state.activeUser.role === "cliente") {
-        state.activeUser.role = "tecnico";
-      }
-      guardarEstado();
+
       mostrarToast(`Técnico @${tech.username} verificado.`);
       renderTodo();
     }
@@ -2402,7 +2520,7 @@
       document.getElementById("modal-credenciales-tecnico").classList.add("open");
     }
 
-    function crearSolicitudRepuestoConsumible(event) {
+    async function crearSolicitudRepuestoConsumible(event) {
       event.preventDefault();
       if (!state.activeUser) {
         mostrarToast("Inicia sesión o regístrate primero para solicitar repuestos.");
@@ -2419,27 +2537,60 @@
       const reference = document.getElementById("sup-referencia").value.trim();
       const amountPaid = Math.max(0.01, Number(document.getElementById("sup-monto").value || 0));
       const notes = document.getElementById("sup-detalle").value.trim();
+      const photoFile = document.getElementById("sup-foto")?.files?.[0] || null;
 
-      state.partsSales.unshift({
-        id: "part-" + Date.now(),
-        client: state.activeUser.username,
-        clientId: state.activeUser.id,
-        supplyType,
-        branch,
-        item,
-        quantity,
-        partCode,
-        partNumber,
-        partPhotoUrl: fotoRepuestoActualDataUrl || "",
-        reference,
-        amountPaid,
-        notes,
-        status: "solicitado",
-        date: new Date().toISOString().slice(0, 10)
-      });
+      let partPhotoUrl = fotoRepuestoActualDataUrl || "";
+      if (photoFile && supabaseClient) {
+        try {
+          partPhotoUrl = await subirFotoRepuestoStorage(photoFile, state.activeUser.username);
+        } catch (err) {
+          mostrarToast(err.message);
+          return;
+        }
+      }
 
-      state.wallets.partsSales = Number(state.wallets.partsSales || 0) + amountPaid;
-      guardarEstado();
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("parts_orders").insert({
+          client: state.activeUser.username,
+          client_id: esUuidValido(state.activeUser.id) ? state.activeUser.id : null,
+          supply_type: supplyType,
+          branch,
+          item,
+          quantity,
+          part_code: partCode,
+          part_number: partNumber,
+          part_photo_url: partPhotoUrl,
+          reference,
+          amount_paid: amountPaid,
+          notes,
+          status: "solicitado"
+        });
+        if (error) {
+          mostrarToast("Error guardando repuesto: " + error.message);
+          return;
+        }
+        await cargarDesdeSupabase();
+      } else {
+        state.partsSales.unshift({
+          id: "part-" + Date.now(),
+          client: state.activeUser.username,
+          clientId: state.activeUser.id,
+          supplyType,
+          branch,
+          item,
+          quantity,
+          partCode,
+          partNumber,
+          partPhotoUrl,
+          reference,
+          amountPaid,
+          notes,
+          status: "solicitado",
+          date: new Date().toISOString().slice(0, 10)
+        });
+        state.wallets.partsSales = Number(state.wallets.partsSales || 0) + amountPaid;
+        guardarEstado();
+      }
 
       document.getElementById("form-repuestos-consumibles").reset();
       fotoRepuestoActualDataUrl = "";
@@ -2453,7 +2604,7 @@
       renderTodo();
     }
 
-    function crearSolicitud(event) {
+    async function crearSolicitud(event) {
       event.preventDefault();
       if (!state.activeUser) {
         mostrarToast("Inicia sesión o regístrate primero para publicar una solicitud.");
@@ -2467,42 +2618,62 @@
       const equipment = document.getElementById("sol-equipo").value.trim();
       const laborAmount = Math.max(1, Number(document.getElementById("sol-monto").value || 0));
       const details = document.getElementById("sol-detalle").value.trim();
-
       const techObj = preferredTech ? state.technicians.find((t) => t.username === preferredTech) : null;
+      const statusInicial = preferredTech ? "asignada" : "sin_tecnico";
 
-      state.requests.unshift({
-        id: "sol-" + Date.now(),
-        requester: state.activeUser.username,
-        requesterId: state.activeUser.id,
-        requesterRole: state.activeUser.role,
-        technician: preferredTech || null,
-        technicianId: techObj?.profileId || null,
-        category,
-        serviceType,
-        equipment,
-        workPerformed: "",
-        partsUsed: "",
-        laborAmount,
-        partsPaidAmount: 0,
-        totalPaid: 0,
-        details,
-        status: preferredTech ? "asignada" : "sin_tecnico",
-        paidInApp: false,
-        paymentMethod: "",
-        paymentRef: "",
-        techRating: null,
-        appRating: null,
-        ratingComment: "",
-        date: new Date().toISOString().slice(0, 10)
-      });
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("service_requests").insert({
+          requester: state.activeUser.username,
+          requester_id: esUuidValido(state.activeUser.id) ? state.activeUser.id : null,
+          technician: preferredTech || null,
+          technician_id: esUuidValido(techObj?.profileId) ? techObj.profileId : null,
+          category,
+          service_type: serviceType,
+          equipment,
+          labor_amount: laborAmount,
+          details,
+          status: statusInicial
+        });
+        if (error) {
+          mostrarToast("Error publicando solicitud: " + error.message);
+          return;
+        }
+        await cargarDesdeSupabase();
+      } else {
+        state.requests.unshift({
+          id: "sol-" + Date.now(),
+          requester: state.activeUser.username,
+          requesterId: state.activeUser.id,
+          requesterRole: state.activeUser.role,
+          technician: preferredTech || null,
+          technicianId: techObj?.profileId || null,
+          category,
+          serviceType,
+          equipment,
+          workPerformed: "",
+          partsUsed: "",
+          laborAmount,
+          partsPaidAmount: 0,
+          totalPaid: 0,
+          details,
+          status: statusInicial,
+          paidInApp: false,
+          paymentMethod: "",
+          paymentRef: "",
+          techRating: null,
+          appRating: null,
+          ratingComment: "",
+          date: new Date().toISOString().slice(0, 10)
+        });
+        guardarEstado();
+      }
 
-      guardarEstado();
       document.getElementById("form-solicitud").reset();
       mostrarToast("Solicitud de servicio publicada.");
       renderTodo();
     }
 
-    function tomarTrabajo(reqId) {
+    async function tomarTrabajo(reqId) {
       if (!state.activeUser) {
         mostrarToast("Inicia sesión primero.");
         abrirModalLogin();
@@ -2515,10 +2686,28 @@
         mostrarToast("Solo técnicos registrados o el dueño pueden tomar trabajos.");
         return;
       }
-      req.technician = state.activeUser.username;
-      req.technicianId = state.activeUser.id;
-      req.status = "asignada";
-      guardarEstado();
+
+      if (supabaseClient && esUuidValido(reqId)) {
+        const { error } = await supabaseClient
+          .from("service_requests")
+          .update({
+            technician: state.activeUser.username,
+            technician_id: esUuidValido(state.activeUser.id) ? state.activeUser.id : null,
+            status: "asignada"
+          })
+          .eq("id", reqId);
+        if (error) {
+          mostrarToast("Error asignando trabajo: " + error.message);
+          return;
+        }
+        await cargarDesdeSupabase();
+      } else {
+        req.technician = state.activeUser.username;
+        req.technicianId = state.activeUser.id;
+        req.status = "asignada";
+        guardarEstado();
+      }
+
       mostrarToast(`Trabajo asignado a @${state.activeUser.username}.`);
       renderTodo();
     }
@@ -2538,18 +2727,45 @@
       document.getElementById("modal-reporte-tecnico").classList.add("open");
     }
 
-    function guardarReporteTecnico(event) {
+    async function guardarReporteTecnico(event) {
       event.preventDefault();
       const reqId = document.getElementById("rep-req-id").value;
       const req = state.requests.find((r) => r.id === reqId);
       if (!req) return;
-      req.technician = document.getElementById("rep-tecnico").value;
-      req.workPerformed = document.getElementById("rep-trabajo").value.trim();
-      req.partsUsed = document.getElementById("rep-repuestos").value.trim() || "Ninguno";
-      req.laborAmount = Math.max(0, Number(document.getElementById("rep-monto-servicio").value || 0));
-      req.partsPaidAmount = Math.max(0, Number(document.getElementById("rep-monto-repuestos").value || 0));
-      req.status = "pendiente_confirmar";
-      guardarEstado();
+
+      const techName = document.getElementById("rep-tecnico").value;
+      const workPerformed = document.getElementById("rep-trabajo").value.trim();
+      const partsUsed = document.getElementById("rep-repuestos").value.trim() || "Ninguno";
+      const laborAmount = Math.max(0, Number(document.getElementById("rep-monto-servicio").value || 0));
+      const partsPaidAmount = Math.max(0, Number(document.getElementById("rep-monto-repuestos").value || 0));
+
+      if (supabaseClient && esUuidValido(reqId)) {
+        const { error } = await supabaseClient
+          .from("service_requests")
+          .update({
+            technician: techName,
+            work_performed: workPerformed,
+            parts_used: partsUsed,
+            labor_amount: laborAmount,
+            parts_paid_amount: partsPaidAmount,
+            status: "pendiente_confirmar"
+          })
+          .eq("id", reqId);
+        if (error) {
+          mostrarToast("Error guardando reporte: " + error.message);
+          return;
+        }
+        await cargarDesdeSupabase();
+      } else {
+        req.technician = techName;
+        req.workPerformed = workPerformed;
+        req.partsUsed = partsUsed;
+        req.laborAmount = laborAmount;
+        req.partsPaidAmount = partsPaidAmount;
+        req.status = "pendiente_confirmar";
+        guardarEstado();
+      }
+
       cerrarModal("modal-reporte-tecnico");
       mostrarToast("Reporte guardado. Listo para confirmación y pago del cliente.");
       renderTodo();
@@ -2600,40 +2816,32 @@
             appRating,
             ratingComment
           });
+          await cargarDesdeSupabase();
+        } else {
+          req.workPerformed = workPerformed;
+          req.techRating = techRating;
+          req.appRating = appRating;
+          req.ratingComment = ratingComment;
+          req.totalPaid = totalPaid;
+          req.paymentMethod = paymentMethod;
+          req.paymentRef = paymentRef;
+          req.paidInApp = true;
+          req.status = "culminada";
+
+          if (req.technician) {
+            state.wallets.technicians[req.technician] = Number(state.wallets.technicians[req.technician] || 0) + netoTecnico;
+          }
+          state.wallets.owner = Number(state.wallets.owner || 0) + comisionDueno;
+          if (partsAmount > 0) {
+            state.wallets.partsSales = Number(state.wallets.partsSales || 0) + partsAmount;
+          }
+          guardarEstado();
         }
       } catch (err) {
-        mostrarToast(err.message || "Error en Supabase.");
+        mostrarToast(err.message || "Error liquidando servicio.");
         return;
       }
 
-      req.workPerformed = workPerformed;
-      req.techRating = techRating;
-      req.appRating = appRating;
-      req.ratingComment = ratingComment;
-      req.totalPaid = totalPaid;
-      req.paymentMethod = paymentMethod;
-      req.paymentRef = paymentRef;
-      req.paidInApp = true;
-      req.status = "culminada";
-
-      if (req.technician) {
-        state.wallets.technicians[req.technician] = Number(state.wallets.technicians[req.technician] || 0) + netoTecnico;
-        const techObj = state.technicians.find((t) => t.username === req.technician);
-        if (techObj) {
-          const prevCount = Number(techObj.ratingCount || 0);
-          const prevAvg = Number(techObj.avgRating || 0);
-          const newCount = prevCount + 1;
-          techObj.ratingCount = newCount;
-          techObj.avgRating = Number(((prevAvg * prevCount + techRating) / newCount).toFixed(2));
-        }
-      }
-
-      state.wallets.owner = Number(state.wallets.owner || 0) + comisionDueno;
-      if (partsAmount > 0) {
-        state.wallets.partsSales = Number(state.wallets.partsSales || 0) + partsAmount;
-      }
-
-      guardarEstado();
       cerrarModal("modal-culminar-calificar-pagar");
       mostrarToast("Servicio culminado, calificado y liquidado.");
       renderTodo();
@@ -2725,7 +2933,7 @@
       }
     }
 
-    function registrarRecargaWallet(event) {
+    async function registrarRecargaWallet(event) {
       event.preventDefault();
       if (!state.activeUser) {
         mostrarToast("Inicia sesión primero para recargar tu wallet.");
@@ -2741,50 +2949,90 @@
       const esBancario = method === "pago_movil" || method === "transferencia";
       const statusInicial = esBancario ? "pendiente" : "aprobada";
 
-      state.topups.unshift({
-        id: "top-" + Date.now(),
-        profileId: state.activeUser.id,
-        username: state.activeUser.username,
-        method,
-        network,
-        currency: method === "usdt" || method === "usdc" ? method.toUpperCase() : "VES",
-        amountCurrency,
-        amountUsd,
-        fxRate: getFxRate(),
-        reference,
-        status: statusInicial,
-        date: new Date().toISOString().slice(0, 10)
-      });
-
-      if (!esBancario) {
-        state.wallets.users[state.activeUser.username] =
-          Number(state.wallets.users[state.activeUser.username] || 0) + amountUsd;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("wallet_topups").insert({
+          profile_id: esUuidValido(state.activeUser.id) ? state.activeUser.id : null,
+          username: state.activeUser.username,
+          method,
+          network,
+          currency: method === "usdt" || method === "usdc" ? method.toUpperCase() : "VES",
+          amount_currency: amountCurrency,
+          amount_usd: amountUsd,
+          fx_rate: getFxRate(),
+          reference,
+          status: statusInicial
+        });
+        if (error) {
+          mostrarToast("Error registrando recarga: " + error.message);
+          return;
+        }
+        await cargarDesdeSupabase();
+      } else {
+        state.topups.unshift({
+          id: "top-" + Date.now(),
+          profileId: state.activeUser.id,
+          username: state.activeUser.username,
+          method,
+          network,
+          currency: method === "usdt" || method === "usdc" ? method.toUpperCase() : "VES",
+          amountCurrency,
+          amountUsd,
+          fxRate: getFxRate(),
+          reference,
+          status: statusInicial,
+          date: new Date().toISOString().slice(0, 10)
+        });
+        if (!esBancario) {
+          state.wallets.users[state.activeUser.username] =
+            Number(state.wallets.users[state.activeUser.username] || 0) + amountUsd;
+        }
+        guardarEstado();
       }
 
-      guardarEstado();
       document.getElementById("form-recarga-wallet").reset();
       ajustarCamposRecarga();
       mostrarToast(
         esBancario
-          ? "Recarga registrada como PENDIENTE. El dueño verificará la referencia bancaria."
-          : `+$${amountUsd.toFixed(2)} acreditados a tu wallet.`
+          ? "Recarga registrada como PENDIENTE hasta verificación bancaria."
+          : `+$${amountUsd.toFixed(2)} acreditados.`
       );
       renderTodo();
     }
 
-    function aprobarRecargaWallet(topupId) {
+    async function aprobarRecargaWallet(topupId) {
       if (!esDueno()) return;
       const top = state.topups.find((t) => t.id === topupId);
       if (!top || top.status === "aprobada") return;
-      top.status = "aprobada";
-      state.wallets.users[top.username] =
-        Number(state.wallets.users[top.username] || 0) + Number(top.amountUsd || 0);
-      guardarEstado();
-      mostrarToast(`Recarga de @${top.username} aprobada (+$${Number(top.amountUsd).toFixed(2)}).`);
+
+      if (supabaseClient && esUuidValido(topupId)) {
+        const { error } = await supabaseClient
+          .from("wallet_topups")
+          .update({ status: "aprobada" })
+          .eq("id", topupId);
+        if (error) {
+          mostrarToast("Error aprobando recarga: " + error.message);
+          return;
+        }
+        if (esUuidValido(top.profileId)) {
+          const prevBal = Number(state.wallets.users[top.username] || 0);
+          await supabaseClient
+            .from("profiles")
+            .update({ wallet_user_usd: prevBal + Number(top.amountUsd || 0) })
+            .eq("id", top.profileId);
+        }
+        await cargarDesdeSupabase();
+      } else {
+        top.status = "aprobada";
+        state.wallets.users[top.username] =
+          Number(state.wallets.users[top.username] || 0) + Number(top.amountUsd || 0);
+        guardarEstado();
+      }
+
+      mostrarToast(`Recarga de @${top.username} aprobada.`);
       renderTodo();
     }
 
-    function solicitarRetiroWallet(event) {
+    async function solicitarRetiroWallet(event) {
       event.preventDefault();
       if (!state.activeUser) {
         mostrarToast("Inicia sesión primero.");
@@ -2811,28 +3059,54 @@
         return;
       }
 
-      if (esDueno()) {
-        state.wallets.owner = Number((disponible - amount).toFixed(2));
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("wallet_withdrawals").insert({
+          profile_id: esUuidValido(state.activeUser.id) ? state.activeUser.id : null,
+          username: state.activeUser.username,
+          role: state.activeUser.role,
+          amount_usd: amount,
+          amount_ves: Number((amount * getFxRate()).toFixed(2)),
+          fx_rate: getFxRate(),
+          method,
+          bank_or_network: bank,
+          id_or_phone: idPhone,
+          destination,
+          status: "procesado"
+        });
+        if (error) {
+          mostrarToast("Error solicitando retiro: " + error.message);
+          return;
+        }
+        if (!esDueno() && esUuidValido(state.activeUser.id)) {
+          await supabaseClient
+            .from("profiles")
+            .update({ wallet_tech_usd: Number((disponible - amount).toFixed(2)) })
+            .eq("id", state.activeUser.id);
+        }
+        await cargarDesdeSupabase();
       } else {
-        state.wallets.technicians[state.activeUser.username] = Number((disponible - amount).toFixed(2));
+        if (esDueno()) {
+          state.wallets.owner = Number((disponible - amount).toFixed(2));
+        } else {
+          state.wallets.technicians[state.activeUser.username] = Number((disponible - amount).toFixed(2));
+        }
+        state.withdrawals.unshift({
+          id: "wd-" + Date.now(),
+          username: state.activeUser.username,
+          role: state.activeUser.role,
+          amount,
+          amountVes: Number((amount * getFxRate()).toFixed(2)),
+          fxRate: getFxRate(),
+          method,
+          bank,
+          idPhone,
+          destination,
+          status: "procesado",
+          date: new Date().toISOString().slice(0, 10)
+        });
+        guardarEstado();
       }
 
-      state.withdrawals.unshift({
-        id: "wd-" + Date.now(),
-        username: state.activeUser.username,
-        role: state.activeUser.role,
-        amount,
-        amountVes: Number((amount * getFxRate()).toFixed(2)),
-        fxRate: getFxRate(),
-        method,
-        bank,
-        idPhone,
-        destination,
-        status: "procesado",
-        date: new Date().toISOString().slice(0, 10)
-      });
-
-      guardarEstado();
       document.getElementById("form-retiro-wallet").reset();
       actualizarEquivalenteRetiro();
       mostrarToast("Solicitud de retiro registrada.");
@@ -3263,6 +3537,7 @@
 
     actualizarEquivalenteRetiro();
     renderTodo();
+    restaurarSesionSupabase();
   </script>
 </body>
 </html>
