@@ -1958,7 +1958,7 @@
       return data;
     }
 
-    const STORAGE_KEY = "multifix_state_v31";
+    const STORAGE_KEY = "multifix_state_v32";
     let rutaPrimerPaso = "cliente";
     let filtroRapidoTecnicos = "todos";
 
@@ -1985,8 +1985,8 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
-          localStorage.getItem("multifix_state_v30") ||
-          localStorage.getItem("multifix_state_v29");
+          localStorage.getItem("multifix_state_v31") ||
+          localStorage.getItem("multifix_state_v30");
         if (!raw) return structuredClone(estadoInicial);
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.technicians)) {
@@ -2086,21 +2086,98 @@
       return true;
     }
 
+    function construirUsuarioActivoDesdePerfil(authUser, profile) {
+      const email = (profile?.email || authUser?.email || "").toLowerCase();
+      const fallbackUsername = email ? email.split("@")[0] : "usuario";
+      const rolNormalizado = String(profile?.role || "cliente").toLowerCase();
+
+      return {
+        id: profile?.id || authUser.id,
+        authUserId: authUser.id,
+        username: profile?.username || fallbackUsername,
+        email: authUser.email || profile?.email || "",
+        role: rolNormalizado,
+        isBlocked: Boolean(profile?.is_blocked),
+        blockedReason: profile?.blocked_reason || ""
+      };
+    }
+
     async function cargarPerfilAutenticado(authUser) {
       if (!supabaseClient || !authUser) return null;
 
-      const { data: profile, error } = await supabaseClient
-        .from("profiles")
-        .select("*")
-        .eq("auth_user_id", authUser.id)
-        .maybeSingle();
+      try {
+        const { data: byAuthId, error: errAuth } = await supabaseClient
+          .from("profiles")
+          .select("*")
+          .eq("auth_user_id", authUser.id)
+          .maybeSingle();
 
-      if (error) {
-        console.warn("Error leyendo perfil:", error.message);
+        if (errAuth) {
+          console.warn("Error leyendo perfil por auth_user_id:", errAuth.message);
+        }
+        if (byAuthId) return byAuthId;
+
+        if (authUser.email) {
+          const { data: byEmail, error: errEmail } = await supabaseClient
+            .from("profiles")
+            .select("*")
+            .ilike("email", authUser.email.trim())
+            .maybeSingle();
+
+          if (errEmail) {
+            console.warn("Error leyendo perfil por email:", errEmail.message);
+          }
+
+          if (byEmail) {
+            if (!byEmail.auth_user_id) {
+              const { data: linked } = await supabaseClient
+                .from("profiles")
+                .update({ auth_user_id: authUser.id })
+                .eq("id", byEmail.id)
+                .select("*")
+                .maybeSingle();
+              return linked || { ...byEmail, auth_user_id: authUser.id };
+            }
+            return byEmail;
+          }
+        }
+
+        return null;
+      } catch (err) {
+        console.warn("Excepción al cargar perfil autenticado:", err.message || err);
+        return null;
+      }
+    }
+
+    async function sincronizarSesionUsuario(authUser, options = {}) {
+      const { cargarDatos = false, mostrarBienvenida = false } = options;
+      if (!authUser) return null;
+
+      const profile = await cargarPerfilAutenticado(authUser);
+
+      if (usuarioEstaBloqueado(profile)) {
+        await manejarUsuarioBloqueado(profile);
         return null;
       }
 
-      return profile;
+      state.activeUser = construirUsuarioActivoDesdePerfil(authUser, profile);
+      guardarEstado();
+
+      if (cargarDatos) {
+        await cargarDesdeSupabase();
+      }
+
+      renderTodo();
+
+      if (mostrarBienvenida && state.activeUser) {
+        mostrarToast(
+          state.activeUser.role === "dueno"
+            ? `Sesión iniciada como Dueño (@${state.activeUser.username}). Portal de Administrador Total habilitado.`
+            : `Sesión iniciada como @${state.activeUser.username}.`
+        );
+      }
+
+      return state.activeUser;
     }
 
     async function cargarDesdeSupabase() {
@@ -2275,25 +2352,10 @@
 
         const session = data?.session;
         if (session?.user) {
-          const profile = await cargarPerfilAutenticado(session.user);
-
-          if (usuarioEstaBloqueado(profile)) {
-            await manejarUsuarioBloqueado(profile);
-            return;
-          }
-
-          state.activeUser = {
-            id: profile?.id || session.user.id,
-            authUserId: session.user.id,
-            username: profile?.username || session.user.email.split("@")[0],
-            email: session.user.email,
-            role: profile?.role || "cliente",
-            isBlocked: false,
-            blockedReason: ""
-          };
-          guardarEstado();
-          await cargarDesdeSupabase();
-          renderTodo();
+          await sincronizarSesionUsuario(session.user, {
+            cargarDatos: true,
+            mostrarBienvenida: false
+          });
         } else if (state.activeUser) {
           state.activeUser = null;
           guardarEstado();
@@ -2316,22 +2378,10 @@
         }
 
         if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
-          const profile = await cargarPerfilAutenticado(session.user);
-          if (usuarioEstaBloqueado(profile)) {
-            await manejarUsuarioBloqueado(profile);
-            return;
-          }
-          state.activeUser = {
-            id: profile?.id || session.user.id,
-            authUserId: session.user.id,
-            username: profile?.username || session.user.email.split("@")[0],
-            email: session.user.email,
-            role: profile?.role || "cliente",
-            isBlocked: false,
-            blockedReason: ""
-          };
-          guardarEstado();
-          renderTodo();
+          await sincronizarSesionUsuario(session.user, {
+            cargarDatos: event === "SIGNED_IN",
+            mostrarBienvenida: false
+          });
         }
       });
     }
@@ -2415,33 +2465,11 @@
         return;
       }
 
-      const profile = await cargarPerfilAutenticado(data.user);
-
-      if (usuarioEstaBloqueado(profile)) {
-        cerrarModal("modal-login");
-        await manejarUsuarioBloqueado(profile);
-        return;
-      }
-
-      state.activeUser = {
-        id: profile?.id || data.user.id,
-        authUserId: data.user.id,
-        username: profile?.username || data.user.email.split("@")[0],
-        email: data.user.email,
-        role: profile?.role || "cliente",
-        isBlocked: false,
-        blockedReason: ""
-      };
-
-      guardarEstado();
       cerrarModal("modal-login");
-      await cargarDesdeSupabase();
-      mostrarToast(
-        state.activeUser.role === "dueno"
-          ? `Sesión iniciada como Dueño (@${state.activeUser.username}). Portal de Administrador Total habilitado.`
-          : `Sesión iniciada como @${state.activeUser.username}.`
-      );
-      renderTodo();
+      await sincronizarSesionUsuario(data.user, {
+        cargarDatos: true,
+        mostrarBienvenida: true
+      });
     }
 
     async function cerrarSesion() {
@@ -2560,15 +2588,7 @@
         });
       }
 
-      state.activeUser = {
-        id: insertedProfile.id,
-        authUserId,
-        username: insertedProfile.username,
-        email: insertedProfile.email,
-        role: insertedProfile.role,
-        isBlocked: false,
-        blockedReason: ""
-      };
+      state.activeUser = construirUsuarioActivoDesdePerfil(authData.user, insertedProfile);
 
       guardarEstado();
       document.getElementById("form-registro-base").reset();
