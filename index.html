@@ -1411,91 +1411,9 @@
       </div>
     </section>
 
-    <!-- VISTA 5: SOLICITAR SERVICIO / REPUESTOS Y CONSUMIBLES -->
+    <!-- VISTA 5: SOLICITAR SERVICIO / LISTADO DE SOLICITUDES / REPUESTOS Y CONSUMIBLES -->
     <section id="view-solicitar" class="view">
-      <div id="card-repuestos-consumibles" class="card card-supplies">
-        <span class="badge">Repuestos y consumibles</span>
-        <h2>Solicitar repuestos y consumibles</h2>
-        <p>
-          Pide <strong>repuestos</strong> (compresores, tarjetas, motores, bombas, sensores) o
-          <strong>consumibles</strong> (gases refrigerantes, varillas/soldadura, filtros, aceites, cintas, limpiadores)
-          para refrigeración o lavadoras y secadoras.
-        </p>
-
-        <form id="form-repuestos-consumibles" onsubmit="crearSolicitudRepuestoConsumible(event)" style="margin-top: 12px;">
-          <div class="form-row">
-            <div class="form-group">
-              <label for="sup-tipo">Tipo de insumo *</label>
-              <select id="sup-tipo" required>
-                <option value="Repuesto">Repuesto</option>
-                <option value="Consumible">Consumible</option>
-                <option value="Repuesto y Consumible">Repuesto y Consumible</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="sup-rama">Rama / Línea *</label>
-              <select id="sup-rama" required>
-                <option value="Refrigeración Doméstica">Refrigeración Doméstica</option>
-                <option value="Refrigeración Comercial">Refrigeración Comercial</option>
-                <option value="Refrigeración Industrial">Refrigeración Industrial</option>
-                <option value="Lavadoras y Secadoras">Lavadoras y Secadoras</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="sup-item">Repuesto o consumible *</label>
-              <input type="text" id="sup-item" required placeholder="Ej. Gas R22, capacitor, bomba de desagüe..." />
-            </div>
-
-            <div class="form-group">
-              <label for="sup-cantidad">Cantidad *</label>
-              <input type="number" id="sup-cantidad" min="1" value="1" required />
-            </div>
-          </div>
-
-          <div class="form-row-3">
-            <div class="form-group">
-              <label for="sup-codigo">Código del repuesto</label>
-              <input type="text" id="sup-codigo" placeholder="Ej. COD-104" />
-            </div>
-
-            <div class="form-group">
-              <label for="sup-numero-parte">Número de parte</label>
-              <input type="text" id="sup-numero-parte" placeholder="Ej. P/N 5304501234" />
-            </div>
-
-            <div class="form-group">
-              <label for="sup-referencia">Marca / modelo / capacidad</label>
-              <input type="text" id="sup-referencia" placeholder="Ej. 18.000 BTU, 110V..." />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="sup-monto">Monto a pagar en la app (USD) *</label>
-              <input type="number" id="sup-monto" min="1" step="0.01" required placeholder="Ej. 35" />
-            </div>
-
-            <div class="form-group">
-              <label for="sup-foto">Foto del repuesto</label>
-              <input type="file" id="sup-foto" accept="image/*" capture="environment" onchange="previsualizarFotoRepuesto(event)" />
-            </div>
-          </div>
-
-          <img id="sup-foto-preview" class="part-photo-preview" alt="Vista previa del repuesto" />
-
-          <div class="form-group" style="margin-top: 8px;">
-            <label for="sup-detalle">Detalles adicionales de entrega o compatibilidad</label>
-            <textarea id="sup-detalle" placeholder="Indica especificaciones técnicas o dónde requieres la entrega..."></textarea>
-          </div>
-
-          <button type="submit" class="btn btn-primary">Solicitar repuesto / consumible</button>
-        </form>
-      </div>
-
+      <!-- 1. PRIMERO: SOLICITAR SERVICIO TÉCNICO -->
       <div class="card">
         <span class="badge">Portal de servicios</span>
         <h2>Solicitar servicio técnico</h2>
@@ -1550,6 +1468,7 @@
         </form>
       </div>
 
+      <!-- 2. SEGUNDO: LISTADO DE SOLICITUDES -->
       <div class="card">
         <h2>Solicitudes de clientes y toma de trabajo</h2>
         <p style="font-size: 0.82rem; margin-bottom: 10px;">
@@ -1636,6 +1555,90 @@
         </div>
 
         <div id="lista-solicitudes"></div>
+      </div>
+
+      <!-- 3. TERCERO: SOLICITAR REPUESTOS Y CONSUMIBLES -->
+      <div id="card-repuestos-consumibles" class="card card-supplies">
+        <span class="badge">Repuestos y consumibles</span>
+        <h2>Solicitar repuestos y consumibles</h2>
+        <p>
+          Pide <strong>repuestos</strong> (compresores, tarjetas, motores, bombas, sensores) o
+          <strong>consumibles</strong> (gases refrigerantes, varillas/soldadura, filtros, aceites, cintas, limpiadores)
+          para refrigeración o lavadoras y secadoras.
+        </p>
+
+        <form id="form-repuestos-consumibles" onsubmit="crearSolicitudRepuestoConsumible(event)" style="margin-top: 12px;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sup-tipo">Tipo de insumo *</label>
+              <select id="sup-tipo" required>
+                <option value="Repuesto">Repuesto</option>
+                <option value="Consumible">Consumible</option>
+                <option value="Repuesto y Consumible">Repuesto y Consumible</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="sup-rama">Rama / Línea *</label>
+              <select id="sup-rama" required>
+                <option value="Refrigeración Doméstica">Refrigeración Doméstica</option>
+                <option value="Refrigeración Comercial">Refrigeración Comercial</option>
+                <option value="Refrigeración Industrial">Refrigeración Industrial</option>
+                <option value="Lavadoras y Secadoras">Lavadoras y Secadoras</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sup-item">Repuesto o consumible *</label>
+              <input type="text" id="sup-item" required placeholder="Ej. Gas R22, capacitor, bomba de desagüe..." />
+            </div>
+
+            <div class="form-group">
+              <label for="sup-cantidad">Cantidad *</label>
+              <input type="number" id="sup-cantidad" min="1" value="1" required />
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="sup-codigo">Código del repuesto</label>
+              <input type="text" id="sup-codigo" placeholder="Ej. COD-104" />
+            </div>
+
+            <div class="form-group">
+              <label for="sup-numero-parte">Número de parte</label>
+              <input type="text" id="sup-numero-parte" placeholder="Ej. P/N 5304501234" />
+            </div>
+
+            <div class="form-group">
+              <label for="sup-referencia">Marca / modelo / capacidad</label>
+              <input type="text" id="sup-referencia" placeholder="Ej. 18.000 BTU, 110V..." />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sup-monto">Monto a pagar en la app (USD) *</label>
+              <input type="number" id="sup-monto" min="1" step="0.01" required placeholder="Ej. 35" />
+            </div>
+
+            <div class="form-group">
+              <label for="sup-foto">Foto del repuesto</label>
+              <input type="file" id="sup-foto" accept="image/*" capture="environment" onchange="previsualizarFotoRepuesto(event)" />
+            </div>
+          </div>
+
+          <img id="sup-foto-preview" class="part-photo-preview" alt="Vista previa del repuesto" />
+
+          <div class="form-group" style="margin-top: 8px;">
+            <label for="sup-detalle">Detalles adicionales de entrega o compatibilidad</label>
+            <textarea id="sup-detalle" placeholder="Indica especificaciones técnicas o dónde requieres la entrega..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Solicitar repuesto / consumible</button>
+        </form>
       </div>
     </section>
   </div>
