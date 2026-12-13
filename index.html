@@ -1,0 +1,4121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MultiFix — Refrigeración, Lavadoras, Secadoras y Repuestos</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #070d16;
+      --bg-card: #0e1726;
+      --bg-card-2: #132033;
+      --bg-input: #0a1220;
+      --border: #1e314d;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #22d3ee;
+      --accent-2: #0ea5e9;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 88px;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px 14px 24px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #22d3ee);
+      display: grid;
+      place-items: center;
+      color: #04101d;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-highlight {
+      background: linear-gradient(180deg, rgba(14, 165, 233, 0.12), rgba(14, 23, 38, 0.96));
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+
+    .card-supplies {
+      background: linear-gradient(180deg, rgba(34, 211, 238, 0.08), rgba(14, 23, 38, 0.98));
+      border-color: rgba(34, 211, 238, 0.28);
+    }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .wallet-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+    }
+
+    .wallet-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .wallet-box strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 1.32rem;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 1.08rem;
+      margin-bottom: 8px;
+    }
+
+    h3 {
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+    }
+
+    p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .pillar-box {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pillar-box:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .pillar-icon {
+      width: 36px;
+      height: 36px;
+      margin: 0 auto 8px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: rgba(34, 211, 238, 0.1);
+      color: var(--accent);
+    }
+
+    .pillar-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .pillar-desc {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .choice-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: left;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover,
+    .choice-btn.active {
+      border-color: var(--accent);
+      background: rgba(34, 211, 238, 0.1);
+    }
+
+    .choice-btn strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+
+    .choice-btn span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .checks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--accent);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #22d3ee);
+      color: #04101d;
+    }
+
+    .btn-secondary {
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 7px 11px;
+      font-size: 0.76rem;
+      border-radius: 9px;
+    }
+
+    .quick-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover,
+    .chip-btn.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(34, 211, 238, 0.14);
+    }
+
+    .filter-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .results-count {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .item-card {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .tech-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .rating-pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .cred-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #38bdf8;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .cred-file-list {
+      list-style: none;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cred-file-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(30, 49, 77, 0.8);
+      font-size: 0.78rem;
+    }
+
+    .detail-grid span {
+      color: var(--text-muted);
+    }
+
+    .detail-grid strong {
+      color: var(--text-main);
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.16);
+      color: var(--accent);
+    }
+
+    .tag-ok {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+
+    .tag-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+    }
+
+    .tag-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+
+    .private-commission-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px dashed rgba(34, 197, 94, 0.45);
+      font-size: 0.8rem;
+      color: #bbf7d0;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 14, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 470px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(9, 16, 28, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 50;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      border-radius: 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: var(--text-main);
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 100;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .muted-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- Modal Credenciales y Estado del Técnico -->
+  <div id="modal-credenciales-tecnico" class="modal-backdrop">
+    <div class="modal-card">
+      <span class="badge">Credenciales del técnico</span>
+      <div class="item-top" style="margin-bottom: 8px;">
+        <div>
+          <h3 id="cred-modal-usuario" style="margin-bottom: 2px;">@tecnico</h3>
+          <div id="cred-modal-ubicacion" class="muted-note"></div>
+        </div>
+        <span id="cred-modal-estado" class="tag">Estado</span>
+      </div>
+
+      <div class="detail-grid" style="margin-top: 0; padding-top: 0; border-top: none; margin-bottom: 10px;">
+        <div><span>Especialidades:</span><br/><strong id="cred-modal-ramas"></strong></div>
+        <div><span>Experiencia y calificación:</span><br/><strong id="cred-modal-exp-calif"></strong></div>
+      </div>
+
+      <p id="cred-modal-bio" style="font-size: 0.82rem; margin-bottom: 10px;"></p>
+
+      <label>Archivos de credenciales registrados</label>
+      <ul id="cred-modal-archivos" class="cred-file-list"></ul>
+
+      <div style="display: flex; gap: 8px; margin-top: 14px;">
+        <button type="button" class="btn btn-secondary" onclick="cerrarModal('modal-credenciales-tecnico')">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Iniciar Sesión -->
+  <div id="modal-login" class="modal-backdrop">
+    <div class="modal-card">
+      <span class="badge">Iniciar sesión</span>
+      <h3>Ingresa a tu cuenta MultiFix</h3>
+      <p style="font-size: 0.82rem; margin-bottom: 10px;">
+        Inicia sesión con tu correo y clave. Si ingresas con el correo y clave del dueño, la app reconocerá automáticamente tu rol de Dueño.
+      </p>
+
+      <form id="form-login" onsubmit="iniciarSesion(event)">
+        <div class="form-group">
+          <label for="login-email">Correo electrónico *</label>
+          <input type="email" id="login-email" required placeholder="Ej. dueno@multifix.app o tu correo" />
+        </div>
+
+        <div class="form-group">
+          <label for="login-password">Clave / Contraseña *</label>
+          <input type="password" id="login-password" required placeholder="Ingresa tu clave" />
+        </div>
+
+        <div class="muted-note" style="margin-bottom: 10px;">
+          Demo dueño: <strong>dueno@multifix.app</strong> / clave: <strong>123456</strong> · Demo técnico: <strong>luis@multifix.app</strong> / <strong>123456</strong> · Demo cliente: <strong>maria@ejemplo.com</strong> / <strong>123456</strong>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-secondary" onclick="cerrarModal('modal-login')">Cerrar</button>
+          <button type="submit" class="btn btn-primary">Iniciar sesión</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 1: Técnico registra trabajo realizado y repuestos utilizados -->
+  <div id="modal-reporte-tecnico" class="modal-backdrop">
+    <div class="modal-card">
+      <span class="badge">Reporte del técnico</span>
+      <h3>Registrar trabajo y repuestos utilizados</h3>
+      <p style="font-size: 0.82rem; margin-bottom: 10px;">
+        Registra lo que se realizó para que el cliente pueda marcar como culminado, calificar y pagar en la app.
+      </p>
+
+      <form id="form-reporte-tecnico" onsubmit="guardarReporteTecnico(event)">
+        <input type="hidden" id="rep-req-id" />
+
+        <div class="form-group">
+          <label for="rep-tecnico">Técnico que realizó el trabajo *</label>
+          <select id="rep-tecnico" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="rep-trabajo">Mantenimiento y reparación realizada *</label>
+          <textarea id="rep-trabajo" required placeholder="Ej. Limpieza general, cambio de capacitor y carga de gas..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="rep-repuestos">Repuestos utilizados (pagados por el cliente)</label>
+          <input type="text" id="rep-repuestos" placeholder="Ej. Capacitor 45+5 uF, filtro secador (o Ninguno)" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="rep-monto-servicio">Monto servicio / mano de obra (USD) *</label>
+            <input type="number" id="rep-monto-servicio" min="0" step="0.01" required />
+          </div>
+
+          <div class="form-group">
+            <label for="rep-monto-repuestos">Monto repuestos usados (USD) *</label>
+            <input type="number" id="rep-monto-repuestos" min="0" step="0.01" value="0" required />
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-top: 6px;">
+          <button type="button" class="btn btn-secondary" onclick="cerrarModal('modal-reporte-tecnico')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar reporte</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Cliente marca como culminado, califica al técnico y a la app, y paga en la plataforma -->
+  <div id="modal-culminar-calificar-pagar" class="modal-backdrop">
+    <div class="modal-card">
+      <span class="badge">Culminar · Calificar · Pagar</span>
+      <h3>Confirmar culminación, calificación y pago</h3>
+      <p id="resumen-culminar-texto" style="font-size: 0.82rem; margin-bottom: 10px;"></p>
+
+      <form id="form-culminar-calificar-pagar" onsubmit="procesarCulminarCalificarPagar(event)">
+        <input type="hidden" id="ccp-req-id" />
+
+        <div class="form-group">
+          <label for="ccp-trabajo-confirmado">Detalle del trabajo y repuestos utilizados</label>
+          <textarea id="ccp-trabajo-confirmado" required placeholder="Confirma o indica el trabajo realizado y repuestos utilizados..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ccp-rating-tecnico">Calificación al técnico *</label>
+            <select id="ccp-rating-tecnico" required>
+              <option value="5">5 estrellas — Excelente</option>
+              <option value="4">4 estrellas — Muy bueno</option>
+              <option value="3">3 estrellas — Bueno</option>
+              <option value="2">2 estrellas — Regular</option>
+              <option value="1">1 estrella — Deficiente</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="ccp-rating-app">Calificación a la app MultiFix *</label>
+            <select id="ccp-rating-app" required>
+              <option value="5">5 estrellas — Excelente</option>
+              <option value="4">4 estrellas — Muy buena</option>
+              <option value="3">3 estrellas — Buena</option>
+              <option value="2">2 estrellas — Regular</option>
+              <option value="1">1 estrella — Deficiente</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="ccp-comentario-calificacion">Comentario de calificación (técnico y app)</label>
+          <input type="text" id="ccp-comentario-calificacion" placeholder="Ej. Puntual, honesto y rápida gestión en la app..." />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ccp-monto-pagar">Monto total a pagar en la app (USD) *</label>
+            <input type="number" id="ccp-monto-pagar" min="0.01" step="0.01" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ccp-metodo-pago">Método de pago en la app *</label>
+            <select id="ccp-metodo-pago" required>
+              <option value="Wallet MultiFix">Wallet MultiFix</option>
+              <option value="Pago Móvil / Transferencia">Pago Móvil / Transferencia</option>
+              <option value="USDC / USDT">USDC / USDT</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="ccp-referencia-pago">Referencia o comprobante de pago *</label>
+          <input type="text" id="ccp-referencia-pago" required placeholder="Ej. REF-984321 o tx_hash" />
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-top: 6px;">
+          <button type="button" class="btn btn-secondary" onclick="cerrarModal('modal-culminar-calificar-pagar')">Cancelar</button>
+          <button type="submit" id="btn-submit-culminar-pagar" class="btn btn-success">Marcar culminado, calificar y pagar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">MF</div>
+        <div>
+          <div class="brand-title">MultiFix</div>
+          <div class="brand-sub">Servicios técnicos y repuestos</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div id="session-badge" class="status-pill">Sin sesión</div>
+        <button type="button" id="btn-auth-top" class="btn btn-primary btn-sm" onclick="abrirModalLogin()">
+          Iniciar sesión
+        </button>
+      </div>
+    </header>
+
+    <!-- VISTA 1: INICIO -->
+    <section id="view-inicio" class="view active">
+      <div class="card card-highlight">
+        <span class="badge">Bienvenido a MultiFix</span>
+        <h1>¿Tienes un aire acondicionado averiado o dañado y no consigues técnicos especializados y honestos?</h1>
+        <p>
+          Aquí puedes solicitar el servicio que requieras de <strong>refrigeración doméstica, comercial e industrial</strong>,
+          <strong>reparación de lavadoras y secadoras</strong> y <strong>venta de repuestos</strong>.
+        </p>
+
+        <div class="pillars-grid">
+          <div class="pillar-box" onclick="irASolicitar('refrigeracion_domestica')">
+            <div class="pillar-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v20M4.93 7.93l14.14 8.14M19.07 7.93L4.93 16.07" />
+              </svg>
+            </div>
+            <div class="pillar-label">Refrigeración</div>
+            <div class="pillar-desc">Doméstica, comercial e industrial</div>
+          </div>
+
+          <div class="pillar-box" onclick="irASolicitar('lavadoras_secadoras')">
+            <div class="pillar-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="2" width="18" height="20" rx="2" />
+                <circle cx="12" cy="13" r="4" />
+                <circle cx="8" cy="6" r="1" />
+                <circle cx="12" cy="6" r="1" />
+              </svg>
+            </div>
+            <div class="pillar-label">Lavadoras y secadoras</div>
+            <div class="pillar-desc">Diagnóstico y reparación</div>
+          </div>
+
+          <div class="pillar-box" onclick="irARepuestosYConsumibles()">
+            <div class="pillar-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              </svg>
+            </div>
+            <div class="pillar-label">Ventas de repuestos</div>
+            <div class="pillar-desc">Repuestos y consumibles</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="badge">Primer paso</span>
+        <h2>Elige cómo deseas registrarte o iniciar sesión</h2>
+        <p>
+          Completa tu registro con usuario, email, clave, cédula, dirección de domicilio y foto de cédula/pasaporte, o inicia sesión si ya tienes cuenta.
+        </p>
+
+        <div class="choice-grid">
+          <button type="button" id="btn-choose-client" class="choice-btn active" onclick="seleccionarRutaPrimerPaso('cliente')">
+            <strong>Registrarte como cliente para solicitar servicios</strong>
+            <span>Pide reparaciones, mantenimiento, repuestos o consumibles.</span>
+          </button>
+
+          <button type="button" id="btn-choose-tech" class="choice-btn" onclick="seleccionarRutaPrimerPaso('tecnico')">
+            <strong>Técnico</strong>
+            <span>Toma trabajos con clientes, sube credenciales y usa el portal con tu usuario.</span>
+          </button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;">
+          <button type="button" class="btn btn-primary" onclick="irARegistroConRuta()">
+            Registrarme
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="abrirModalLogin()">
+            Iniciar sesión
+          </button>
+        </div>
+      </div>
+
+      <div id="active-user-card" class="card" style="display: none;"></div>
+    </section>
+
+    <!-- VISTA 2: TÉCNICOS -->
+    <section id="view-tecnicos" class="view">
+      <div class="card">
+        <span class="badge">Técnicos verificados</span>
+        <h2 id="titulo-lista-tecnicos">Técnicos verificados disponibles</h2>
+        <p id="subtitulo-lista-tecnicos">
+          Solo se muestran técnicos verificados para atender tus solicitudes.
+        </p>
+
+        <div id="filtro-rapido-tecnicos" class="quick-filters" style="margin-top: 12px;">
+          <button type="button" id="chip-todos" class="chip-btn active" onclick="aplicarFiltroRapidoTecnicos('todos')">
+            Todos
+          </button>
+          <button type="button" id="chip-exp-alta" class="chip-btn" onclick="aplicarFiltroRapidoTecnicos('exp_alta')">
+            Mayor experiencia (5+ años)
+          </button>
+          <button type="button" id="chip-cred-alta" class="chip-btn" onclick="aplicarFiltroRapidoTecnicos('cred_alta')">
+            Más credenciales (3+)
+          </button>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="buscar-usuario-tecnicos">Buscar por @usuario</label>
+            <input
+              type="text"
+              id="buscar-usuario-tecnicos"
+              placeholder="Ej. @luis_refri o luis"
+              oninput="renderTodo()"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="filtro-especialidad-tecnicos">Especialidad</label>
+            <select id="filtro-especialidad-tecnicos" onchange="renderTodo()">
+              <option value="todas">Todas las especialidades</option>
+              <option value="Refrigeración Doméstica">Refrigeración Doméstica</option>
+              <option value="Refrigeración Comercial">Refrigeración Comercial</option>
+              <option value="Refrigeración Industrial">Refrigeración Industrial</option>
+              <option value="Lavadoras y Secadoras">Lavadoras y Secadoras</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="filtro-ubicacion-tecnicos">Ciudad o estado</label>
+            <input
+              type="text"
+              id="filtro-ubicacion-tecnicos"
+              placeholder="Ej. Maturín o Monagas"
+              oninput="renderTodo()"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="filtro-calificacion-tecnicos">Calificación mínima</label>
+            <select id="filtro-calificacion-tecnicos" onchange="renderTodo()">
+              <option value="todas">Todas las calificaciones</option>
+              <option value="5">5 estrellas</option>
+              <option value="4.5">4.5+ estrellas</option>
+              <option value="4">4+ estrellas</option>
+              <option value="3">3+ estrellas</option>
+              <option value="sin_calificacion">Sin calificación aún</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="filtro-experiencia-tecnicos">Años mínimos de experiencia</label>
+            <select id="filtro-experiencia-tecnicos" onchange="renderTodo()">
+              <option value="todas">Cualquier experiencia</option>
+              <option value="1">1+ años</option>
+              <option value="3">3+ años</option>
+              <option value="5">5+ años</option>
+              <option value="10">10+ años</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="orden-tecnicos">Ordenar por</label>
+            <select id="orden-tecnicos" onchange="renderTodo()">
+              <option value="calificacion_desc">Promedio de calificación (mayor a menor)</option>
+              <option value="calificacion_asc">Promedio de calificación (menor a mayor)</option>
+              <option value="experiencia_desc">Años de experiencia (mayor a menor)</option>
+              <option value="experiencia_asc">Años de experiencia (menor a mayor)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div id="contador-tecnicos-encontrados" class="results-count">0 técnicos encontrados</div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="limpiarFiltrosTecnicos()">
+            Limpiar filtros
+          </button>
+        </div>
+
+        <div id="lista-tecnicos"></div>
+      </div>
+
+      <div class="card">
+        <span class="badge">Paso a técnico</span>
+        <h2>¿Eres cliente para solicitar servicios y sabes una especialidad de la app?</h2>
+        <p>
+          Postúlate para convertirte en técnico en refrigeración o lavadoras/secadoras subiendo tus credenciales
+          (constancias de trabajo, certificados o diplomas).
+        </p>
+
+        <form id="form-ascenso-tecnico" onsubmit="enviarPostulacionTecnico(event)" style="margin-top: 12px;">
+          <div class="form-group">
+            <label>Especialidades que dominas *</label>
+            <div class="checks-grid">
+              <label class="check-item">
+                <input type="checkbox" name="esp" value="Refrigeración Doméstica" />
+                Refrigeración Doméstica
+              </label>
+              <label class="check-item">
+                <input type="checkbox" name="esp" value="Refrigeración Comercial" />
+                Refrigeración Comercial
+              </label>
+              <label class="check-item">
+                <input type="checkbox" name="esp" value="Refrigeración Industrial" />
+                Refrigeración Industrial
+              </label>
+              <label class="check-item">
+                <input type="checkbox" name="esp" value="Lavadoras y Secadoras" />
+                Lavadoras y Secadoras
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="tech-experiencia">Años de experiencia *</label>
+            <input type="number" id="tech-experiencia" min="0" max="50" required placeholder="Ej. 5" />
+          </div>
+
+          <div class="form-group">
+            <label for="tech-credenciales">Credenciales (constancias de trabajo, certificados, diplomas) *</label>
+            <input
+              type="file"
+              id="tech-credenciales"
+              accept="image/*,.pdf"
+              multiple
+              required
+            />
+            <div class="muted-note">Adjunta constancias de trabajo, certificados o diplomas que respalden tu oficio.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="tech-resumen">Resumen de experiencia y equipos</label>
+            <textarea id="tech-resumen" placeholder="Ej. experiencia en aires split, cavas, chillers, lavadoras automáticas..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Enviar solicitud para ser Técnico</button>
+        </form>
+      </div>
+
+      <div id="card-comisiones-interno" class="card">
+        <span class="badge">Control interno (Dueño)</span>
+        <h2>Liquidación y comisión por servicio culminado y pagado</h2>
+        <p>Solo visible para el Dueño.</p>
+        <div id="panel-comisiones-interno"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: REGISTRO BASE -->
+    <section id="view-clientes" class="view">
+      <div class="card">
+        <span class="badge">Registro base obligatorio</span>
+        <h2 id="titulo-registro">Registro en MultiFix</h2>
+        <p>
+          Completa tu nombre de usuario, email, clave, cédula de identidad, dirección de domicilio
+          (ciudad, estado, país) y sube tu cédula con cámara y/o pasaporte.
+        </p>
+
+        <form id="form-registro-base" onsubmit="guardarRegistroBase(event)" style="margin-top: 12px;">
+          <div class="form-group">
+            <label for="reg-tipo-registro">Tipo de registro en este paso *</label>
+            <select id="reg-tipo-registro" onchange="toggleCamposCredencialesRegistro()">
+              <option value="cliente">Registrarte como cliente para solicitar servicios</option>
+              <option value="tecnico">Técnico (incluye credenciales)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-username">Nombre de usuario *</label>
+              <input type="text" id="reg-username" required placeholder="Ej. carlos_r22" />
+            </div>
+            <div class="form-group">
+              <label for="reg-email">Correo electrónico *</label>
+              <input type="email" id="reg-email" required placeholder="correo@ejemplo.com" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-password">Clave / Contraseña *</label>
+              <input type="password" id="reg-password" required minlength="6" placeholder="Mínimo 6 caracteres" />
+            </div>
+            <div class="form-group">
+              <label for="reg-cedula">Cédula de identidad *</label>
+              <input type="text" id="reg-cedula" required placeholder="Ej. V-18.450.123 o DNI" />
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="reg-ciudad">Ciudad *</label>
+              <input type="text" id="reg-ciudad" required placeholder="Ciudad" />
+            </div>
+            <div class="form-group">
+              <label for="reg-estado">Estado *</label>
+              <input type="text" id="reg-estado" required placeholder="Estado" />
+            </div>
+            <div class="form-group">
+              <label for="reg-pais">País *</label>
+              <input type="text" id="reg-pais" required placeholder="País" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="reg-direccion">Dirección exacta de domicilio *</label>
+            <input type="text" id="reg-direccion" required placeholder="Urbanización, calle, casa o edificio" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-foto-cedula">Cédula con cámara *</label>
+              <input type="file" id="reg-foto-cedula" accept="image/*" capture="environment" required />
+            </div>
+            <div class="form-group">
+              <label for="reg-pasaporte">Pasaporte (opcional)</label>
+              <input type="file" id="reg-pasaporte" accept="image/*,.pdf" />
+            </div>
+          </div>
+
+          <div id="bloque-registro-tecnico" style="display: none; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--border);">
+            <div class="form-group">
+              <label>Ramas técnicas *</label>
+              <div class="checks-grid">
+                <label class="check-item">
+                  <input type="checkbox" name="reg_esp" value="Refrigeración Doméstica" />
+                  Ref. Doméstica
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" name="reg_esp" value="Refrigeración Comercial" />
+                  Ref. Comercial
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" name="reg_esp" value="Refrigeración Industrial" />
+                  Ref. Industrial
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" name="reg_esp" value="Lavadoras y Secadoras" />
+                  Lavadoras y Secadoras
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-credenciales-archivo">Constancias de trabajo y certificados *</label>
+              <input type="file" id="reg-credenciales-archivo" accept="image/*,.pdf" multiple />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Guardar registro e iniciar sesión</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Cuentas registradas</h2>
+        <div id="lista-usuarios"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: PANEL PRIVADO DE HISTORIAL, RECARGAS, RETIROS Y WALLETS -->
+    <section id="view-historial" class="view">
+      <div class="card card-highlight">
+        <span class="badge">Wallets MultiFix</span>
+        <h2 id="titulo-wallets">Billetera de tu cuenta</h2>
+        <p id="subtitulo-wallets">Inicia sesión para ver tu wallet privada o ingresa como Dueño para ver todas las wallets.</p>
+        <div id="panel-wallets"></div>
+      </div>
+
+      <div class="card">
+        <span class="badge">Recargar wallet</span>
+        <h2>Recarga con Pago Móvil, Transferencia, USDC o USDT</h2>
+        <p>
+          Registra tu recarga y pega la referencia bancaria o hash (`tx_hash`) de USDC / USDT.
+        </p>
+
+        <form id="form-recarga-wallet" onsubmit="registrarRecargaWallet(event)" style="margin-top: 12px;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="topup-method">Método de recarga *</label>
+              <select id="topup-method" required onchange="ajustarCamposRecarga()">
+                <option value="pago_movil">Pago Móvil</option>
+                <option value="transferencia">Transferencia</option>
+                <option value="usdt">USDT</option>
+                <option value="usdc">USDC</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="topup-network">Red o banco emisor *</label>
+              <input type="text" id="topup-network" required placeholder="Ej. Banesco / Polygon / Arbitrum / Tron" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label id="topup-amount-curr-label" for="topup-amount-currency">Monto enviado (VES / USD) *</label>
+              <input type="number" id="topup-amount-currency" min="0.01" step="0.01" required placeholder="Ej. 25.00" oninput="autocompletarMontoUsd()" />
+            </div>
+
+            <div class="form-group">
+              <label for="topup-amount-usd">Equivalente a acreditar (USD) *</label>
+              <input type="number" id="topup-amount-usd" min="0.01" step="0.01" required placeholder="Ej. 25.00" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label id="topup-ref-label" for="topup-reference">Referencia de Pago Móvil / Transferencia *</label>
+            <input type="text" id="topup-reference" required placeholder="Ej. 0048192034 o 0x..." />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Enviar comprobante de recarga</button>
+        </form>
+
+        <div id="lista-recargas-wallet" style="margin-top: 12px;"></div>
+      </div>
+
+      <div id="card-retiro-wallet" class="card">
+        <span class="badge">Retirar saldo (Técnico / Dueño)</span>
+        <h2>Retirar saldo desde tu wallet</h2>
+        <p id="subtitulo-retiro-wallet">
+          Disponible para técnicos y dueño. Indica el monto en USD, el método de cobro y tus datos de destino.
+        </p>
+
+        <form id="form-retiro-wallet" onsubmit="solicitarRetiroWallet(event)" style="margin-top: 12px;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="wd-amount">Monto a retirar (USD) *</label>
+              <input type="number" id="wd-amount" min="0.01" step="0.01" required placeholder="Ej. 20.00" />
+            </div>
+
+            <div class="form-group">
+              <label for="wd-method">Método de retiro *</label>
+              <select id="wd-method" required>
+                <option value="pago_movil">Pago Móvil</option>
+                <option value="transferencia">Transferencia</option>
+                <option value="usdt">USDT</option>
+                <option value="usdc">USDC</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="wd-destination">Datos de destino (teléfono/banco/cédula o wallet/red) *</label>
+            <input type="text" id="wd-destination" required placeholder="Ej. 0414-0000000 Banesco V-12345678 o dirección USDT Polygon" />
+          </div>
+
+          <button type="submit" class="btn btn-secondary">Solicitar retiro de saldo</button>
+        </form>
+
+        <div id="lista-retiros-wallet" style="margin-top: 12px;"></div>
+      </div>
+
+      <div class="card">
+        <span class="badge">Historial privado</span>
+        <h2 id="titulo-historial-privado">Mi historial</h2>
+        <p id="subtitulo-historial-privado">
+          Cada cliente y técnico ve en privado su propio historial; el historial global solo lo ve el Dueño.
+        </p>
+        <div id="contenido-historial-privado"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 5: SOLICITAR SERVICIO / REPUESTOS Y CONSUMIBLES -->
+    <section id="view-solicitar" class="view">
+      <div id="card-repuestos-consumibles" class="card card-supplies">
+        <span class="badge">Repuestos y consumibles</span>
+        <h2>Solicitar repuestos y consumibles</h2>
+        <p>
+          Pide <strong>repuestos</strong> (compresores, tarjetas, motores, bombas, sensores) o
+          <strong>consumibles</strong> (gases refrigerantes, varillas/soldadura, filtros, aceites, cintas, limpiadores)
+          para refrigeración o lavadoras y secadoras.
+        </p>
+
+        <form id="form-repuestos-consumibles" onsubmit="crearSolicitudRepuestoConsumible(event)" style="margin-top: 12px;">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sup-tipo">Tipo de insumo *</label>
+              <select id="sup-tipo" required>
+                <option value="Repuesto">Repuesto</option>
+                <option value="Consumible">Consumible</option>
+                <option value="Repuesto y Consumible">Repuesto y Consumible</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="sup-rama">Rama / Línea *</label>
+              <select id="sup-rama" required>
+                <option value="Refrigeración Doméstica">Refrigeración Doméstica</option>
+                <option value="Refrigeración Comercial">Refrigeración Comercial</option>
+                <option value="Refrigeración Industrial">Refrigeración Industrial</option>
+                <option value="Lavadoras y Secadoras">Lavadoras y Secadoras</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sup-item">Repuesto o consumible *</label>
+              <input type="text" id="sup-item" required placeholder="Ej. Gas R22, capacitor, bomba de desagüe..." />
+            </div>
+
+            <div class="form-group">
+              <label for="sup-cantidad">Cantidad *</label>
+              <input type="number" id="sup-cantidad" min="1" value="1" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sup-referencia">Marca / modelo / capacidad</label>
+              <input type="text" id="sup-referencia" placeholder="Ej. 18.000 BTU, 110V, 13.6 kg..." />
+            </div>
+
+            <div class="form-group">
+              <label for="sup-monto">Monto a pagar en la app (USD) *</label>
+              <input type="number" id="sup-monto" min="1" step="0.01" required placeholder="Ej. 35" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="sup-detalle">Detalles adicionales de entrega o compatibilidad</label>
+            <textarea id="sup-detalle" placeholder="Indica especificaciones técnicas o dónde requieres la entrega..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Solicitar repuesto / consumible</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <span class="badge">Portal de servicios</span>
+        <h2>Solicitar servicio técnico</h2>
+        <p>
+          Publica tu solicitud de reparación, diagnóstico o mantenimiento. Puedes dejarla abierta o elegir un técnico verificado de preferencia.
+        </p>
+
+        <form id="form-solicitud" onsubmit="crearSolicitud(event)" style="margin-top: 12px;">
+          <div class="form-group">
+            <label for="sol-categoria">Área / Rama *</label>
+            <select id="sol-categoria" required>
+              <option value="refrigeracion_domestica">Refrigeración Doméstica</option>
+              <option value="refrigeracion_comercial">Refrigeración Comercial</option>
+              <option value="refrigeracion_industrial">Refrigeración Industrial</option>
+              <option value="lavadoras_secadoras">Lavadoras y Secadoras</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="sol-tipo-servicio">Tipo de servicio *</label>
+            <select id="sol-tipo-servicio" required>
+              <option value="Reparación / Diagnóstico">Reparación / Diagnóstico</option>
+              <option value="Mantenimiento preventivo / correctivo">Mantenimiento preventivo / correctivo</option>
+              <option value="Instalación / Desinstalación">Instalación / Desinstalación</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="sol-tecnico-preferido">Técnico verificado de preferencia (opcional)</label>
+            <select id="sol-tecnico-preferido">
+              <option value="">Cualquier técnico verificado disponible</option>
+            </select>
+            <div class="muted-note">Si eliges uno, quedará preasignado; si lo dejas abierto, cualquier técnico podrá tomarlo.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="sol-equipo">Equipo requerido *</label>
+            <input type="text" id="sol-equipo" required placeholder="Ej. Aire split 18.000 BTU, cava cuarto, lavadora carga superior..." />
+          </div>
+
+          <div class="form-group">
+            <label for="sol-monto">Monto estimado de mano de obra / servicio (USD) *</label>
+            <input type="number" id="sol-monto" min="1" step="0.01" required placeholder="Ej. 50" />
+          </div>
+
+          <div class="form-group">
+            <label for="sol-detalle">Descripción de la falla o requerimiento *</label>
+            <textarea id="sol-detalle" required placeholder="Describe qué ocurre con el equipo..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Publicar solicitud de servicio</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Solicitudes de clientes y toma de trabajo</h2>
+        <p style="font-size: 0.82rem; margin-bottom: 10px;">
+          Los técnicos pueden elegir si toman el trabajo pulsando <strong>Tomar trabajo con este cliente</strong>.
+        </p>
+
+        <div id="filtro-rapido-solicitudes" class="quick-filters" style="margin-bottom: 10px;">
+          <button type="button" id="chip-sol-todas" class="chip-btn active" onclick="aplicarFiltroRapidoSolicitudes('todas')">
+            Todas (0)
+          </button>
+          <button type="button" id="chip-sol-disponibles" class="chip-btn" onclick="aplicarFiltroRapidoSolicitudes('sin_tecnico')">
+            Disponibles (0)
+          </button>
+          <button type="button" id="chip-sol-asignadas" class="chip-btn" onclick="aplicarFiltroRapidoSolicitudes('asignadas')">
+            Asignadas (0)
+          </button>
+          <button type="button" id="chip-sol-por-confirmar" class="chip-btn" onclick="aplicarFiltroRapidoSolicitudes('pendiente_confirmar')">
+            Por confirmar (0)
+          </button>
+          <button type="button" id="chip-sol-culminadas" class="chip-btn" onclick="aplicarFiltroRapidoSolicitudes('culminada')">
+            Culminadas (0)
+          </button>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 10px;">
+          <label for="buscar-solicitudes">Buscar por equipo o @cliente</label>
+          <input
+            type="text"
+            id="buscar-solicitudes"
+            placeholder="Ej. Split 18.000 BTU, cava o @maria_gomez"
+            oninput="renderTodo()"
+          />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom: 6px;">
+            <label for="filtro-solicitudes-estado">Filtrar por estado</label>
+            <select id="filtro-solicitudes-estado" onchange="renderTodo()">
+              <option value="todas">Todas las solicitudes</option>
+              <option value="sin_tecnico">Sin técnico asignado (disponibles)</option>
+              <option value="asignadas">Asignadas a un técnico</option>
+              <option value="pendiente_confirmar">Listas para confirmar y pagar</option>
+              <option value="culminada">Culminadas y pagadas</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 6px;">
+            <label for="filtro-solicitudes-categoria">Filtrar por rama o categoría</label>
+            <select id="filtro-solicitudes-categoria" onchange="renderTodo()">
+              <option value="todas">Todas las ramas</option>
+              <option value="refrigeracion_domestica">Refrigeración Doméstica</option>
+              <option value="refrigeracion_comercial">Refrigeración Comercial</option>
+              <option value="refrigeracion_industrial">Refrigeración Industrial</option>
+              <option value="lavadoras_secadoras">Lavadoras y Secadoras</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label for="filtro-solicitudes-tecnico">Filtrar por @técnico asignado</label>
+            <select id="filtro-solicitudes-tecnico" onchange="renderTodo()">
+              <option value="todas">Todos los técnicos</option>
+              <option value="sin_asignar">Sin técnico asignado</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 8px;">
+            <label for="orden-solicitudes">Ordenar solicitudes por</label>
+            <select id="orden-solicitudes" onchange="renderTodo()">
+              <option value="fecha_desc">Fecha (más recientes primero)</option>
+              <option value="fecha_asc">Fecha (más antiguas primero)</option>
+              <option value="monto_desc">Monto estimado (mayor a menor)</option>
+              <option value="monto_asc">Monto estimado (menor a mayor)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-toolbar" style="margin-bottom: 4px;">
+          <span id="contador-solicitudes-visibles" class="results-count">0 solicitudes</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="limpiarFiltrosSolicitudes()">
+            Limpiar filtros
+          </button>
+        </div>
+
+        <div id="lista-solicitudes"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" id="nav-inicio" class="nav-btn active" onclick="cambiarVista('inicio')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+      </svg>
+      <span>Inicio</span>
+    </button>
+
+    <button type="button" id="nav-tecnicos" class="nav-btn" onclick="cambiarVista('tecnicos')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="9" cy="6.5" r="2.5" />
+        <path d="M4.5 19.5c0-2.6 2-4.5 4.5-4.5s4.5 1.9 4.5 4.5" />
+        <path d="M15.5 11.5l4 4" />
+        <circle cx="20" cy="16" r="2.2" />
+      </svg>
+      <span>Técnicos</span>
+    </button>
+
+    <button type="button" id="nav-clientes" class="nav-btn" onclick="cambiarVista('clientes')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+      <span>Registro</span>
+    </button>
+
+    <button type="button" id="nav-historial" class="nav-btn" onclick="cambiarVista('historial')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="5" width="20" height="14" rx="2" />
+        <line x1="2" y1="10" x2="22" y2="10" />
+      </svg>
+      <span>Wallet y Hist.</span>
+    </button>
+
+    <button type="button" id="nav-solicitar" class="nav-btn" onclick="cambiarVista('solicitar')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+      <span>Solicitar</span>
+    </button>
+  </nav>
+
+  <script>
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
+    const supabaseClient =
+      SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    const OWNER_COMMISSION_RATE = 0.10; // Cambia a 0.15 para 15%, 0.05 para 5%, etc.
+
+    function calcularLiquidacionServicio(montoServicio) {
+      const base = Math.max(0, Number(montoServicio || 0));
+      const comisionDueno = base * OWNER_COMMISSION_RATE;
+      const netoTecnico = Math.max(0, base - comisionDueno);
+      return { base, comisionDueno, netoTecnico };
+    }
+
+    function esUuidValido(valor) {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+        String(valor || "").trim()
+      );
+    }
+
+    async function ejecutarLiquidacionRpcSupabase(req, payload) {
+      if (!supabaseClient) return null;
+
+      const { data, error } = await supabaseClient.rpc("settle_service_request", {
+        p_request_id: req.id,
+        p_labor_amount: payload.laborAmount,
+        p_parts_amount: payload.partsAmount,
+        p_total_paid: payload.totalPaid,
+        p_payment_method: payload.paymentMethod,
+        p_payment_reference: payload.paymentReference,
+        p_work_performed: payload.workPerformed,
+        p_tech_rating: payload.techRating,
+        p_app_rating: payload.appRating,
+        p_rating_comment: payload.ratingComment
+      });
+
+      if (error) {
+        throw new Error(error.message || "Error al liquidar el servicio en Supabase.");
+      }
+
+      return data;
+    }
+
+    const STORAGE_KEY = "multifix_state_v28";
+    let rutaPrimerPaso = "cliente";
+    let filtroRapidoTecnicos = "todos";
+
+    const estadoInicial = {
+      activeUser: null,
+      wallets: {
+        users: {
+          maria_gomez: 150.0
+        },
+        technicians: {
+          luis_refri: 40.5,
+          pedro_lavadoras: 0.0
+        },
+        partsSales: 18.0,
+        owner: 4.5
+      },
+      topups: [
+        {
+          id: "top-demo-1",
+          profileId: "usr-demo-1",
+          username: "maria_gomez",
+          method: "usdt",
+          network: "Polygon",
+          currency: "USDT",
+          amountCurrency: 50.0,
+          amountUsd: 50.0,
+          reference: "0x8a92f1c44b71e902d3a11c9f08b2e711",
+          status: "aprobada",
+          date: "2026-11-28"
+        }
+      ],
+      withdrawals: [],
+      users: [
+        {
+          id: "usr-owner-1",
+          username: "dueno_multifix",
+          email: "dueno@multifix.app",
+          password: "123456",
+          cedula: "V-10.000.001",
+          city: "Maturín",
+          state: "Monagas",
+          country: "Venezuela",
+          address: "Sede Principal MultiFix",
+          idFileName: "cedula_dueno.jpg",
+          passportFileName: null,
+          role: "dueno",
+          specialties: []
+        },
+        {
+          id: "usr-demo-1",
+          username: "maria_gomez",
+          email: "maria@ejemplo.com",
+          password: "123456",
+          cedula: "V-19.320.410",
+          city: "Maturín",
+          state: "Monagas",
+          country: "Venezuela",
+          address: "Tipuro, Calle 4",
+          idFileName: "cedula_maria.jpg",
+          passportFileName: null,
+          role: "cliente",
+          specialties: []
+        },
+        {
+          id: "usr-tech-1",
+          username: "luis_refri",
+          email: "luis@multifix.app",
+          password: "123456",
+          cedula: "V-16.880.220",
+          city: "Maturín",
+          state: "Monagas",
+          country: "Venezuela",
+          address: "Las Brisas",
+          idFileName: "cedula_luis.jpg",
+          passportFileName: null,
+          role: "tecnico",
+          specialties: ["Refrigeración Doméstica", "Refrigeración Comercial"]
+        }
+      ],
+      technicians: [
+        {
+          id: "tech-demo-1",
+          profileId: "usr-tech-1",
+          username: "luis_refri",
+          email: "luis@multifix.app",
+          specialties: ["Refrigeración Doméstica", "Refrigeración Comercial"],
+          experience: 7,
+          credentialsCount: 3,
+          credentialsFiles: [
+            "certificado_refrigeracion_comercial.pdf",
+            "constancia_taller_frio_monagas.pdf",
+            "diploma_tecnico_hvac.jpg"
+          ],
+          bio: "Especialista en aires split, cavas de conservación y equipos comerciales.",
+          city: "Maturín",
+          state: "Monagas",
+          country: "Venezuela",
+          status: "verificado",
+          verified: true,
+          avgRating: null,
+          ratingCount: 0
+        },
+        {
+          id: "tech-demo-2",
+          profileId: null,
+          username: "pedro_lavadoras",
+          email: "pedro@multifix.app",
+          specialties: ["Lavadoras y Secadoras"],
+          experience: 5,
+          credentialsCount: 2,
+          credentialsFiles: [
+            "certificado_electronica_linea_blanca.pdf",
+            "constancia_servicio_lavadoras.pdf"
+          ],
+          bio: "Diagnóstico de tarjetas, motores inverter y secadoras a gas o eléctricas.",
+          city: "Caracas",
+          state: "Distrito Capital",
+          country: "Venezuela",
+          status: "verificado",
+          verified: true,
+          avgRating: null,
+          ratingCount: 0
+        },
+        {
+          id: "tech-demo-3",
+          profileId: null,
+          username: "carlos_pendiente",
+          email: "carlos.t@ejemplo.com",
+          specialties: ["Refrigeración Doméstica"],
+          experience: 2,
+          credentialsCount: 1,
+          credentialsFiles: ["constancia_practicas_split.pdf"],
+          bio: "Mantenimiento y carga refrigerante en equipos domésticos.",
+          city: "Maturín",
+          state: "Monagas",
+          country: "Venezuela",
+          status: "en_revision",
+          verified: false,
+          avgRating: null,
+          ratingCount: 0
+        }
+      ],
+      requests: [
+        {
+          id: "sol-demo-1",
+          requester: "maria_gomez",
+          requesterId: "usr-demo-1",
+          requesterRole: "cliente",
+          technician: "luis_refri",
+          technicianId: "usr-tech-1",
+          category: "refrigeracion_domestica",
+          serviceType: "Mantenimiento y reparación",
+          equipment: "Aire acondicionado Split 18.000 BTU",
+          workPerformed: "Mantenimiento preventivo, limpieza de unidad evaporadora/condensadora y reemplazo de capacitor dañado.",
+          partsUsed: "Capacitor dual 45+5 uF 440V",
+          laborAmount: 45,
+          partsPaidAmount: 18,
+          totalPaid: 63,
+          details: "El aire enfriaba poco y el compresor no arrancaba.",
+          status: "culminada",
+          paidInApp: true,
+          paymentMethod: "Wallet MultiFix",
+          paymentRef: "REF-102938",
+          techRating: 5,
+          appRating: 5,
+          ratingComment: "Excelente técnico y muy fácil coordinar y pagar en MultiFix.",
+          date: "2026-11-28"
+        }
+      ],
+      partsSales: [
+        {
+          id: "part-demo-1",
+          client: "maria_gomez",
+          clientId: "usr-demo-1",
+          supplyType: "Repuesto",
+          branch: "Refrigeración Doméstica",
+          item: "Capacitor dual 45+5 uF 440V",
+          quantity: 1,
+          reference: "Universal 440V",
+          amountPaid: 18,
+          notes: "Instalado durante reparación de Split 18.000 BTU",
+          status: "pagado",
+          date: "2026-11-28"
+        }
+      ]
+    };
+
+    let state = cargarEstado();
+
+    function cargarEstado() {
+      try {
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem("multifix_state_v27") ||
+          localStorage.getItem("multifix_state_v26") ||
+          localStorage.getItem("multifix_state_v25");
+        if (!raw) return structuredClone(estadoInicial);
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.technicians)) {
+          parsed.technicians = parsed.technicians.map((t) => {
+            const files =
+              Array.isArray(t.credentialsFiles) && t.credentialsFiles.length > 0
+                ? t.credentialsFiles
+                : Array.from({ length: Number(t.credentialsCount || 1) }, (_, i) => `credencial_${i + 1}.pdf`);
+            return {
+              ...t,
+              credentialsFiles: files,
+              credentialsCount: Number(t.credentialsCount || files.length || 0)
+            };
+          });
+        }
+        return { ...structuredClone(estadoInicial), ...parsed };
+      } catch {
+        return structuredClone(estadoInicial);
+      }
+    }
+
+    function guardarEstado() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function obtenerMontoEstimadoSolicitud(req) {
+      const monto = Number(req?.laborAmount ?? req?.totalPaid ?? 0);
+      return Number.isNaN(monto) ? 0 : monto;
+    }
+
+    function obtenerMarcaTiempoSolicitud(req, indiceOriginal = 0) {
+      const fechaStr = String(req?.date || "").trim();
+      if (fechaStr) {
+        const parsed = Date.parse(fechaStr.length === 10 ? `${fechaStr}T12:00:00` : fechaStr);
+        if (!Number.isNaN(parsed)) {
+          return parsed + Math.max(0, 1000 - indiceOriginal);
+        }
+      }
+      const matchId = String(req?.id || "").match(/(\d{10,})/);
+      if (matchId) return Number(matchId[1]);
+      return Date.now() - indiceOriginal * 1000;
+    }
+
+    function ordenarSolicitudes(lista, criterio = "fecha_desc") {
+      return lista
+        .map((req, idx) => ({ req, idx }))
+        .sort((a, b) => {
+          const montoA = obtenerMontoEstimadoSolicitud(a.req);
+          const montoB = obtenerMontoEstimadoSolicitud(b.req);
+          const timeA = obtenerMarcaTiempoSolicitud(a.req, a.idx);
+          const timeB = obtenerMarcaTiempoSolicitud(b.req, b.idx);
+
+          if (criterio === "monto_desc") {
+            if (montoB !== montoA) return montoB - montoA;
+            return timeB - timeA;
+          }
+          if (criterio === "monto_asc") {
+            if (montoA !== montoB) return montoA - montoB;
+            return timeB - timeA;
+          }
+          if (criterio === "fecha_asc") {
+            if (timeA !== timeB) return timeA - timeB;
+            return a.idx - b.idx;
+          }
+          if (timeB !== timeA) return timeB - timeA;
+          return a.idx - b.idx;
+        })
+        .map((item) => item.req);
+    }
+
+    function actualizarContadoresChipsSolicitudes(baseSolicitudes = state.requests || []) {
+      const todasCount = baseSolicitudes.length;
+      const disponiblesCount = baseSolicitudes.filter((r) => cumpleFiltroSolicitud(r, "sin_tecnico")).length;
+      const asignadasCount = baseSolicitudes.filter((r) => cumpleFiltroSolicitud(r, "asignadas")).length;
+      const porConfirmarCount = baseSolicitudes.filter((r) => cumpleFiltroSolicitud(r, "pendiente_confirmar")).length;
+      const culminadasCount = baseSolicitudes.filter((r) => cumpleFiltroSolicitud(r, "culminada")).length;
+
+      const chipTodas = document.getElementById("chip-sol-todas");
+      const chipDisponibles = document.getElementById("chip-sol-disponibles");
+      const chipAsignadas = document.getElementById("chip-sol-asignadas");
+      const chipPorConfirmar = document.getElementById("chip-sol-por-confirmar");
+      const chipCulminadas = document.getElementById("chip-sol-culminadas");
+
+      if (chipTodas) chipTodas.textContent = `Todas (${todasCount})`;
+      if (chipDisponibles) chipDisponibles.textContent = `Disponibles (${disponiblesCount})`;
+      if (chipAsignadas) chipAsignadas.textContent = `Asignadas (${asignadasCount})`;
+      if (chipPorConfirmar) chipPorConfirmar.textContent = `Por confirmar (${porConfirmarCount})`;
+      if (chipCulminadas) chipCulminadas.textContent = `Culminadas (${culminadasCount})`;
+    }
+
+    function actualizarChipsRapidosSolicitudes() {
+      const filtroActual = document.getElementById("filtro-solicitudes-estado")?.value || "todas";
+      document.getElementById("chip-sol-todas")?.classList.toggle("active", filtroActual === "todas");
+      document.getElementById("chip-sol-disponibles")?.classList.toggle("active", filtroActual === "sin_tecnico");
+      document.getElementById("chip-sol-asignadas")?.classList.toggle("active", filtroActual === "asignadas");
+      document.getElementById("chip-sol-por-confirmar")?.classList.toggle("active", filtroActual === "pendiente_confirmar");
+      document.getElementById("chip-sol-culminadas")?.classList.toggle("active", filtroActual === "culminada");
+    }
+
+    function aplicarFiltroRapidoSolicitudes(estadoClave) {
+      const estadoEl = document.getElementById("filtro-solicitudes-estado");
+      if (!estadoEl) return;
+      if (estadoClave !== "todas" && estadoEl.value === estadoClave) {
+        estadoEl.value = "todas";
+      } else {
+        estadoEl.value = estadoClave;
+      }
+      renderTodo();
+    }
+
+    function poblarFiltroTecnicoSolicitudes(solicitudesBase = state.requests || []) {
+      const selectEl = document.getElementById("filtro-solicitudes-tecnico");
+      if (!selectEl) return;
+
+      const valorPrevio = selectEl.value;
+      const usernamesSet = new Set();
+      const conteoPorTecnico = new Map();
+      let sinAsignarCount = 0;
+
+      (state.technicians || [])
+        .filter((t) => t.verified === true && t.username)
+        .forEach((t) => {
+          usernamesSet.add(t.username);
+          conteoPorTecnico.set(normalizarUsuario(t.username), 0);
+        });
+
+      (solicitudesBase || []).forEach((r) => {
+        if (r.technician) {
+          usernamesSet.add(r.technician);
+          const key = normalizarUsuario(r.technician);
+          conteoPorTecnico.set(key, (conteoPorTecnico.get(key) || 0) + 1);
+        } else {
+          sinAsignarCount += 1;
+        }
+      });
+
+      const tecnicosOrdenados = Array.from(usernamesSet).sort((a, b) =>
+        normalizarUsuario(a).localeCompare(normalizarUsuario(b))
+      );
+
+      const totalSolicitudesBase = (solicitudesBase || []).length;
+      const opciones = [
+        `<option value="todas">Todos los técnicos (${totalSolicitudesBase})</option>`,
+        `<option value="sin_asignar">Sin técnico asignado (${sinAsignarCount})</option>`
+      ];
+
+      tecnicosOrdenados.forEach((uname) => {
+        const cant = conteoPorTecnico.get(normalizarUsuario(uname)) || 0;
+        opciones.push(`<option value="${uname}">@${uname} (${cant})</option>`);
+      });
+
+      selectEl.innerHTML = opciones.join("");
+      if (
+        valorPrevio &&
+        (valorPrevio === "todas" || valorPrevio === "sin_asignar" || tecnicosOrdenados.includes(valorPrevio))
+      ) {
+        selectEl.value = valorPrevio;
+      } else {
+        selectEl.value = "todas";
+      }
+    }
+
+    function calcularResumenTecnicosParaDueno() {
+      const usuariosSet = new Set();
+      (state.technicians || []).forEach((t) => {
+        if (t.username) usuariosSet.add(t.username);
+      });
+      (state.requests || []).forEach((r) => {
+        if (r.technician) usuariosSet.add(r.technician);
+      });
+
+      return Array.from(usuariosSet)
+        .map((username) => {
+          const culminadas = (state.requests || []).filter(
+            (r) =>
+              normalizarUsuario(r.technician || "") === normalizarUsuario(username) &&
+              r.status === "culminada"
+          );
+          const trabajosRealizados = culminadas.length;
+          const ganadoTecnico = culminadas.reduce((acc, r) => {
+            const montoServicio = Number(r.laborAmount || r.totalPaid || 0);
+            const { netoTecnico } = calcularLiquidacionServicio(montoServicio);
+            return acc + netoTecnico;
+          }, 0);
+
+          return {
+            username,
+            trabajosRealizados,
+            ganadoTecnico
+          };
+        })
+        .sort((a, b) => {
+          if (b.ganadoTecnico !== a.ganadoTecnico) {
+            return b.ganadoTecnico - a.ganadoTecnico;
+          }
+          return b.trabajosRealizados - a.trabajosRealizados;
+        });
+    }
+
+    function cumpleFiltroTecnicoSolicitud(req, tecnicoFiltro) {
+      if (!tecnicoFiltro || tecnicoFiltro === "todas") return true;
+      if (tecnicoFiltro === "sin_asignar") return !req.technician;
+      return normalizarUsuario(req.technician || "") === normalizarUsuario(tecnicoFiltro);
+    }
+
+    function cumpleBusquedaSolicitud(req, consulta) {
+      if (!consulta) return true;
+      const qNorm = normalizarTexto(consulta).replace(/^@+/, "");
+      if (!qNorm) return true;
+      const equipoNorm = normalizarTexto(req.equipment || "");
+      const clienteNorm = normalizarUsuario(req.requester || "");
+      return equipoNorm.includes(qNorm) || clienteNorm.includes(qNorm);
+    }
+
+    function cumpleFiltroSolicitud(req, filtro) {
+      if (!filtro || filtro === "todas") return true;
+      if (filtro === "sin_tecnico") {
+        return !req.technician && req.status !== "culminada";
+      }
+      if (filtro === "asignadas") {
+        return Boolean(req.technician) && req.status !== "culminada";
+      }
+      if (filtro === "pendiente_confirmar") {
+        return req.status === "trabajo_realizado_pendiente_cliente";
+      }
+      if (filtro === "culminada") {
+        return req.status === "culminada";
+      }
+      return true;
+    }
+
+    function cumpleFiltroCategoriaSolicitud(req, categoriaFiltro) {
+      if (!categoriaFiltro || categoriaFiltro === "todas") return true;
+      return req.category === categoriaFiltro;
+    }
+
+    function limpiarFiltrosSolicitudes() {
+      const buscarEl = document.getElementById("buscar-solicitudes");
+      const estadoEl = document.getElementById("filtro-solicitudes-estado");
+      const catEl = document.getElementById("filtro-solicitudes-categoria");
+      const tecEl = document.getElementById("filtro-solicitudes-tecnico");
+      const ordenEl = document.getElementById("orden-solicitudes");
+      if (buscarEl) buscarEl.value = "";
+      if (estadoEl) estadoEl.value = "todas";
+      if (catEl) catEl.value = "todas";
+      if (tecEl) tecEl.value = "todas";
+      if (ordenEl) ordenEl.value = "fecha_desc";
+      renderTodo();
+      mostrarToast("Búsqueda, filtros y orden de solicitudes restablecidos.");
+    }
+
+    function poblarSelectorTecnicoPreferido() {
+      const selectEl = document.getElementById("sol-tecnico-preferido");
+      if (!selectEl) return;
+
+      const valorPrevio = selectEl.value;
+      const verificados = ordenarTecnicos(
+        state.technicians.filter((t) => t.verified === true),
+        "calificacion_desc"
+      );
+
+      const opciones = [`<option value="">Cualquier técnico verificado disponible</option>`];
+      verificados.forEach((t) => {
+        const ratingInfo = obtenerPromedioTecnico(t);
+        const ratingTxt = ratingInfo.avg ? `★ ${ratingInfo.avg}` : "Sin calif.";
+        const espTxt = Array.isArray(t.specialties) && t.specialties.length > 0 ? t.specialties.join(", ") : "Técnico";
+        opciones.push(
+          `<option value="${t.username}">@${t.username} · ${espTxt} (${t.city || "N/D"}, ${ratingTxt})</option>`
+        );
+      });
+
+      selectEl.innerHTML = opciones.join("");
+      if (valorPrevio && verificados.some((t) => t.username === valorPrevio)) {
+        selectEl.value = valorPrevio;
+      } else {
+        selectEl.value = "";
+      }
+    }
+
+    function abrirModalCredencialesTecnico(techId) {
+      const tech = state.technicians.find((t) => t.id === techId);
+      if (!tech) return;
+
+      const estadoActual = tech.status || (tech.verified ? "verificado" : "en_revision");
+      const tagClase =
+        estadoActual === "verificado"
+          ? "tag-ok"
+          : estadoActual === "rechazado"
+          ? "tag-danger"
+          : "tag-warn";
+      const tagTexto =
+        estadoActual === "verificado"
+          ? "Verificado"
+          : estadoActual === "rechazado"
+          ? "Rechazado"
+          : "En revisión";
+
+      const ratingInfo = obtenerPromedioTecnico(tech);
+      const califTexto = ratingInfo.avg ? `★ ${ratingInfo.avg}/5 (${ratingInfo.count})` : "Sin calificación";
+      const expAnios = Number(tech.experience || 0);
+      const files =
+        Array.isArray(tech.credentialsFiles) && tech.credentialsFiles.length > 0
+          ? tech.credentialsFiles
+          : Array.from({ length: Number(tech.credentialsCount || 0) }, (_, i) => `credencial_${i + 1}.pdf`);
+
+      document.getElementById("cred-modal-usuario").textContent = `@${tech.username}`;
+      document.getElementById("cred-modal-ubicacion").textContent =
+        `${tech.city || "N/D"}, ${tech.state || "N/D"}, ${tech.country || "N/D"}`;
+
+      const estadoEl = document.getElementById("cred-modal-estado");
+      estadoEl.className = `tag ${tagClase}`;
+      estadoEl.textContent = tagTexto;
+
+      document.getElementById("cred-modal-ramas").textContent =
+        Array.isArray(tech.specialties) && tech.specialties.length > 0
+          ? tech.specialties.join(", ")
+          : "Sin especialidad";
+
+      document.getElementById("cred-modal-exp-calif").textContent = `${expAnios} años · ${califTexto}`;
+      document.getElementById("cred-modal-bio").textContent =
+        tech.bio && tech.bio.trim()
+          ? tech.bio
+          : "Credenciales cargadas para validación de especialidad técnica.";
+
+      const listEl = document.getElementById("cred-modal-archivos");
+      if (files.length === 0) {
+        listEl.innerHTML = `<li class="cred-file-item"><span class="muted-note">No hay archivos de credenciales registrados.</span></li>`;
+      } else {
+        listEl.innerHTML = files
+          .map(
+            (fname, idx) => `
+            <li class="cred-file-item">
+              <span><strong>#${idx + 1}</strong> · ${fname}</span>
+              <span class="tag ${tagClase}">${tagTexto}</span>
+            </li>
+          `
+          )
+          .join("");
+      }
+
+      document.getElementById("modal-credenciales-tecnico").classList.add("open");
+    }
+
+    function normalizarTexto(texto) {
+      return String(texto || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+    }
+
+    function normalizarUsuario(usuario) {
+      return normalizarTexto(usuario).replace(/^@+/, "");
+    }
+
+    function actualizarChipsRapidos() {
+      document.getElementById("chip-todos")?.classList.toggle("active", filtroRapidoTecnicos === "todos");
+      document.getElementById("chip-exp-alta")?.classList.toggle("active", filtroRapidoTecnicos === "exp_alta");
+      document.getElementById("chip-cred-alta")?.classList.toggle("active", filtroRapidoTecnicos === "cred_alta");
+    }
+
+    function aplicarFiltroRapidoTecnicos(tipo) {
+      filtroRapidoTecnicos = filtroRapidoTecnicos === tipo && tipo !== "todos" ? "todos" : tipo;
+      const ordenEl = document.getElementById("orden-tecnicos");
+      if (filtroRapidoTecnicos === "exp_alta" && ordenEl) {
+        ordenEl.value = "experiencia_desc";
+      } else if (filtroRapidoTecnicos === "todos" && ordenEl && ordenEl.value === "experiencia_desc") {
+        ordenEl.value = "calificacion_desc";
+      }
+      actualizarChipsRapidos();
+      renderTodo();
+    }
+
+    function limpiarFiltrosTecnicos() {
+      filtroRapidoTecnicos = "todos";
+      actualizarChipsRapidos();
+      const userEl = document.getElementById("buscar-usuario-tecnicos");
+      const espEl = document.getElementById("filtro-especialidad-tecnicos");
+      const ubiEl = document.getElementById("filtro-ubicacion-tecnicos");
+      const calEl = document.getElementById("filtro-calificacion-tecnicos");
+      const expEl = document.getElementById("filtro-experiencia-tecnicos");
+      const ordenEl = document.getElementById("orden-tecnicos");
+      if (userEl) userEl.value = "";
+      if (espEl) espEl.value = "todas";
+      if (ubiEl) ubiEl.value = "";
+      if (calEl) calEl.value = "todas";
+      if (expEl) expEl.value = "todas";
+      if (ordenEl) ordenEl.value = "calificacion_desc";
+      renderTodo();
+      mostrarToast("Filtros y orden restablecidos.");
+    }
+
+    function cumpleFiltroRapido(tech, tipo) {
+      if (!tipo || tipo === "todos") return true;
+      if (tipo === "exp_alta") return Number(tech.experience || 0) >= 5;
+      if (tipo === "cred_alta") return Number(tech.credentialsCount || 0) >= 3;
+      return true;
+    }
+
+    function obtenerPromedioTecnico(tech) {
+      const calificaciones = (state.requests || []).filter(
+        (r) => r.technician === tech.username && typeof r.techRating === "number" && r.techRating > 0
+      );
+
+      if (calificaciones.length > 0) {
+        const suma = calificaciones.reduce((acc, item) => acc + Number(item.techRating), 0);
+        return {
+          avg: (suma / calificaciones.length).toFixed(2),
+          numericAvg: suma / calificaciones.length,
+          count: calificaciones.length
+        };
+      }
+
+      if (typeof tech.avgRating === "number" && tech.avgRating > 0 && (tech.ratingCount || 0) > 0) {
+        return {
+          avg: Number(tech.avgRating).toFixed(2),
+          numericAvg: Number(tech.avgRating),
+          count: Number(tech.ratingCount)
+        };
+      }
+
+      return { avg: null, numericAvg: 0, count: 0 };
+    }
+
+    function cumpleFiltroCalificacion(tech, filtroCalificacion) {
+      if (!filtroCalificacion || filtroCalificacion === "todas") return true;
+      const ratingInfo = obtenerPromedioTecnico(tech);
+      if (filtroCalificacion === "sin_calificacion") {
+        return ratingInfo.count === 0;
+      }
+      if (ratingInfo.count === 0) return false;
+      const minimo = Number(filtroCalificacion);
+      if (Number.isNaN(minimo)) return true;
+      return ratingInfo.numericAvg >= minimo;
+    }
+
+    function cumpleFiltroExperiencia(tech, filtroExperiencia) {
+      if (!filtroExperiencia || filtroExperiencia === "todas") return true;
+      const minimoAnios = Number(filtroExperiencia);
+      if (Number.isNaN(minimoAnios)) return true;
+      return Number(tech.experience || 0) >= minimoAnios;
+    }
+
+    function ordenarTecnicos(lista, criterio = "calificacion_desc") {
+      return [...lista].sort((a, b) => {
+        const expA = Number(a.experience || 0);
+        const expB = Number(b.experience || 0);
+        const ra = obtenerPromedioTecnico(a);
+        const rb = obtenerPromedioTecnico(b);
+
+        if (criterio === "experiencia_desc") {
+          if (expB !== expA) return expB - expA;
+          if (rb.numericAvg !== ra.numericAvg) return rb.numericAvg - ra.numericAvg;
+          return rb.count - ra.count;
+        }
+
+        if (criterio === "experiencia_asc") {
+          if (expA !== expB) return expA - expB;
+          if (ra.numericAvg !== rb.numericAvg) return ra.numericAvg - rb.numericAvg;
+          return ra.count - ra.count;
+        }
+
+        if (criterio === "calificacion_asc") {
+          if (ra.numericAvg !== rb.numericAvg) return ra.numericAvg - rb.numericAvg;
+          if (ra.count !== rb.count) return ra.count - rb.count;
+          return expA - expB;
+        }
+
+        if (rb.numericAvg !== ra.numericAvg) {
+          return rb.numericAvg - ra.numericAvg;
+        }
+        if (rb.count !== ra.count) {
+          return rb.count - ra.count;
+        }
+        return expB - expA;
+      });
+    }
+
+    function mostrarToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function cambiarVista(vista) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById(`view-${vista}`).classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById(`nav-${vista}`).classList.add("active");
+
+      renderTodo();
+    }
+
+    function ajustarCamposRecarga() {
+      const method = document.getElementById("topup-method").value;
+      const netInput = document.getElementById("topup-network");
+      const currLabel = document.getElementById("topup-amount-curr-label");
+      const refLabel = document.getElementById("topup-ref-label");
+      const refInput = document.getElementById("topup-reference");
+
+      if (method === "usdt" || method === "usdc") {
+        netInput.placeholder = "Ej. Polygon, Arbitrum, Tron o Base";
+        currLabel.textContent = `Monto enviado (${method.toUpperCase()}) *`;
+        refLabel.textContent = `Hash de transacción (tx_hash) ${method.toUpperCase()} *`;
+        refInput.placeholder = "Ej. 0x71c9... o hash de transferencia";
+      } else if (method === "pago_movil") {
+        netInput.placeholder = "Ej. Banesco, Bancamiga, Mercantil";
+        currLabel.textContent = "Monto enviado (VES o USD) *";
+        refLabel.textContent = "Número de referencia de Pago Móvil *";
+        refInput.placeholder = "Ej. 0094827165";
+      } else {
+        netInput.placeholder = "Ej. Banco emisor / Transferencia";
+        currLabel.textContent = "Monto enviado (VES o USD) *";
+        refLabel.textContent = "Número de referencia de transferencia *";
+        refInput.placeholder = "Ej. 883920114";
+      }
+    }
+
+    function autocompletarMontoUsd() {
+      const method = document.getElementById("topup-method").value;
+      const val = Number(document.getElementById("topup-amount-currency").value || 0);
+      if ((method === "usdt" || method === "usdc") && val > 0) {
+        document.getElementById("topup-amount-usd").value = val.toFixed(2);
+      }
+    }
+
+    async function solicitarRetiroWallet(e) {
+      e.preventDefault();
+      const user = state.activeUser;
+
+      if (!user || (user.role !== "tecnico" && user.role !== "dueno")) {
+        mostrarToast("Solo técnicos o el dueño pueden retirar saldo desde su wallet.");
+        return;
+      }
+
+      const amountUsd = Number(document.getElementById("wd-amount").value);
+      const payoutMethod = document.getElementById("wd-method").value;
+      const destinationDetail = document.getElementById("wd-destination").value.trim();
+
+      const saldoDisponible =
+        user.role === "dueno"
+          ? Number(state.wallets.owner || 0)
+          : Number(state.wallets.technicians[user.username] || 0);
+
+      if (amountUsd <= 0 || amountUsd > saldoDisponible) {
+        mostrarToast(`Monto inválido o superior a tu saldo disponible ($${saldoDisponible.toFixed(2)}).`);
+        return;
+      }
+
+      const hoy = new Date().toISOString().slice(0, 10);
+      let wdId = "wd-" + Date.now();
+
+      if (supabaseClient && user.id) {
+        const { data: insertedWd } = await supabaseClient
+          .from("wallet_withdrawals")
+          .insert([
+            {
+              profile_id: user.id,
+              wallet_type: user.role,
+              amount_usd: amountUsd,
+              payout_method: payoutMethod,
+              destination_detail: destinationDetail,
+              status: "pendiente"
+            }
+          ])
+          .select()
+          .maybeSingle();
+        if (insertedWd && insertedWd.id) wdId = insertedWd.id;
+      }
+
+      state.withdrawals.unshift({
+        id: wdId,
+        profileId: user.id,
+        username: user.username,
+        walletType: user.role,
+        amountUsd,
+        payoutMethod,
+        destinationDetail,
+        status: "pendiente",
+        date: hoy
+      });
+
+      guardarEstado();
+      e.target.reset();
+      mostrarToast("Solicitud de retiro registrada como pendiente.");
+      renderTodo();
+    }
+
+    async function procesarRetiroWallet(wdId, nuevoEstado) {
+      if (!state.activeUser || state.activeUser.role !== "dueno") {
+        mostrarToast("Solo el Dueño puede aprobar o rechazar retiros.");
+        return;
+      }
+
+      const wd = state.withdrawals.find((w) => w.id === wdId);
+      if (!wd) return;
+
+      const yaEstabaAprobado = wd.status === "aprobado";
+      wd.status = nuevoEstado;
+
+      if (supabaseClient) {
+        await supabaseClient
+          .from("wallet_withdrawals")
+          .update({
+            status: nuevoEstado,
+            processed_at: nuevoEstado === "aprobado" ? new Date().toISOString() : null
+          })
+          .eq("id", wd.id);
+      }
+
+      if (nuevoEstado === "aprobado" && !yaEstabaAprobado) {
+        if (wd.walletType === "dueno") {
+          state.wallets.owner = Math.max(0, Number(state.wallets.owner || 0) - Number(wd.amountUsd || 0));
+        } else {
+          state.wallets.technicians[wd.username] = Math.max(
+            0,
+            Number(state.wallets.technicians[wd.username] || 0) - Number(wd.amountUsd || 0)
+          );
+        }
+      }
+
+      guardarEstado();
+      mostrarToast(
+        nuevoEstado === "aprobado"
+          ? `Retiro de $${Number(wd.amountUsd).toFixed(2)} aprobado y descontado de la wallet.`
+          : `Retiro de @${wd.username} marcado como rechazado.`
+      );
+      renderTodo();
+    }
+
+    function renderRetirosWallet() {
+      const card = document.getElementById("card-retiro-wallet");
+      const box = document.getElementById("lista-retiros-wallet");
+      const sub = document.getElementById("subtitulo-retiro-wallet");
+      const user = state.activeUser;
+
+      if (!user || (user.role !== "tecnico" && user.role !== "dueno")) {
+        card.style.display = "none";
+        return;
+      }
+
+      card.style.display = "block";
+      const saldoActual =
+        user.role === "dueno"
+          ? Number(state.wallets.owner || 0)
+          : Number(state.wallets.technicians[user.username] || 0);
+
+      sub.textContent = `Saldo disponible en tu wallet (${user.role}): $${saldoActual.toFixed(2)} USD.`;
+
+      const retirosVisibles =
+        user.role === "dueno"
+          ? state.withdrawals
+          : state.withdrawals.filter((w) => w.username === user.username);
+
+      if (retirosVisibles.length === 0) {
+        box.innerHTML = `<p class="muted-note">No hay retiros registrados todavía.</p>`;
+        return;
+      }
+
+      box.innerHTML = retirosVisibles
+        .map((w) => {
+          const tagClase =
+            w.status === "aprobado" ? "tag-ok" : w.status === "rechazado" ? "tag-danger" : "tag-warn";
+          return `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <strong>$${Number(w.amountUsd).toFixed(2)} USD · ${w.payoutMethod}</strong>
+                  <div class="muted-note">@${w.username} (${w.walletType}) · ${w.date || ""}</div>
+                </div>
+                <span class="tag ${tagClase}">${w.status}</span>
+              </div>
+              <div class="muted-note">Destino: <strong>${w.destinationDetail}</strong></div>
+              ${
+                user.role === "dueno" && w.status !== "aprobado"
+                  ? `<div style="display: flex; gap: 8px; margin-top: 8px;">
+                      <button type="button" class="btn btn-success btn-sm" onclick="procesarRetiroWallet('${w.id}', 'aprobado')">Aprobar retiro</button>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="procesarRetiroWallet('${w.id}', 'rechazado')">Rechazar</button>
+                    </div>`
+                  : ""
+              }
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function registrarRecargaWallet(e) {
+      e.preventDefault();
+
+      const method = document.getElementById("topup-method").value;
+      const network = document.getElementById("topup-network").value.trim();
+      const amountCurrency = Number(document.getElementById("topup-amount-currency").value);
+      const amountUsd = Number(document.getElementById("topup-amount-usd").value);
+      const reference = document.getElementById("topup-reference").value.trim();
+
+      const username = state.activeUser ? state.activeUser.username : "maria_gomez";
+      const profileId = state.activeUser ? state.activeUser.id : "usr-demo-1";
+      const currency = method === "usdt" ? "USDT" : method === "usdc" ? "USDC" : "VES/USD";
+      const hoy = new Date().toISOString().slice(0, 10);
+
+      let topupId = "top-" + Date.now();
+
+      if (supabaseClient && profileId) {
+        const { data: insertedTopup } = await supabaseClient
+          .from("wallet_topups")
+          .insert([
+            {
+              profile_id: profileId,
+              method,
+              network,
+              currency,
+              amount_currency: amountCurrency,
+              amount_usd: amountUsd,
+              reference_or_hash: reference,
+              status: "pendiente"
+            }
+          ])
+          .select()
+          .maybeSingle();
+        if (insertedTopup && insertedTopup.id) topupId = insertedTopup.id;
+      }
+
+      state.topups.unshift({
+        id: topupId,
+        profileId,
+        username,
+        method,
+        network,
+        currency,
+        amountCurrency,
+        amountUsd,
+        reference,
+        status: "pendiente",
+        date: hoy
+      });
+
+      guardarEstado();
+      e.target.reset();
+      ajustarCamposRecarga();
+      mostrarToast("Recarga registrada como pendiente. El Dueño puede aprobarla para acreditar a tu wallet.");
+      renderTodo();
+    }
+
+    async function aprobarRecargaWallet(topupId, nuevoEstado) {
+      if (!state.activeUser || state.activeUser.role !== "dueno") {
+        mostrarToast("Solo el Dueño puede aprobar o rechazar recargas.");
+        return;
+      }
+
+      const topup = state.topups.find((t) => t.id === topupId);
+      if (!topup) return;
+
+      const yaEstabaAprobada = topup.status === "aprobada";
+      topup.status = nuevoEstado;
+
+      if (supabaseClient) {
+        await supabaseClient
+          .from("wallet_topups")
+          .update({
+            status: nuevoEstado,
+            approved_at: nuevoEstado === "aprobada" ? new Date().toISOString() : null
+          })
+          .eq("id", topup.id);
+      }
+
+      if (nuevoEstado === "aprobada" && !yaEstabaAprobada) {
+        state.wallets.users[topup.username] =
+          Number(state.wallets.users[topup.username] || 0) + Number(topup.amountUsd || 0);
+      }
+
+      guardarEstado();
+      mostrarToast(
+        nuevoEstado === "aprobada"
+          ? `Recarga de $${Number(topup.amountUsd).toFixed(2)} acreditada a @${topup.username}.`
+          : `Recarga de @${topup.username} marcada como rechazada.`
+      );
+      renderTodo();
+    }
+
+    async function sincronizarDesdeSupabase() {
+      if (!supabaseClient) return;
+
+      try {
+        const [
+          { data: dbProfiles },
+          { data: dbTechs },
+          { data: dbRequests },
+          { data: dbParts },
+          { data: dbRatings },
+          { data: dbPayments },
+          { data: dbWallets },
+          { data: dbTopups },
+          { data: dbWithdrawals }
+        ] = await Promise.all([
+          supabaseClient.from("profiles").select("*"),
+          supabaseClient.from("technicians").select("*"),
+          supabaseClient.from("service_requests").select("*").order("created_at", { ascending: false }),
+          supabaseClient.from("parts_sales").select("*").order("created_at", { ascending: false }),
+          supabaseClient.from("ratings").select("*"),
+          supabaseClient.from("payments").select("*"),
+          supabaseClient.from("wallets").select("*"),
+          supabaseClient.from("wallet_topups").select("*").order("created_at", { ascending: false }),
+          supabaseClient.from("wallet_withdrawals").select("*").order("created_at", { ascending: false })
+        ]);
+
+        const profileById = {};
+        if (Array.isArray(dbProfiles) && dbProfiles.length > 0) {
+          dbProfiles.forEach((p) => {
+            profileById[p.id] = p;
+          });
+          state.users = dbProfiles.map((p) => ({
+            id: p.id,
+            username: p.username,
+            email: p.email,
+            password: "",
+            cedula: p.id_document,
+            city: p.city,
+            state: p.state_region,
+            country: p.country,
+            address: p.address_detail,
+            idFileName: p.id_photo_url || "cedula_registrada.jpg",
+            passportFileName: p.passport_url || null,
+            role: p.role,
+            specialties: []
+          }));
+        }
+
+        if (Array.isArray(dbTechs) && dbTechs.length > 0) {
+          state.technicians = dbTechs.map((t) => {
+            const prof = profileById[t.profile_id] || {};
+            const files = Array.isArray(t.credentials_urls) ? t.credentials_urls : [];
+            return {
+              id: t.id,
+              profileId: t.profile_id,
+              username: prof.username || "tecnico",
+              email: prof.email || "",
+              specialties: t.specialties || [],
+              experience: t.experience_years || 0,
+              credentialsCount: files.length || 1,
+              credentialsFiles: files.length > 0 ? files : ["credencial_registrada.pdf"],
+              bio: t.bio || "",
+              city: prof.city || "",
+              state: prof.state_region || "",
+              country: prof.country || "",
+              status: t.verification_status || "en_revision",
+              verified: t.verification_status === "verificado",
+              avgRating: typeof t.avg_rating === "number" ? t.avg_rating : Number(t.avg_rating || 0),
+              ratingCount: Number(t.rating_count || 0)
+            };
+          });
+        }
+
+        const ratingByReq = {};
+        if (Array.isArray(dbRatings)) {
+          dbRatings.forEach((rt) => {
+            ratingByReq[rt.service_request_id] = rt;
+          });
+        }
+
+        const paymentByReq = {};
+        if (Array.isArray(dbPayments)) {
+          dbPayments.forEach((py) => {
+            if (py.service_request_id) paymentByReq[py.service_request_id] = py;
+          });
+        }
+
+        if (Array.isArray(dbRequests) && dbRequests.length > 0) {
+          state.requests = dbRequests.map((r) => {
+            const cli = profileById[r.client_id] || {};
+            const tec = profileById[r.technician_id] || {};
+            const rt = ratingByReq[r.id] || {};
+            const py = paymentByReq[r.id] || {};
+            return {
+              id: r.id,
+              requester: cli.username || "cliente",
+              requesterId: r.client_id,
+              requesterRole: cli.role || "cliente",
+              technician: tec.username || null,
+              technicianId: r.technician_id || null,
+              category: r.category,
+              serviceType: r.service_type,
+              equipment: r.equipment,
+              workPerformed: r.work_performed || "",
+              partsUsed: r.parts_used || "",
+              laborAmount: Number(r.labor_amount || 0),
+              partsPaidAmount: Number(r.parts_amount || 0),
+              totalPaid: Number(r.total_amount || r.labor_amount || 0),
+              details: r.problem_details,
+              status: r.status,
+              paidInApp: Boolean(py.id || r.status === "culminada"),
+              paymentMethod: py.payment_method || "Wallet MultiFix",
+              paymentRef: py.payment_reference || "",
+              techRating: rt.tech_rating || null,
+              appRating: rt.app_rating || null,
+              ratingComment: rt.comment || "",
+              date: (r.created_at || "").slice(0, 10) || "2026-11-29"
+            };
+          });
+        }
+
+        if (Array.isArray(dbParts) && dbParts.length > 0) {
+          state.partsSales = dbParts.map((p) => {
+            const cli = profileById[p.client_id] || {};
+            return {
+              id: p.id,
+              client: cli.username || "cliente",
+              clientId: p.client_id,
+              supplyType: p.supply_type,
+              branch: p.branch,
+              item: p.item_name,
+              quantity: p.quantity || 1,
+              reference: p.reference_spec || "Estándar",
+              amountPaid: Number(p.amount_paid || 0),
+              notes: p.notes || "",
+              status: "pagado",
+              date: (p.created_at || "").slice(0, 10) || "2026-11-29"
+            };
+          });
+        }
+
+        if (Array.isArray(dbTopups) && dbTopups.length > 0) {
+          state.topups = dbTopups.map((t) => {
+            const prof = profileById[t.profile_id] || {};
+            return {
+              id: t.id,
+              profileId: t.profile_id,
+              username: prof.username || "cliente",
+              method: t.method,
+              network: t.network || "",
+              currency: t.currency || "USD",
+              amountCurrency: Number(t.amount_currency || 0),
+              amountUsd: Number(t.amount_usd || 0),
+              reference: t.reference_or_hash,
+              status: t.status,
+              date: (t.created_at || "").slice(0, 10) || "2026-11-29"
+            };
+          });
+        }
+
+        if (Array.isArray(dbWithdrawals) && dbWithdrawals.length > 0) {
+          state.withdrawals = dbWithdrawals.map((w) => {
+            const prof = profileById[w.profile_id] || {};
+            return {
+              id: w.id,
+              profileId: w.profile_id,
+              username: prof.username || "usuario",
+              walletType: w.wallet_type,
+              amountUsd: Number(w.amount_usd || 0),
+              payoutMethod: w.payout_method,
+              destinationDetail: w.destination_detail,
+              status: w.status,
+              date: (w.created_at || "").slice(0, 10) || "2026-11-29"
+            };
+          });
+        }
+
+        if (Array.isArray(dbWallets) && dbWallets.length > 0) {
+          const usersMap = { ...state.wallets.users };
+          const techsMap = { ...state.wallets.technicians };
+          let partsTotal = state.wallets.partsSales;
+          let ownerTotal = state.wallets.owner;
+
+          dbWallets.forEach((w) => {
+            const prof = profileById[w.owner_profile_id];
+            if (w.wallet_type === "cliente" && prof) usersMap[prof.username] = Number(w.balance || 0);
+            if (w.wallet_type === "tecnico" && prof) techsMap[prof.username] = Number(w.balance || 0);
+            if (w.wallet_type === "repuestos") partsTotal = Number(w.balance || 0);
+            if (w.wallet_type === "dueno") ownerTotal = Number(w.balance || 0);
+          });
+
+          state.wallets = {
+            users: usersMap,
+            technicians: techsMap,
+            partsSales: partsTotal,
+            owner: ownerTotal
+          };
+        }
+
+        guardarEstado();
+        renderTodo();
+      } catch (err) {
+        console.warn("Sincronización Supabase pendiente o en modo local:", err);
+      }
+    }
+
+    function abrirModalLogin() {
+      if (state.activeUser) {
+        if (supabaseClient) supabaseClient.auth.signOut().catch(() => {});
+        state.activeUser = null;
+        guardarEstado();
+        mostrarToast("Sesión cerrada.");
+        renderTodo();
+        return;
+      }
+      document.getElementById("login-email").value = "";
+      document.getElementById("login-password").value = "";
+      document.getElementById("modal-login").classList.add("open");
+    }
+
+    async function iniciarSesion(e) {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const password = document.getElementById("login-password").value;
+
+      if (supabaseClient) {
+        const { data: authData, error: authErr } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password
+        });
+        if (!authErr && authData && authData.user) {
+          const { data: prof } = await supabaseClient
+            .from("profiles")
+            .select("*")
+            .eq("auth_user_id", authData.user.id)
+            .maybeSingle();
+
+          const encontradoDb =
+            prof ||
+            state.users.find((u) => u.email.toLowerCase() === email);
+
+          if (encontradoDb) {
+            state.activeUser = {
+              id: encontradoDb.id,
+              username: encontradoDb.username,
+              email: encontradoDb.email,
+              password: "",
+              cedula: encontradoDb.id_document || encontradoDb.cedula || "",
+              city: encontradoDb.city || "",
+              state: encontradoDb.state_region || encontradoDb.state || "",
+              country: encontradoDb.country || "",
+              address: encontradoDb.address_detail || encontradoDb.address || "",
+              idFileName: encontradoDb.id_photo_url || encontradoDb.idFileName || "cedula.jpg",
+              passportFileName: encontradoDb.passport_url || encontradoDb.passportFileName || null,
+              role: encontradoDb.role,
+              specialties: []
+            };
+            guardarEstado();
+            cerrarModal("modal-login");
+            await sincronizarDesdeSupabase();
+            mostrarToast(
+              encontradoDb.role === "dueno"
+                ? "Bienvenido, Dueño. Acceso global y verificación habilitados."
+                : `Sesión iniciada como @${encontradoDb.username}.`
+            );
+            renderTodo();
+            return;
+          }
+        }
+      }
+
+      const encontrado = state.users.find(
+        (u) => u.email.toLowerCase() === email && u.password === password
+      );
+
+      if (!encontrado) {
+        mostrarToast("Correo o clave incorrectos.");
+        return;
+      }
+
+      state.activeUser = encontrado;
+      guardarEstado();
+      cerrarModal("modal-login");
+
+      if (encontrado.role === "dueno") {
+        mostrarToast("Bienvenido, Dueño. Acceso global y verificación de técnicos habilitados.");
+      } else if (encontrado.role === "tecnico") {
+        mostrarToast(`Sesión iniciada como Técnico (@${encontrado.username}).`);
+      } else {
+        mostrarToast(`Sesión iniciada como Cliente (@${encontrado.username}).`);
+      }
+
+      renderTodo();
+    }
+
+    async function cambiarEstadoTecnicoPorDueno(techId, nuevoEstado) {
+      if (!state.activeUser || state.activeUser.role !== "dueno") {
+        mostrarToast("Solo el Dueño puede verificar o rechazar técnicos.");
+        return;
+      }
+
+      const tech = state.technicians.find((t) => t.id === techId);
+      if (!tech) return;
+
+      tech.status = nuevoEstado;
+      tech.verified = nuevoEstado === "verificado";
+
+      if (supabaseClient) {
+        await supabaseClient
+          .from("technicians")
+          .update({
+            verification_status: nuevoEstado,
+            verified_at: nuevoEstado === "verificado" ? new Date().toISOString() : null
+          })
+          .eq("id", tech.id);
+      }
+
+      guardarEstado();
+      mostrarToast(
+        nuevoEstado === "verificado"
+          ? `Técnico @${tech.username} verificado y visible para clientes.`
+          : `Técnico @${tech.username} marcado como rechazado.`
+      );
+      renderTodo();
+    }
+
+    function seleccionarRutaPrimerPaso(ruta) {
+      rutaPrimerPaso = ruta;
+      document.getElementById("btn-choose-client").classList.toggle("active", ruta === "cliente");
+      document.getElementById("btn-choose-tech").classList.toggle("active", ruta === "tecnico");
+    }
+
+    function irARegistroConRuta() {
+      document.getElementById("reg-tipo-registro").value = rutaPrimerPaso;
+      toggleCamposCredencialesRegistro();
+      cambiarVista("clientes");
+    }
+
+    function irASolicitar(categoria) {
+      document.getElementById("sol-categoria").value = categoria;
+      cambiarVista("solicitar");
+    }
+
+    function irARepuestosYConsumibles() {
+      cambiarVista("solicitar");
+      document.getElementById("card-repuestos-consumibles").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function toggleCamposCredencialesRegistro() {
+      const esTecnico = document.getElementById("reg-tipo-registro").value === "tecnico";
+      document.getElementById("bloque-registro-tecnico").style.display = esTecnico ? "block" : "none";
+      document.getElementById("reg-credenciales-archivo").required = esTecnico;
+    }
+
+    function cerrarModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    async function guardarRegistroBase(e) {
+      e.preventDefault();
+
+      const tipo = document.getElementById("reg-tipo-registro").value;
+      const username = document.getElementById("reg-username").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const password = document.getElementById("reg-password").value;
+      const cedula = document.getElementById("reg-cedula").value.trim();
+      const ciudad = document.getElementById("reg-ciudad").value.trim();
+      const estado = document.getElementById("reg-estado").value.trim();
+      const pais = document.getElementById("reg-pais").value.trim();
+      const direccion = document.getElementById("reg-direccion").value.trim();
+      const fotoCedula = document.getElementById("reg-foto-cedula").files[0];
+      const pasaporte = document.getElementById("reg-pasaporte").files[0];
+
+      if (!fotoCedula) {
+        mostrarToast("Debes subir tu cédula con cámara o archivo.");
+        return;
+      }
+
+      const especialidades = Array.from(document.querySelectorAll('input[name="reg_esp"]:checked')).map(
+        (cb) => cb.value
+      );
+      const credencialesFiles = document.getElementById("reg-credenciales-archivo").files;
+      const nombresCredenciales = Array.from(credencialesFiles || []).map((f) => f.name);
+
+      if (tipo === "tecnico") {
+        if (especialidades.length === 0) {
+          mostrarToast("Selecciona al menos una rama técnica.");
+          return;
+        }
+        if (!credencialesFiles || credencialesFiles.length === 0) {
+          mostrarToast("Sube tus constancias de trabajo o certificados.");
+          return;
+        }
+      }
+
+      const roleFinal = email.toLowerCase() === "dueno@multifix.app"
+        ? "dueno"
+        : tipo === "tecnico"
+        ? "tecnico"
+        : "cliente";
+
+      let profileId = "usr-" + Date.now();
+      let authUserId = null;
+
+      if (supabaseClient) {
+        const { data: signUpData } = await supabaseClient.auth.signUp({ email, password });
+        authUserId = signUpData?.user?.id || null;
+
+        const { data: insertedProf } = await supabaseClient
+          .from("profiles")
+          .insert([
+            {
+              auth_user_id: authUserId,
+              username,
+              email,
+              id_document: cedula,
+              city: ciudad,
+              state_region: estado,
+              country: pais,
+              address_detail: direccion,
+              id_photo_url: fotoCedula.name,
+              passport_url: pasaporte ? pasaporte.name : null,
+              role: roleFinal
+            }
+          ])
+          .select()
+          .maybeSingle();
+
+        if (insertedProf && insertedProf.id) profileId = insertedProf.id;
+
+        if (roleFinal === "tecnico") {
+          await supabaseClient.from("technicians").insert([
+            {
+              profile_id: profileId,
+              specialties: especialidades,
+              experience_years: 1,
+              credentials_urls: nombresCredenciales,
+              verification_status: "en_revision"
+            }
+          ]);
+        }
+      }
+
+      const usuario = {
+        id: profileId,
+        username,
+        email,
+        password,
+        cedula,
+        city: ciudad,
+        state: estado,
+        country: pais,
+        address: direccion,
+        idFileName: fotoCedula.name,
+        passportFileName: pasaporte ? pasaporte.name : null,
+        role: roleFinal,
+        specialties: roleFinal === "tecnico" ? especialidades : []
+      };
+
+      if (roleFinal === "tecnico") {
+        state.wallets.technicians[username] = 0.0;
+        state.technicians.unshift({
+          id: "tech-" + Date.now(),
+          profileId,
+          username,
+          email,
+          specialties: especialidades,
+          experience: 1,
+          credentialsCount: nombresCredenciales.length,
+          credentialsFiles: nombresCredenciales,
+          bio: "",
+          city: ciudad,
+          state: estado,
+          country: pais,
+          status: "en_revision",
+          verified: false,
+          avgRating: null,
+          ratingCount: 0
+        });
+      } else if (roleFinal === "cliente") {
+        state.wallets.users[username] = 50.0;
+      }
+
+      state.users.unshift(usuario);
+      state.activeUser = usuario;
+
+      guardarEstado();
+      e.target.reset();
+      toggleCamposCredencialesRegistro();
+      mostrarToast("Registro completado y sesión iniciada.");
+      renderTodo();
+    }
+
+    async function enviarPostulacionTecnico(e) {
+      e.preventDefault();
+
+      const especialidades = Array.from(document.querySelectorAll('input[name="esp"]:checked')).map(
+        (cb) => cb.value
+      );
+      const experiencia = Number(document.getElementById("tech-experiencia").value);
+      const files = document.getElementById("tech-credenciales").files;
+      const nombresCredenciales = Array.from(files || []).map((f) => f.name);
+      const resumen = document.getElementById("tech-resumen").value.trim();
+
+      if (especialidades.length === 0) {
+        mostrarToast("Elige al menos una especialidad.");
+        return;
+      }
+
+      const base = state.activeUser || {
+        id: null,
+        username: "cliente_" + Math.floor(100 + Math.random() * 900),
+        email: "cliente@multifix.app",
+        city: "Por definir",
+        state: "Por definir",
+        country: "Por definir"
+      };
+
+      if (typeof state.wallets.technicians[base.username] !== "number") {
+        state.wallets.technicians[base.username] = 0.0;
+      }
+
+      if (supabaseClient && base.id) {
+        await supabaseClient.from("profiles").update({ role: "tecnico" }).eq("id", base.id);
+        await supabaseClient.from("technicians").upsert(
+          [
+            {
+              profile_id: base.id,
+              specialties: especialidades,
+              experience_years: experiencia,
+              credentials_urls: nombresCredenciales,
+              bio: resumen,
+              verification_status: "en_revision"
+            }
+          ],
+          { onConflict: "profile_id" }
+        );
+      }
+
+      state.technicians.unshift({
+        id: "tech-" + Date.now(),
+        profileId: base.id || null,
+        username: base.username,
+        email: base.email,
+        specialties: especialidades,
+        experience,
+        credentialsCount: nombresCredenciales.length,
+        credentialsFiles: nombresCredenciales,
+        bio: resumen,
+        city: base.city,
+        state: base.state,
+        country: base.country,
+        status: "en_revision",
+        verified: false,
+        avgRating: null,
+        ratingCount: 0
+      });
+
+      if (state.activeUser && state.activeUser.role !== "dueno") {
+        state.activeUser.role = "tecnico";
+        state.activeUser.specialties = especialidades;
+        const idx = state.users.findIndex((u) => u.id === state.activeUser.id);
+        if (idx !== -1) {
+          state.users[idx].role = "tecnico";
+          state.users[idx].specialties = especialidades;
+        }
+      }
+
+      guardarEstado();
+      e.target.reset();
+      mostrarToast("Postulación enviada. El Dueño podrá verificar tus credenciales.");
+      renderTodo();
+    }
+
+    async function tomarTrabajoConCliente(requestId) {
+      const req = state.requests.find((r) => r.id === requestId);
+      if (!req) return;
+
+      let tecnicoActivo = null;
+      let tecnicoId = null;
+
+      if (state.activeUser && state.activeUser.role === "tecnico") {
+        tecnicoActivo = state.activeUser.username;
+        tecnicoId = state.activeUser.id;
+      } else if (req.technician) {
+        const asignado = state.technicians.find((t) => t.username === req.technician);
+        tecnicoActivo = req.technician;
+        tecnicoId = asignado?.profileId || null;
+      } else {
+        const verificado = state.technicians.find((t) => t.verified);
+        tecnicoActivo = verificado ? verificado.username : "luis_refri";
+        tecnicoId = verificado?.profileId || null;
+      }
+
+      req.technician = tecnicoActivo;
+      req.technicianId = tecnicoId;
+      req.status = "tomado_por_tecnico";
+
+      if (supabaseClient && tecnicoId) {
+        await supabaseClient
+          .from("service_requests")
+          .update({ technician_id: tecnicoId, status: "tomado_por_tecnico" })
+          .eq("id", req.id);
+      }
+
+      guardarEstado();
+      mostrarToast(`Tomaste el trabajo de @${req.requester} como técnico @${tecnicoActivo}.`);
+      renderTodo();
+    }
+
+    async function crearSolicitudRepuestoConsumible(e) {
+      e.preventDefault();
+
+      const tipoInsumo = document.getElementById("sup-tipo").value;
+      const rama = document.getElementById("sup-rama").value;
+      const item = document.getElementById("sup-item").value.trim();
+      const cantidad = Number(document.getElementById("sup-cantidad").value);
+      const referencia = document.getElementById("sup-referencia").value.trim();
+      const monto = Number(document.getElementById("sup-monto").value);
+      const detalle = document.getElementById("sup-detalle").value.trim();
+
+      const solicitante = state.activeUser ? state.activeUser.username : "Cliente_Invitado";
+      const clientId = state.activeUser ? state.activeUser.id : null;
+      const hoy = new Date().toISOString().slice(0, 10);
+
+      state.wallets.partsSales = Number(state.wallets.partsSales || 0) + monto;
+      if (state.activeUser && typeof state.wallets.users[solicitante] === "number") {
+        state.wallets.users[solicitante] = Math.max(0, Number(state.wallets.users[solicitante]) - monto);
+      }
+
+      const saleId = "part-" + Date.now();
+
+      if (supabaseClient && clientId) {
+        const { data: insertedSale } = await supabaseClient
+          .from("parts_sales")
+          .insert([
+            {
+              client_id: clientId,
+              supply_type: tipoInsumo,
+              branch: rama,
+              item_name: item,
+              quantity: cantidad,
+              reference_spec: referencia || "Estándar",
+              amount_paid: monto,
+              notes: detalle || `${tipoInsumo} solicitado para ${rama}.`
+            }
+          ])
+          .select()
+          .maybeSingle();
+
+        await supabaseClient.from("payments").insert([
+          {
+            payer_id: clientId,
+            parts_sale_id: insertedSale?.id || null,
+            amount: monto,
+            payment_method: "Wallet MultiFix",
+            payment_reference: "REP-" + Date.now(),
+            status: "pagado"
+          }
+        ]);
+      }
+
+      state.partsSales.unshift({
+        id: saleId,
+        client: solicitante,
+        clientId,
+        supplyType: tipoInsumo,
+        branch: rama,
+        item,
+        quantity: cantidad,
+        reference: referencia || "Estándar",
+        amountPaid: monto,
+        notes: detalle || `${tipoInsumo} solicitado para ${rama}.`,
+        status: "pagado",
+        date: hoy
+      });
+
+      guardarEstado();
+      e.target.reset();
+      document.getElementById("sup-cantidad").value = 1;
+      mostrarToast("Repuesto / consumible pagado y registrado en su wallet e historial.");
+      renderTodo();
+    }
+
+    async function crearSolicitud(e) {
+      e.preventDefault();
+
+      const categoria = document.getElementById("sol-categoria").value;
+      const tipoServicio = document.getElementById("sol-tipo-servicio").value;
+      const tecnicoPreferido = document.getElementById("sol-tecnico-preferido").value.trim();
+      const equipo = document.getElementById("sol-equipo").value.trim();
+      const monto = Number(document.getElementById("sol-monto").value);
+      const detalle = document.getElementById("sol-detalle").value.trim();
+
+      const solicitante = state.activeUser ? state.activeUser.username : "Cliente_Invitado";
+      const clientId = state.activeUser ? state.activeUser.id : null;
+      const rolSolicitante = state.activeUser ? state.activeUser.role : "cliente";
+      const hoy = new Date().toISOString().slice(0, 10);
+
+      const techObj = tecnicoPreferido
+        ? state.technicians.find((t) => t.username === tecnicoPreferido && t.verified)
+        : null;
+      const tecnicoAsignado = techObj ? techObj.username : null;
+      const tecnicoId = techObj?.profileId || null;
+      const estadoInicialSol = tecnicoAsignado ? "tomado_por_tecnico" : "pendiente";
+
+      let reqId = "sol-" + Date.now();
+
+      if (supabaseClient && clientId) {
+        const { data: insertedReq } = await supabaseClient
+          .from("service_requests")
+          .insert([
+            {
+              client_id: clientId,
+              technician_id: tecnicoId,
+              category: categoria,
+              service_type: tipoServicio,
+              equipment: equipo,
+              problem_details: detalle,
+              labor_amount: monto,
+              total_amount: monto,
+              status: estadoInicialSol
+            }
+          ])
+          .select()
+          .maybeSingle();
+        if (insertedReq && insertedReq.id) reqId = insertedReq.id;
+      }
+
+      state.requests.unshift({
+        id: reqId,
+        requester: solicitante,
+        requesterId: clientId,
+        requesterRole: rolSolicitante,
+        technician: tecnicoAsignado,
+        technicianId: tecnicoId,
+        category: categoria,
+        serviceType: tipoServicio,
+        equipment: equipo,
+        workPerformed: "",
+        partsUsed: "",
+        laborAmount: monto,
+        partsPaidAmount: 0,
+        totalPaid: monto,
+        details: detalle,
+        status: estadoInicialSol,
+        paidInApp: false,
+        paymentMethod: "",
+        paymentRef: "",
+        techRating: null,
+        appRating: null,
+        ratingComment: "",
+        date: hoy
+      });
+
+      guardarEstado();
+      e.target.reset();
+      poblarSelectorTecnicoPreferido();
+      mostrarToast(
+        tecnicoAsignado
+          ? `Solicitud publicada con técnico preferido @${tecnicoAsignado}.`
+          : "Solicitud publicada. Los técnicos podrán tomar el trabajo contigo."
+      );
+      renderTodo();
+    }
+
+    function abrirModalReporteTecnico(id) {
+      const req = state.requests.find((r) => r.id === id);
+      if (!req) return;
+
+      document.getElementById("rep-req-id").value = req.id;
+      document.getElementById("rep-trabajo").value = req.workPerformed || "";
+      document.getElementById("rep-repuestos").value = req.partsUsed || "";
+      document.getElementById("rep-monto-servicio").value = req.laborAmount || 0;
+      document.getElementById("rep-monto-repuestos").value = req.partsPaidAmount || 0;
+
+      const selTech = document.getElementById("rep-tecnico");
+      const verificados = ordenarTecnicos(state.technicians.filter((t) => t.verified), "calificacion_desc");
+      const listaOpciones = verificados.length > 0 ? verificados : state.technicians;
+      selTech.innerHTML = listaOpciones
+        .map((t) => `<option value="${t.username}">@${t.username} (${t.specialties.join(", ")})</option>`)
+        .join("");
+      if (req.technician) selTech.value = req.technician;
+
+      document.getElementById("modal-reporte-tecnico").classList.add("open");
+    }
+
+    async function guardarReporteTecnico(e) {
+      e.preventDefault();
+      const id = document.getElementById("rep-req-id").value;
+      const req = state.requests.find((r) => r.id === id);
+      if (!req) return;
+
+      const techUsername = document.getElementById("rep-tecnico").value;
+      const techObj = state.technicians.find((t) => t.username === techUsername);
+      const trabajo = document.getElementById("rep-trabajo").value.trim();
+      const repuestos = document.getElementById("rep-repuestos").value.trim() || "Ninguno";
+      const montoServicio = Number(document.getElementById("rep-monto-servicio").value);
+      const montoRepuestos = Number(document.getElementById("rep-monto-repuestos").value);
+
+      req.technician = techUsername;
+      req.technicianId = techObj?.profileId || null;
+      req.workPerformed = trabajo;
+      req.partsUsed = repuestos;
+      req.laborAmount = montoServicio;
+      req.partsPaidAmount = montoRepuestos;
+      req.totalPaid = montoServicio + montoRepuestos;
+      req.status = "trabajo_realizado_pendiente_cliente";
+
+      if (supabaseClient) {
+        await supabaseClient
+          .from("service_requests")
+          .update({
+            technician_id: req.technicianId,
+            work_performed: trabajo,
+            parts_used: repuestos,
+            labor_amount: montoServicio,
+            parts_amount: montoRepuestos,
+            total_amount: montoServicio + montoRepuestos,
+            status: "trabajo_realizado_pendiente_cliente"
+          })
+          .eq("id", req.id);
+      }
+
+      guardarEstado();
+      cerrarModal("modal-reporte-tecnico");
+      mostrarToast("Reporte técnico guardado. El cliente ya puede culminar, calificar y pagar.");
+      renderTodo();
+    }
+
+    function abrirModalCulminarCalificarPagar(id) {
+      const req = state.requests.find((r) => r.id === id);
+      if (!req) return;
+
+      const tecnicoAsignado = req.technician || (state.technicians.find((t) => t.verified)?.username || "luis_refri");
+      const totalEstimado = Number(req.totalPaid || req.laborAmount || 0);
+
+      document.getElementById("ccp-req-id").value = req.id;
+      document.getElementById("resumen-culminar-texto").textContent =
+        `Equipo: ${req.equipment} · Técnico: @${tecnicoAsignado} · Cliente: @${req.requester}`;
+      document.getElementById("ccp-trabajo-confirmado").value =
+        req.workPerformed || req.details || "Trabajo realizado satisfactoriamente.";
+      document.getElementById("ccp-rating-tecnico").value = "5";
+      document.getElementById("ccp-rating-app").value = "5";
+      document.getElementById("ccp-comentario-calificacion").value = "";
+      document.getElementById("ccp-monto-pagar").value = totalEstimado > 0 ? totalEstimado.toFixed(2) : "10.00";
+      document.getElementById("ccp-referencia-pago").value = "";
+
+      document.getElementById("modal-culminar-calificar-pagar").classList.add("open");
+    }
+
+    async function procesarCulminarCalificarPagar(e) {
+      e.preventDefault();
+      const submitBtn = document.getElementById("btn-submit-culminar-pagar");
+      const textoOriginalBtn = submitBtn ? submitBtn.textContent : "Marcar culminado, calificar y pagar";
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Procesando liquidación...";
+      }
+
+      try {
+        const id = document.getElementById("ccp-req-id").value;
+        const req = state.requests.find((r) => r.id === id);
+        if (!req) return;
+
+        const techUsername = req.technician || (state.technicians.find((t) => t.verified)?.username || "luis_refri");
+        const techObj = state.technicians.find((t) => t.username === techUsername);
+        const trabajoConfirmado = document.getElementById("ccp-trabajo-confirmado").value.trim();
+        const ratingTecnico = Number(document.getElementById("ccp-rating-tecnico").value);
+        const ratingApp = Number(document.getElementById("ccp-rating-app").value);
+        const comentario = document.getElementById("ccp-comentario-calificacion").value.trim();
+        const montoPagado = Number(document.getElementById("ccp-monto-pagar").value);
+        const metodoPago = document.getElementById("ccp-metodo-pago").value;
+        const referenciaPago = document.getElementById("ccp-referencia-pago").value.trim();
+        const hoy = new Date().toISOString().slice(0, 10);
+
+        const montoServ = req.laborAmount > 0 ? Number(req.laborAmount) : montoPagado;
+        const montoRep = Number(req.partsPaidAmount || 0);
+
+        if (supabaseClient && esUuidValido(req.id)) {
+          try {
+            await ejecutarLiquidacionRpcSupabase(req, {
+              laborAmount: montoServ,
+              partsAmount: montoRep,
+              totalPaid: montoPagado,
+              paymentMethod: metodoPago,
+              paymentReference: referenciaPago,
+              workPerformed: trabajoConfirmado,
+              techRating: ratingTecnico,
+              appRating: ratingApp,
+              ratingComment: comentario
+            });
+
+            await sincronizarDesdeSupabase();
+            cerrarModal("modal-culminar-calificar-pagar");
+            mostrarToast("Servicio liquidado de forma segura en Supabase.");
+            return;
+          } catch (err) {
+            console.error("Error en RPC settle_service_request:", err);
+            mostrarToast(err?.message || "No se pudo liquidar el servicio en Supabase.");
+            return;
+          }
+        }
+
+        const { comisionDueno, netoTecnico } = calcularLiquidacionServicio(montoServ);
+
+        req.technician = techUsername;
+        req.technicianId = techObj?.profileId || req.technicianId || null;
+        req.workPerformed = trabajoConfirmado;
+        req.partsUsed = req.partsUsed || "Ninguno";
+        req.laborAmount = montoServ;
+        req.totalPaid = montoPagado;
+        req.status = "culminada";
+        req.paidInApp = true;
+        req.paymentMethod = metodoPago;
+        req.paymentRef = referenciaPago;
+        req.techRating = ratingTecnico;
+        req.appRating = ratingApp;
+        req.ratingComment = comentario;
+        req.date = hoy;
+
+        state.wallets.technicians[techUsername] = Number(state.wallets.technicians[techUsername] || 0) + netoTecnico;
+        state.wallets.owner = Number(state.wallets.owner || 0) + comisionDueno;
+        if (montoRep > 0) {
+          state.wallets.partsSales = Number(state.wallets.partsSales || 0) + montoRep;
+        }
+        if (metodoPago === "Wallet MultiFix" && typeof state.wallets.users[req.requester] === "number") {
+          state.wallets.users[req.requester] = Math.max(0, Number(state.wallets.users[req.requester]) - montoPagado);
+        }
+
+        if (req.partsUsed && req.partsUsed.toLowerCase() !== "ninguno" && montoRep > 0) {
+          const yaExiste = state.partsSales.some((p) => p.reference && p.reference.includes(req.equipment));
+          if (!yaExiste) {
+            state.partsSales.unshift({
+              id: "part-" + Date.now(),
+              client: req.requester,
+              clientId: req.requesterId,
+              supplyType: "Repuesto usado en servicio",
+              branch: req.category,
+              item: req.partsUsed,
+              quantity: 1,
+              reference: `Servicio: ${req.equipment} (Téc. @${techUsername})`,
+              amountPaid: montoRep,
+              notes: trabajoConfirmado,
+              status: "pagado",
+              date: hoy
+            });
+          }
+        }
+
+        guardarEstado();
+        cerrarModal("modal-culminar-calificar-pagar");
+        mostrarToast("Servicio culminado, calificado y pagado en la plataforma.");
+        renderTodo();
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = textoOriginalBtn;
+        }
+      }
+    }
+
+    function renderRecargasWallet() {
+      const box = document.getElementById("lista-recargas-wallet");
+      const user = state.activeUser;
+
+      const recargasVisibles = !user
+        ? []
+        : user.role === "dueno"
+        ? state.topups
+        : state.topups.filter((t) => t.username === user.username);
+
+      if (!user) {
+        box.innerHTML = `<p class="muted-note">Inicia sesión para ver tus recargas por Pago Móvil, transferencia, USDC o USDT.</p>`;
+        return;
+      }
+
+      if (recargasVisibles.length === 0) {
+        box.innerHTML = `<p class="muted-note">Aún no has registrado recargas en tu cuenta.</p>`;
+        return;
+      }
+
+      box.innerHTML = recargasVisibles
+        .map((t) => {
+          const tagClase =
+            t.status === "aprobada" ? "tag-ok" : t.status === "rechazada" ? "tag-danger" : "tag-warn";
+          const metodoLabel =
+            t.method === "pago_movil"
+              ? "Pago Móvil"
+              : t.method === "transferencia"
+              ? "Transferencia"
+              : t.method.toUpperCase();
+
+          return `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <strong>${metodoLabel} · $${Number(t.amountUsd).toFixed(2)} USD</strong>
+                  <div class="muted-note">@${t.username} · ${t.network || ""} · Enviado: ${Number(t.amountCurrency).toFixed(2)} ${t.currency} · ${t.date || ""}</div>
+                </div>
+                <span class="tag ${tagClase}">${t.status}</span>
+              </div>
+              <div class="muted-note">Ref / Hash: <strong>${t.reference}</strong></div>
+              ${
+                user.role === "dueno" && t.status !== "aprobada"
+                  ? `<div style="display: flex; gap: 8px; margin-top: 8px;">
+                      <button type="button" class="btn btn-success btn-sm" onclick="aprobarRecargaWallet('${t.id}', 'aprobada')">Aprobar y acreditar</button>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="aprobarRecargaWallet('${t.id}', 'rechazada')">Rechazar</button>
+                    </div>`
+                  : ""
+              }
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderWalletsYHistorialPrivado() {
+      const tituloWallets = document.getElementById("titulo-wallets");
+      const subWallets = document.getElementById("subtitulo-wallets");
+      const panelWallets = document.getElementById("panel-wallets");
+
+      const tituloHist = document.getElementById("titulo-historial-privado");
+      const subHist = document.getElementById("subtitulo-historial-privado");
+      const contHist = document.getElementById("contenido-historial-privado");
+
+      const user = state.activeUser;
+
+      if (!user) {
+        tituloWallets.textContent = "Wallets y acceso privado";
+        subWallets.textContent = "Inicia sesión para ver tu wallet y tu historial privado, o ingresa como Dueño para ver todo.";
+        panelWallets.innerHTML = `
+          <div style="margin-top: 10px;">
+            <button type="button" class="btn btn-primary" onclick="abrirModalLogin()">Iniciar sesión ahora</button>
+          </div>
+        `;
+        tituloHist.textContent = "Historial privado protegido";
+        subHist.textContent = "Cada cliente y técnico ve únicamente su propio historial en privado; el historial global solo lo ve el Dueño.";
+        contHist.innerHTML = `<p class="muted-note">Inicia sesión con tu correo y clave para consultar tu historial.</p>`;
+        return;
+      }
+
+      if (user.role === "dueno") {
+        tituloWallets.textContent = "Wallets del Dueño y Plataforma";
+        subWallets.textContent = `Sesión Dueño (@${user.username}) — Acceso global habilitado.`;
+        const totalUsersSaldo = Object.values(state.wallets.users || {}).reduce((a, b) => a + Number(b), 0);
+        const totalTechSaldo = Object.values(state.wallets.technicians || {}).reduce((a, b) => a + Number(b), 0);
+        const totalRepuestos = Number(state.wallets.partsSales || 0);
+        const totalDueno = Number(state.wallets.owner || 0);
+
+        const resumenTecnicos = calcularResumenTecnicosParaDueno();
+        const rendimientoHtml =
+          resumenTecnicos.length === 0
+            ? `<p class="muted-note">Sin técnicos registrados todavía.</p>`
+            : resumenTecnicos
+                .map(
+                  (item) => `
+                  <div class="item-card">
+                    <div class="item-top">
+                      <div>
+                        <strong>@${item.username}</strong>
+                        <div class="muted-note">Trabajos realizados: <strong>${item.trabajosRealizados}</strong></div>
+                      </div>
+                      <span class="tag tag-ok">Ganado: $${item.ganadoTecnico.toFixed(2)}</span>
+                    </div>
+                  </div>
+                `
+                )
+                .join("");
+
+        panelWallets.innerHTML = `
+          <div class="wallet-grid">
+            <div class="wallet-box">
+              <span>Wallet Dueño (Comisiones)</span>
+              <strong>$${totalDueno.toFixed(2)}</strong>
+            </div>
+            <div class="wallet-box">
+              <span>Wallet Venta de Repuestos</span>
+              <strong>$${totalRepuestos.toFixed(2)}</strong>
+            </div>
+            <div class="wallet-box">
+              <span>Wallets Técnicos (Acumulado)</span>
+              <strong>$${totalTechSaldo.toFixed(2)}</strong>
+            </div>
+            <div class="wallet-box">
+              <span>Wallets Clientes (Saldos)</span>
+              <strong>$${totalUsersSaldo.toFixed(2)}</strong>
+            </div>
+          </div>
+          <div style="margin-top: 14px;">
+            <h3>Rendimiento por técnico (Privado Dueño)</h3>
+            <p class="muted-note">Dinero ganado por el técnico y cantidad de trabajos realizados.</p>
+            ${rendimientoHtml}
+          </div>
+        `;
+
+        tituloHist.textContent = "Historial global (Solo Dueño)";
+        subHist.textContent = "Todos los servicios, técnicos, clientes y ventas de repuestos.";
+
+        const serviciosHtml = state.requests
+          .map(
+            (r) => `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <strong>${r.equipment}</strong>
+                  <div class="muted-note">Cliente: @${r.requester} · Técnico: <strong>${r.technician ? "@" + r.technician : "Pendiente"}</strong></div>
+                </div>
+                <span class="tag ${r.status === "culminada" ? "tag-ok" : "tag-warn"}">${r.status}</span>
+              </div>
+              <p style="font-size: 0.8rem;"><strong>Trabajo:</strong> ${r.workPerformed || r.details}</p>
+              <div class="detail-grid">
+                <div><span>Repuestos usados:</span><br/><strong>${r.partsUsed || "Ninguno"}</strong></div>
+                <div><span>Pagado en app:</span><br/><strong>$${Number(r.totalPaid || r.laborAmount).toFixed(2)}</strong></div>
+                <div><span>Calificación:</span><br/><strong>Téc ${r.techRating || "-"}/5 ★ · App ${r.appRating || "-"}/5 ★</strong></div>
+                <div><span>Estado pago:</span><br/><strong>${r.paymentMethod || "Wallet MultiFix"}</strong></div>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+
+        const repuestosHtml = state.partsSales
+          .map(
+            (p) => `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <strong>${p.item} (x${p.quantity})</strong>
+                  <div class="muted-note">Cliente: @${p.client} · ${p.branch} · ${p.date || ""}</div>
+                </div>
+                <span class="tag tag-ok">$${Number(p.amountPaid).toFixed(2)}</span>
+              </div>
+              <p style="font-size: 0.8rem;">${p.notes}</p>
+            </div>
+          `
+          )
+          .join("");
+
+        contHist.innerHTML =
+          `<h3 style="margin-top: 8px;">Todos los servicios y reparaciones</h3>` +
+          (serviciosHtml || `<p class="muted-note">Sin servicios registrados.</p>`) +
+          `<h3 style="margin-top: 14px;">Todas las ventas de repuestos y consumibles</h3>` +
+          (repuestosHtml || `<p class="muted-note">Sin ventas de repuestos registradas.</p>`);
+        return;
+      }
+
+      if (user.role === "tecnico") {
+        const saldoTech = Number(state.wallets.technicians[user.username] || 0);
+        tituloWallets.textContent = `Wallet del Técnico (@${user.username})`;
+        subWallets.textContent = "Saldo neto acumulado por tus servicios culminados y pagados.";
+        panelWallets.innerHTML = `
+          <div class="wallet-grid">
+            <div class="wallet-box">
+              <span>Saldo Wallet Técnico</span>
+              <strong>$${saldoTech.toFixed(2)}</strong>
+            </div>
+            <div class="wallet-box">
+              <span>Cuenta</span>
+              <strong>@${user.username}</strong>
+            </div>
+          </div>
+        `;
+
+        tituloHist.textContent = `Mi historial privado de trabajos (@${user.username})`;
+        subHist.textContent = "Solo tú puedes ver en privado los trabajos que tomaste y realizaste a clientes.";
+
+        const misTrabajos = state.requests.filter((r) => r.technician === user.username);
+        if (misTrabajos.length === 0) {
+          contHist.innerHTML = `<p class="muted-note">Aún no has tomado o culminado trabajos en tu historial privado.</p>`;
+        } else {
+          contHist.innerHTML = misTrabajos
+            .map(
+              (r) => `
+              <div class="item-card">
+                <div class="item-top">
+                  <div>
+                    <strong>Cliente: @${r.requester}</strong>
+                    <div class="muted-note">${r.equipment} · ${r.serviceType} · ${r.date || ""}</div>
+                  </div>
+                  <span class="tag ${r.status === "culminada" ? "tag-ok" : "tag-warn"}">${r.status}</span>
+                </div>
+                <p style="font-size: 0.8rem;"><strong>Trabajo realizado:</strong> ${r.workPerformed || r.details}</p>
+                <div class="detail-grid">
+                  <div><span>Repuestos usados en cliente:</span><br/><strong>${r.partsUsed || "Ninguno"}</strong></div>
+                  <div><span>Monto cliente:</span><br/><strong>$${Number(r.totalPaid || r.laborAmount).toFixed(2)}</strong></div>
+                  <div><span>Calificación recibida:</span><br/><strong>${r.techRating ? r.techRating + "/5 ★" : "Pendiente"}</strong></div>
+                  <div><span>Estado servicio:</span><br/><strong>${r.status}</strong></div>
+                </div>
+              </div>
+            `
+            )
+            .join("");
+        }
+        return;
+      }
+
+      const saldoUser = Number(state.wallets.users[user.username] || 0);
+      tituloWallets.textContent = `Wallet de Cliente (@${user.username})`;
+      subWallets.textContent = "Saldo disponible para pagar servicios, repuestos y consumibles en MultiFix.";
+      panelWallets.innerHTML = `
+        <div class="wallet-grid">
+          <div class="wallet-box">
+            <span>Saldo Wallet Cliente</span>
+            <strong>$${saldoUser.toFixed(2)}</strong>
+          </div>
+          <div class="wallet-box">
+            <span>Cliente</span>
+            <strong>@${user.username}</strong>
+          </div>
+        </div>
+      `;
+
+      tituloHist.textContent = `Mi historial privado (@${user.username})`;
+      subHist.textContent = "Solo tú ves en privado los servicios que te realizaron y los repuestos que pagaste.";
+
+      const misServicios = state.requests.filter((r) => r.requester === user.username);
+      const misRepuestos = state.partsSales.filter((p) => p.client === user.username);
+
+      let html = `<h3 style="margin-top: 8px;">Mis servicios, mantenimientos y reparaciones</h3>`;
+      if (misServicios.length === 0) {
+        html += `<p class="muted-note">Aún no tienes servicios en tu historial.</p>`;
+      } else {
+        html += misServicios
+          .map(
+            (r) => `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <strong>${r.equipment}</strong>
+                  <div class="muted-note">Técnico: <strong>${r.technician ? "@" + r.technician : "Esperando que un técnico tome el trabajo"}</strong> · ${r.date || ""}</div>
+                </div>
+                <span class="tag ${r.status === "culminada" ? "tag-ok" : "tag-warn"}">${r.status === "culminada" ? "Culminada y pagada" : r.status}</span>
+              </div>
+              <p style="font-size: 0.8rem;"><strong>Mantenimiento / Reparación:</strong> ${r.workPerformed || r.details}</p>
+              <div class="detail-grid">
+                <div><span>Repuestos usados (pagados):</span><br/><strong>${r.partsUsed || "Ninguno"}</strong></div>
+                <div><span>Monto pagado:</span><br/><strong>$${Number(r.totalPaid || r.laborAmount).toFixed(2)}</strong></div>
+                <div><span>Tu calificación al técnico:</span><br/><strong>${r.techRating ? r.techRating + "/5 ★" : "Pendiente"}</strong></div>
+                <div><span>Tu calificación a la app:</span><br/><strong>${r.appRating ? r.appRating + "/5 ★" : "Pendiente"}</strong></div>
+              </div>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      html += `<h3 style="margin-top: 14px;">Mis repuestos y consumibles pagados</h3>`;
+      if (misRepuestos.length === 0) {
+        html += `<p class="muted-note">Aún no tienes compras de repuestos en tu historial.</p>`;
+      } else {
+        html += misRepuestos
+          .map(
+            (p) => `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <strong>${p.item} (x${p.quantity})</strong>
+                  <div class="muted-note">${p.branch} · ${p.date || ""}</div>
+                </div>
+                <span class="tag tag-ok">Pagado: $${Number(p.amountPaid).toFixed(2)}</span>
+              </div>
+              <p style="font-size: 0.8rem;">${p.notes}</p>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      contHist.innerHTML = html;
+    }
+
+    function renderTodo() {
+      actualizarChipsRapidos();
+      poblarSelectorTecnicoPreferido();
+      const consultaSol = document.getElementById("buscar-solicitudes")?.value || "";
+      const filtroSol = document.getElementById("filtro-solicitudes-estado")?.value || "todas";
+      const filtroCat = document.getElementById("filtro-solicitudes-categoria")?.value || "todas";
+      const solicitudesBaseTextoYRama = (state.requests || []).filter(
+        (r) => cumpleBusquedaSolicitud(r, consultaSol) && cumpleFiltroCategoriaSolicitud(r, filtroCat)
+      );
+      poblarFiltroTecnicoSolicitudes(solicitudesBaseTextoYRama);
+      const filtroTec = document.getElementById("filtro-solicitudes-tecnico")?.value || "todas";
+      const ordenSol = document.getElementById("orden-solicitudes")?.value || "fecha_desc";
+      const badge = document.getElementById("session-badge");
+      const btnAuth = document.getElementById("btn-auth-top");
+      const activeCard = document.getElementById("active-user-card");
+
+      if (state.activeUser) {
+        const rolLabel =
+          state.activeUser.role === "dueno"
+            ? "Dueño"
+            : state.activeUser.role === "tecnico"
+            ? "Técnico"
+            : "Cliente";
+        badge.textContent = `@${state.activeUser.username} · ${rolLabel}`;
+        btnAuth.textContent = "Salir";
+        btnAuth.className = "btn btn-secondary btn-sm";
+        activeCard.style.display = "block";
+        activeCard.innerHTML = `
+          <span class="badge">Sesión activa (${rolLabel})</span>
+          <h3>@${state.activeUser.username}</h3>
+          <p>${state.activeUser.city}, ${state.activeUser.state}, ${state.activeUser.country} · Cédula: ${state.activeUser.cedula}</p>
+        `;
+      } else {
+        badge.textContent = supabaseClient ? "Supabase conectado" : "Sin sesión";
+        btnAuth.textContent = "Iniciar sesión";
+        btnAuth.className = "btn btn-primary btn-sm";
+        activeCard.style.display = "none";
+      }
+
+      const esDueno = state.activeUser && state.activeUser.role === "dueno";
+      const usuarioFiltro = normalizarUsuario(document.getElementById("buscar-usuario-tecnicos")?.value || "");
+      const espSeleccionada = document.getElementById("filtro-especialidad-tecnicos")?.value || "todas";
+      const ubicacionFiltro = normalizarTexto(document.getElementById("filtro-ubicacion-tecnicos")?.value || "");
+      const calificacionFiltro = document.getElementById("filtro-calificacion-tecnicos")?.value || "todas";
+      const experienciaFiltro = document.getElementById("filtro-experiencia-tecnicos")?.value || "todas";
+      const criterioOrden = document.getElementById("orden-tecnicos")?.value || "calificacion_desc";
+
+      const tecnicosFiltrados = state.technicians.filter((t) => {
+        const cumpleRol = esDueno ? true : t.verified === true;
+        const cumpleRapido = cumpleFiltroRapido(t, filtroRapidoTecnicos);
+        const usernameNorm = normalizarUsuario(t.username || "");
+        const cumpleUsuario = !usuarioFiltro || usernameNorm.includes(usuarioFiltro);
+        const cumpleEsp =
+          espSeleccionada === "todas" ||
+          (Array.isArray(t.specialties) && t.specialties.includes(espSeleccionada));
+        const ubicacionTexto = normalizarTexto(`${t.city || ""} ${t.state || ""} ${t.country || ""}`);
+        const cumpleUbicacion = !ubicacionFiltro || ubicacionTexto.includes(ubicacionFiltro);
+        const cumpleCalif = cumpleFiltroCalificacion(t, calificacionFiltro);
+        const cumpleExp = cumpleFiltroExperiencia(t, experienciaFiltro);
+        return cumpleRol && cumpleRapido && cumpleUsuario && cumpleEsp && cumpleUbicacion && cumpleCalif && cumpleExp;
+      });
+      const tecnicosVisibles = ordenarTecnicos(tecnicosFiltrados, criterioOrden);
+
+      const contadorEl = document.getElementById("contador-tecnicos-encontrados");
+      if (contadorEl) {
+        const total = tecnicosVisibles.length;
+        contadorEl.textContent = `${total} ${total === 1 ? "técnico encontrado" : "técnicos encontrados"}`;
+      }
+
+      const ordenTextos = {
+        calificacion_desc: "Ordenados por promedio de calificación (mayor a menor).",
+        calificacion_asc: "Ordenados por promedio de calificación (menor a mayor).",
+        experiencia_desc: "Ordenados por años de experiencia (mayor a menor).",
+        experiencia_asc: "Ordenados por años de experiencia (menor a mayor)."
+      };
+      const ordenTexto = ordenTextos[criterioOrden] || ordenTextos.calificacion_desc;
+
+      document.getElementById("titulo-lista-tecnicos").textContent = esDueno
+        ? "Gestión y verificación de técnicos (Dueño)"
+        : "Técnicos verificados disponibles";
+
+      document.getElementById("subtitulo-lista-tecnicos").textContent = esDueno
+        ? `${ordenTexto} Verifica o rechaza técnicos en revisión.`
+        : `${ordenTexto} Solo se muestran técnicos verificados.`;
+
+      const techList = document.getElementById("lista-tecnicos");
+      if (tecnicosVisibles.length === 0) {
+        techList.innerHTML = `<p class="muted-note">No hay técnicos que coincidan con el filtro seleccionado.</p>`;
+      } else {
+        techList.innerHTML = tecnicosVisibles
+          .map((t) => {
+            const estadoActual = t.status || (t.verified ? "verificado" : "en_revision");
+            const tagClase =
+              estadoActual === "verificado"
+                ? "tag-ok"
+                : estadoActual === "rechazado"
+                ? "tag-danger"
+                : "tag-warn";
+            const tagTexto =
+              estadoActual === "verificado"
+                ? "Verificado"
+                : estadoActual === "rechazado"
+                ? "Rechazado"
+                : "En revisión";
+
+            const ratingInfo = obtenerPromedioTecnico(t);
+            const ratingBadgeHtml = ratingInfo.avg
+              ? `<span class="rating-pill">★ ${ratingInfo.avg} / 5.00 (${ratingInfo.count} ${ratingInfo.count === 1 ? "calificación" : "calificaciones"})</span>`
+              : `<span class="muted-note">Sin calificaciones aún</span>`;
+
+            const expAnios = Number(t.experience || 0);
+            const credCant = Number(t.credentialsCount || 0);
+            const indicadorTrayectoria =
+              expAnios >= 5 || credCant >= 3
+                ? `<span class="cred-pill">Trayectoria: ${expAnios}a exp · ${credCant} cred.</span>`
+                : `<span class="muted-note">${credCant} credencial(es)</span>`;
+
+            return `
+              <div class="item-card">
+                <div class="item-top">
+                  <div>
+                    <strong>@${t.username}</strong>
+                    <div class="tech-badges-row">
+                      ${ratingBadgeHtml}
+                      ${indicadorTrayectoria}
+                    </div>
+                    <div class="muted-note">${t.city}, ${t.state}, ${t.country} · ${expAnios} años exp.</div>
+                  </div>
+                  <span class="tag ${tagClase}">${tagTexto}</span>
+                </div>
+                <p style="font-size: 0.82rem; color: var(--text-main);">Ramas: ${t.specialties.join(", ")}</p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalCredencialesTecnico('${t.id}')">Ver credenciales</button>
+                  ${
+                    esDueno
+                      ? `<button type="button" class="btn btn-success btn-sm" onclick="cambiarEstadoTecnicoPorDueno('${t.id}', 'verificado')">Verificar</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="cambiarEstadoTecnicoPorDueno('${t.id}', 'rechazado')">Rechazar</button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      const usersList = document.getElementById("lista-usuarios");
+      usersList.innerHTML = state.users
+        .map(
+          (u) => `
+          <div class="item-card">
+            <div class="item-top">
+              <strong>@${u.username}</strong>
+              <span class="tag">${u.role === "cliente" ? "cliente para solicitar servicios" : u.role}</span>
+            </div>
+            <p style="font-size: 0.8rem;">${u.email} · ${u.city}, ${u.state}, ${u.country} — ${u.address}</p>
+            <div class="muted-note">Doc: ${u.idFileName}${u.passportFileName ? " + Pasaporte: " + u.passportFileName : ""}</div>
+          </div>
+        `
+        )
+        .join("");
+
+      actualizarContadoresChipsSolicitudes(solicitudesBaseTextoYRama);
+      actualizarChipsRapidosSolicitudes();
+      const solicitudesFiltradas = solicitudesBaseTextoYRama.filter(
+        (r) => cumpleFiltroSolicitud(r, filtroSol) && cumpleFiltroTecnicoSolicitud(r, filtroTec)
+      );
+      const solicitudesVisibles = ordenarSolicitudes(solicitudesFiltradas, ordenSol);
+
+      const contadorSolEl = document.getElementById("contador-solicitudes-visibles");
+      if (contadorSolEl) {
+        const cant = solicitudesVisibles.length;
+        contadorSolEl.textContent = `${cant} ${cant === 1 ? "solicitud" : "solicitudes"}`;
+      }
+
+      const reqList = document.getElementById("lista-solicitudes");
+      if (solicitudesVisibles.length === 0) {
+        reqList.innerHTML = `<p class="muted-note">No hay solicitudes que coincidan con la búsqueda o el filtro seleccionado.</p>`;
+      } else {
+        reqList.innerHTML = solicitudesVisibles
+          .map((r) => {
+            const estadoTexto =
+              r.status === "culminada"
+                ? "Culminada y pagada"
+                : r.status === "trabajo_realizado_pendiente_cliente"
+                ? "Listo para confirmar y pagar"
+                : r.status === "tomado_por_tecnico"
+                ? `Tomado por @${r.technician}`
+                : "Disponible para tomar";
+
+            return `
+              <div class="item-card">
+                <div class="item-top">
+                  <div>
+                    <strong>${r.equipment}</strong>
+                    <div class="muted-note">Cliente: @${r.requester} · ${r.serviceType}${r.date ? " · " + r.date : ""}</div>
+                  </div>
+                  <span class="tag ${r.status === "culminada" ? "tag-ok" : "tag-warn"}">${estadoTexto}</span>
+                </div>
+                <p style="font-size: 0.82rem;">${r.workPerformed || r.details}</p>
+                ${
+                  r.technician
+                    ? `<div class="muted-note">Técnico asignado: <strong>@${r.technician}</strong>${r.partsUsed ? " · Repuestos: " + r.partsUsed : ""}</div>`
+                    : `<div class="muted-note">Aún sin técnico asignado — un técnico puede elegir tomar este trabajo.</div>`
+                }
+                ${
+                  r.status === "culminada"
+                    ? `<div class="muted-note">Calificación: Téc ${r.techRating}/5 ★ · App ${r.appRating}/5 ★ · Pago: ${r.paymentMethod} (${r.paymentRef})</div>`
+                    : ""
+                }
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px;">
+                  <strong style="font-size: 0.86rem;">Monto estimado: $${obtenerMontoEstimadoSolicitud(r).toFixed(2)}</strong>
+                  ${
+                    r.status !== "culminada"
+                      ? `<div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                          <button type="button" class="btn btn-primary btn-sm" onclick="tomarTrabajoConCliente('${r.id}')">Tomar trabajo con este cliente</button>
+                          <button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalReporteTecnico('${r.id}')">Reportar trabajo</button>
+                          <button type="button" class="btn btn-success btn-sm" onclick="abrirModalCulminarCalificarPagar('${r.id}')">Culminar, calificar y pagar</button>
+                        </div>`
+                      : ""
+                  }
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      renderRecargasWallet();
+      renderRetirosWallet();
+      renderWalletsYHistorialPrivado();
+      renderComisionesInternas();
+    }
+
+    function renderComisionesInternas() {
+      const card = document.getElementById("card-comisiones-interno");
+      const box = document.getElementById("panel-comisiones-interno");
+      const user = state.activeUser;
+
+      if (!user || user.role !== "dueno") {
+        if (card) card.style.display = "none";
+        if (box) box.innerHTML = "";
+        return;
+      }
+
+      if (card) card.style.display = "block";
+      const culminadas = state.requests.filter((r) => r.status === "culminada");
+      const totalComision = culminadas.reduce((acc, item) => {
+        const { comisionDueno } = calcularLiquidacionServicio(item.laborAmount || item.totalPaid);
+        return acc + comisionDueno;
+      }, 0);
+      const porcentajeLabel = (OWNER_COMMISSION_RATE * 100).toFixed(0);
+
+      box.innerHTML = `
+        <div class="private-commission-box">
+          <strong>Vista privada del Dueño:</strong><br/>
+          Servicios culminados y pagados: ${culminadas.length} · Comisión general (${porcentajeLabel} %): <strong>$${totalComision.toFixed(2)}</strong>
+        </div>
+      `;
+    }
+
+    ajustarCamposRecarga();
+    renderTodo();
+    sincronizarDesdeSupabase();
+  </script>
+</body>
+</html>
