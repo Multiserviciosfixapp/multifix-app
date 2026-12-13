@@ -724,7 +724,7 @@
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
       padding: 8px 4px 10px;
       z-index: 50;
     }
@@ -1731,6 +1731,39 @@
         </form>
       </div>
     </section>
+
+    <!-- VISTA 6: PORTAL DE ADMINISTRADOR TOTAL (SOLO VISIBLE PARA EL DUEÑO) -->
+    <section id="view-admin-total" class="view">
+      <div class="card card-highlight">
+        <span class="badge">Portal de Administrador Total · Dueño</span>
+        <h2>Control global de usuarios, técnicos y movimientos</h2>
+        <p>
+          Supervisa todos los movimientos de clientes y técnicos, aprueba recargas o verificaciones y bloquea o reactiva cuentas que incumplan las normas.
+        </p>
+        <div id="admin-kpis-resumen" class="wallet-grid" style="margin-top: 12px;"></div>
+      </div>
+
+      <div class="card">
+        <span class="badge">Control de cuentas</span>
+        <h2>Usuarios y técnicos registrados (Bloquear / Reactivar)</h2>
+        <div class="form-group" style="margin-top: 10px;">
+          <label for="admin-buscar-cuenta">Buscar por @usuario, correo o rol</label>
+          <input
+            type="text"
+            id="admin-buscar-cuenta"
+            placeholder="Ej. @tecnico, correo o bloqueado"
+            oninput="renderPortalAdminTotal()"
+          />
+        </div>
+        <div id="admin-lista-cuentas"></div>
+      </div>
+
+      <div class="card">
+        <span class="badge">Auditoría de movimientos</span>
+        <h2>Todos los movimientos (Servicios, Repuestos, Recargas y Retiros)</h2>
+        <div id="admin-lista-movimientos"></div>
+      </div>
+    </section>
   </div>
 
   <nav class="bottom-nav">
@@ -1775,6 +1808,13 @@
         <line x1="5" y1="12" x2="19" y2="12" />
       </svg>
       <span>Solicitar</span>
+    </button>
+
+    <button type="button" id="nav-admin-total" class="nav-btn" style="display: none;" onclick="cambiarVista('admin-total')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 2l7 4v6c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-4z" />
+      </svg>
+      <span>Admin Total</span>
     </button>
   </nav>
 
@@ -1845,6 +1885,43 @@
       return data?.publicUrl || fotoRepuestoActualDataUrl || "";
     }
 
+    async function subirArchivoPrivadoCredencial(file, authUserId, subfolder = "docs") {
+      if (!file || !supabaseClient || !authUserId) return file?.name || "";
+
+      const safeName = String(file.name || "documento.pdf").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const filePath = `${authUserId}/${subfolder}/${Date.now()}-${safeName}`;
+
+      const { error } = await supabaseClient.storage
+        .from("credenciales")
+        .upload(filePath, file, {
+          contentType: file.type || "application/octet-stream",
+          cacheControl: "3600",
+          upsert: false
+        });
+
+      if (error) {
+        throw new Error("Error subiendo archivo privado: " + error.message);
+      }
+
+      return filePath;
+    }
+
+    async function abrirDocumentoPrivadoCredencial(filePath) {
+      if (!filePath || !supabaseClient) {
+        mostrarToast("Documento no disponible en Storage.");
+        return;
+      }
+      const { data, error } = await supabaseClient.storage
+        .from("credenciales")
+        .createSignedUrl(filePath, 120);
+
+      if (error || !data?.signedUrl) {
+        mostrarToast("No se pudo abrir el archivo: " + (error?.message || ""));
+        return;
+      }
+      window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+    }
+
     function calcularLiquidacionServicio(montoServicio) {
       const base = Math.max(0, Number(montoServicio || 0));
       const comisionDueno = base * OWNER_COMMISSION_RATE;
@@ -1881,7 +1958,7 @@
       return data;
     }
 
-    const STORAGE_KEY = "multifix_state_v30";
+    const STORAGE_KEY = "multifix_state_v31";
     let rutaPrimerPaso = "cliente";
     let filtroRapidoTecnicos = "todos";
 
@@ -1908,8 +1985,8 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
-          localStorage.getItem("multifix_state_v29") ||
-          localStorage.getItem("multifix_state_v28");
+          localStorage.getItem("multifix_state_v30") ||
+          localStorage.getItem("multifix_state_v29");
         if (!raw) return structuredClone(estadoInicial);
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.technicians)) {
@@ -1964,11 +2041,49 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(mostrarToast._timer);
-      mostrarToast._timer = setTimeout(() => el.classList.remove("show"), 3200);
+      mostrarToast._timer = setTimeout(() => el.classList.remove("show"), 3400);
     }
 
     function esDueno() {
-      return Boolean(state.activeUser && state.activeUser.role === "dueno");
+      return Boolean(state.activeUser && state.activeUser.role === "dueno" && !state.activeUser.isBlocked);
+    }
+
+    function usuarioEstaBloqueado(profile) {
+      return Boolean(profile && profile.is_blocked === true);
+    }
+
+    async function manejarUsuarioBloqueado(profile) {
+      const motivo = profile?.blocked_reason || profile?.blockedReason
+        ? ` Motivo: ${profile.blocked_reason || profile.blockedReason}`
+        : "";
+
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+
+      state.activeUser = null;
+      guardarEstado();
+      renderTodo();
+      mostrarToast(`Tu cuenta está bloqueada por incumplimiento de normas.${motivo}`);
+    }
+
+    function validarSesionActivaNoBloqueada() {
+      if (!state.activeUser) {
+        mostrarToast("Inicia sesión o regístrate primero para continuar.");
+        abrirModalLogin();
+        return false;
+      }
+
+      const perfilLocal = state.users.find(
+        (u) => u.id === state.activeUser.id || u.username === state.activeUser.username
+      );
+
+      if (state.activeUser.isBlocked || usuarioEstaBloqueado(perfilLocal)) {
+        manejarUsuarioBloqueado(perfilLocal || state.activeUser);
+        return false;
+      }
+
+      return true;
     }
 
     async function cargarPerfilAutenticado(authUser) {
@@ -2015,8 +2130,22 @@
             idFileName: p.id_file_path || "",
             passportFileName: p.passport_file_path || null,
             role: p.role || "cliente",
+            isBlocked: Boolean(p.is_blocked),
+            blockedReason: p.blocked_reason || "",
             specialties: []
           }));
+
+          if (state.activeUser) {
+            const currentDbProfile = profilesRes.data.find(
+              (p) =>
+                (state.activeUser.authUserId && p.auth_user_id === state.activeUser.authUserId) ||
+                p.username === state.activeUser.username
+            );
+            if (usuarioEstaBloqueado(currentDbProfile)) {
+              await manejarUsuarioBloqueado(currentDbProfile);
+              return;
+            }
+          }
 
           profilesRes.data.forEach((p) => {
             state.wallets.users[p.username] = Number(p.wallet_user_usd || 0);
@@ -2147,12 +2276,20 @@
         const session = data?.session;
         if (session?.user) {
           const profile = await cargarPerfilAutenticado(session.user);
+
+          if (usuarioEstaBloqueado(profile)) {
+            await manejarUsuarioBloqueado(profile);
+            return;
+          }
+
           state.activeUser = {
             id: profile?.id || session.user.id,
             authUserId: session.user.id,
             username: profile?.username || session.user.email.split("@")[0],
             email: session.user.email,
-            role: profile?.role || "cliente"
+            role: profile?.role || "cliente",
+            isBlocked: false,
+            blockedReason: ""
           };
           guardarEstado();
           await cargarDesdeSupabase();
@@ -2180,12 +2317,18 @@
 
         if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
           const profile = await cargarPerfilAutenticado(session.user);
+          if (usuarioEstaBloqueado(profile)) {
+            await manejarUsuarioBloqueado(profile);
+            return;
+          }
           state.activeUser = {
             id: profile?.id || session.user.id,
             authUserId: session.user.id,
             username: profile?.username || session.user.email.split("@")[0],
             email: session.user.email,
-            role: profile?.role || "cliente"
+            role: profile?.role || "cliente",
+            isBlocked: false,
+            blockedReason: ""
           };
           guardarEstado();
           renderTodo();
@@ -2194,6 +2337,11 @@
     }
 
     function cambiarVista(vista) {
+      if (vista === "admin-total" && !esDueno()) {
+        mostrarToast("Acceso restringido al Portal de Administrador Total.");
+        return;
+      }
+
       document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
       const target = document.getElementById(`view-${vista}`);
       if (target) target.classList.add("active");
@@ -2268,18 +2416,31 @@
       }
 
       const profile = await cargarPerfilAutenticado(data.user);
+
+      if (usuarioEstaBloqueado(profile)) {
+        cerrarModal("modal-login");
+        await manejarUsuarioBloqueado(profile);
+        return;
+      }
+
       state.activeUser = {
         id: profile?.id || data.user.id,
         authUserId: data.user.id,
         username: profile?.username || data.user.email.split("@")[0],
         email: data.user.email,
-        role: profile?.role || "cliente"
+        role: profile?.role || "cliente",
+        isBlocked: false,
+        blockedReason: ""
       };
 
       guardarEstado();
       cerrarModal("modal-login");
       await cargarDesdeSupabase();
-      mostrarToast(`Sesión iniciada como @${state.activeUser.username}.`);
+      mostrarToast(
+        state.activeUser.role === "dueno"
+          ? `Sesión iniciada como Dueño (@${state.activeUser.username}). Portal de Administrador Total habilitado.`
+          : `Sesión iniciada como @${state.activeUser.username}.`
+      );
       renderTodo();
     }
 
@@ -2304,8 +2465,8 @@
       const stateName = document.getElementById("reg-estado").value.trim();
       const country = document.getElementById("reg-pais").value.trim();
       const address = document.getElementById("reg-direccion").value.trim();
-      const idFile = document.getElementById("reg-foto-cedula").files?.[0]?.name || "cedula_subida.jpg";
-      const passportFile = document.getElementById("reg-pasaporte").files?.[0]?.name || null;
+      const idFileObj = document.getElementById("reg-foto-cedula").files?.[0] || null;
+      const passportFileObj = document.getElementById("reg-pasaporte").files?.[0] || null;
 
       if (!username || !email) return;
 
@@ -2327,6 +2488,21 @@
       const authUserId = authData.user?.id;
       const roleAsignado = tipo === "tecnico" ? "tecnico" : "cliente";
 
+      let idFilePath = idFileObj?.name || "cedula_subida.jpg";
+      let passportFilePath = passportFileObj?.name || null;
+
+      try {
+        if (idFileObj && authUserId) {
+          idFilePath = await subirArchivoPrivadoCredencial(idFileObj, authUserId, "identidad");
+        }
+        if (passportFileObj && authUserId) {
+          passportFilePath = await subirArchivoPrivadoCredencial(passportFileObj, authUserId, "identidad");
+        }
+      } catch (err) {
+        mostrarToast(err.message);
+        return;
+      }
+
       const { data: insertedProfile, error: profileError } = await supabaseClient
         .from("profiles")
         .insert({
@@ -2339,8 +2515,8 @@
           state: stateName,
           country,
           address,
-          id_file_path: idFile,
-          passport_file_path: passportFile
+          id_file_path: idFilePath,
+          passport_file_path: passportFilePath
         })
         .select()
         .single();
@@ -2353,9 +2529,20 @@
       if (tipo === "tecnico") {
         const specialties = Array.from(document.querySelectorAll('input[name="reg_esp"]:checked')).map((c) => c.value);
         const credInput = document.getElementById("reg-credenciales-archivo");
-        const files = credInput?.files?.length
-          ? Array.from(credInput.files).map((f) => f.name)
-          : ["credencial_inicial.pdf"];
+        let files = ["credencial_inicial.pdf"];
+
+        if (credInput?.files?.length) {
+          try {
+            files = await Promise.all(
+              Array.from(credInput.files).map((f) =>
+                subirArchivoPrivadoCredencial(f, authUserId, "credenciales")
+              )
+            );
+          } catch (err) {
+            mostrarToast(err.message);
+            return;
+          }
+        }
 
         await supabaseClient.from("technicians").insert({
           profile_id: insertedProfile.id,
@@ -2378,7 +2565,9 @@
         authUserId,
         username: insertedProfile.username,
         email: insertedProfile.email,
-        role: insertedProfile.role
+        role: insertedProfile.role,
+        isBlocked: false,
+        blockedReason: ""
       };
 
       guardarEstado();
@@ -2391,11 +2580,7 @@
 
     async function enviarPostulacionTecnico(event) {
       event.preventDefault();
-      if (!state.activeUser) {
-        mostrarToast("Inicia sesión o regístrate primero para postularte como técnico.");
-        abrirModalLogin();
-        return;
-      }
+      if (!validarSesionActivaNoBloqueada()) return;
 
       const specialties = Array.from(document.querySelectorAll('input[name="esp"]:checked')).map((c) => c.value);
       if (!specialties.length) {
@@ -2406,9 +2591,20 @@
       const experience = Number(document.getElementById("tech-experiencia").value || 0);
       const bio = document.getElementById("tech-resumen").value.trim() || "Postulación de técnico en MultiFix.";
       const credInput = document.getElementById("tech-credenciales");
-      const files = credInput?.files?.length
-        ? Array.from(credInput.files).map((f) => f.name)
-        : ["credencial_postulacion.pdf"];
+      let files = ["credencial_postulacion.pdf"];
+
+      if (credInput?.files?.length) {
+        try {
+          files = await Promise.all(
+            Array.from(credInput.files).map((f) =>
+              subirArchivoPrivadoCredencial(f, state.activeUser.authUserId, "credenciales")
+            )
+          );
+        } catch (err) {
+          mostrarToast(err.message);
+          return;
+        }
+      }
 
       const userObj = state.users.find((u) => u.username === state.activeUser.username) || {};
 
@@ -2514,7 +2710,16 @@
       const list = document.getElementById("cred-modal-archivos");
       const files = Array.isArray(tech.credentialsFiles) ? tech.credentialsFiles : [];
       list.innerHTML = files.length
-        ? files.map((f) => `<li class="cred-file-item"><span>${f}</span><span class="tag tag-ok">Adjunto</span></li>`).join("")
+        ? files
+            .map((f) => {
+              const safeEncoded = encodeURIComponent(String(f));
+              const viewBtn =
+                esDueno() && supabaseClient && String(f).includes("/")
+                  ? `<button type="button" class="btn btn-secondary btn-sm" onclick="abrirDocumentoPrivadoCredencial(decodeURIComponent('${safeEncoded}'))">Abrir</button>`
+                  : `<span class="tag tag-ok">Adjunto</span>`;
+              return `<li class="cred-file-item"><span style="word-break:break-all;">${f}</span>${viewBtn}</li>`;
+            })
+            .join("")
         : `<li class="cred-file-item"><span>Sin archivos listados</span></li>`;
 
       document.getElementById("modal-credenciales-tecnico").classList.add("open");
@@ -2522,11 +2727,7 @@
 
     async function crearSolicitudRepuestoConsumible(event) {
       event.preventDefault();
-      if (!state.activeUser) {
-        mostrarToast("Inicia sesión o regístrate primero para solicitar repuestos.");
-        abrirModalLogin();
-        return;
-      }
+      if (!validarSesionActivaNoBloqueada()) return;
 
       const supplyType = document.getElementById("sup-tipo").value;
       const branch = document.getElementById("sup-rama").value;
@@ -2606,11 +2807,7 @@
 
     async function crearSolicitud(event) {
       event.preventDefault();
-      if (!state.activeUser) {
-        mostrarToast("Inicia sesión o regístrate primero para publicar una solicitud.");
-        abrirModalLogin();
-        return;
-      }
+      if (!validarSesionActivaNoBloqueada()) return;
 
       const category = document.getElementById("sol-categoria").value;
       const serviceType = document.getElementById("sol-tipo-servicio").value;
@@ -2674,11 +2871,7 @@
     }
 
     async function tomarTrabajo(reqId) {
-      if (!state.activeUser) {
-        mostrarToast("Inicia sesión primero.");
-        abrirModalLogin();
-        return;
-      }
+      if (!validarSesionActivaNoBloqueada()) return;
       const req = state.requests.find((r) => r.id === reqId);
       if (!req) return;
       const techProfile = state.technicians.find((t) => t.username === state.activeUser.username);
@@ -2713,6 +2906,7 @@
     }
 
     function abrirModalReporteTecnico(reqId) {
+      if (!validarSesionActivaNoBloqueada()) return;
       const req = state.requests.find((r) => r.id === reqId);
       if (!req) return;
       document.getElementById("rep-req-id").value = req.id;
@@ -2729,6 +2923,7 @@
 
     async function guardarReporteTecnico(event) {
       event.preventDefault();
+      if (!validarSesionActivaNoBloqueada()) return;
       const reqId = document.getElementById("rep-req-id").value;
       const req = state.requests.find((r) => r.id === reqId);
       if (!req) return;
@@ -2772,6 +2967,7 @@
     }
 
     function abrirModalCulminarCalificarPagar(reqId) {
+      if (!validarSesionActivaNoBloqueada()) return;
       const req = state.requests.find((r) => r.id === reqId);
       if (!req) return;
       document.getElementById("ccp-req-id").value = req.id;
@@ -2787,6 +2983,7 @@
 
     async function procesarCulminarCalificarPagar(event) {
       event.preventDefault();
+      if (!validarSesionActivaNoBloqueada()) return;
       const reqId = document.getElementById("ccp-req-id").value;
       const req = state.requests.find((r) => r.id === reqId);
       if (!req) return;
@@ -2935,11 +3132,7 @@
 
     async function registrarRecargaWallet(event) {
       event.preventDefault();
-      if (!state.activeUser) {
-        mostrarToast("Inicia sesión primero para recargar tu wallet.");
-        abrirModalLogin();
-        return;
-      }
+      if (!validarSesionActivaNoBloqueada()) return;
       const method = document.getElementById("topup-method").value;
       const network = document.getElementById("topup-network").value;
       const amountCurrency = Number(document.getElementById("topup-amount-currency").value || 0);
@@ -3034,11 +3227,7 @@
 
     async function solicitarRetiroWallet(event) {
       event.preventDefault();
-      if (!state.activeUser) {
-        mostrarToast("Inicia sesión primero.");
-        abrirModalLogin();
-        return;
-      }
+      if (!validarSesionActivaNoBloqueada()) return;
       if (state.activeUser.role !== "tecnico" && state.activeUser.role !== "dueno") {
         mostrarToast("Solo técnicos y dueño pueden retirar saldo de la wallet.");
         return;
@@ -3113,6 +3302,171 @@
       renderTodo();
     }
 
+    async function adminCambiarBloqueoUsuario(profileId, bloquear) {
+      if (!esDueno()) {
+        mostrarToast("Solo el dueño puede bloquear o desbloquear usuarios.");
+        return;
+      }
+
+      let motivo = "";
+      if (bloquear) {
+        motivo =
+          window.prompt("Motivo del bloqueo por incumplimiento de normas:", "Incumplimiento de las normas de MultiFix") ||
+          "Incumplimiento de normas";
+      }
+
+      if (supabaseClient && esUuidValido(profileId)) {
+        const { error } = await supabaseClient.rpc("admin_set_user_blocked", {
+          p_profile_id: profileId,
+          p_blocked: Boolean(bloquear),
+          p_reason: motivo
+        });
+        if (error) {
+          mostrarToast("Error al actualizar bloqueo: " + error.message);
+          return;
+        }
+        await cargarDesdeSupabase();
+      } else {
+        const usr = state.users.find((u) => u.id === profileId);
+        if (usr) {
+          usr.isBlocked = Boolean(bloquear);
+          usr.blockedReason = bloquear ? motivo : "";
+          guardarEstado();
+        }
+      }
+
+      mostrarToast(bloquear ? "Cuenta bloqueada." : "Cuenta reactivada.");
+      renderTodo();
+    }
+
+    function renderPortalAdminTotal() {
+      const adminSec = document.getElementById("view-admin-total");
+      const navBtn = document.getElementById("nav-admin-total");
+
+      if (!esDueno()) {
+        if (adminSec && adminSec.classList.contains("active")) {
+          cambiarVista("inicio");
+          return;
+        }
+        if (adminSec) adminSec.classList.remove("active");
+        if (navBtn) navBtn.style.display = "none";
+        return;
+      }
+
+      if (navBtn) navBtn.style.display = "flex";
+
+      const kpisEl = document.getElementById("admin-kpis-resumen");
+      const totalBloqueados = state.users.filter((u) => u.isBlocked).length;
+      const totalMovimientos =
+        state.requests.length + state.partsSales.length + state.topups.length + state.withdrawals.length;
+
+      if (kpisEl) {
+        kpisEl.innerHTML = `
+          <div class="wallet-box">
+            <span>Cuentas / Bloqueadas</span>
+            <strong>${state.users.length} / ${totalBloqueados}</strong>
+            <small>Control de normas</small>
+          </div>
+          <div class="wallet-box">
+            <span>Movimientos totales</span>
+            <strong>${totalMovimientos}</strong>
+            <small>Servicios, repuestos, wallet</small>
+          </div>
+        `;
+      }
+
+      const q = (document.getElementById("admin-buscar-cuenta")?.value || "").trim().toLowerCase();
+      const cuentasEl = document.getElementById("admin-lista-cuentas");
+      if (cuentasEl) {
+        const filtradas = state.users.filter((u) => {
+          if (!q) return true;
+          const estadoTxt = u.isBlocked ? "bloqueado bloqueada" : "activo activa";
+          return `${u.username || ""} ${u.email || ""} ${u.role || ""} ${estadoTxt}`.toLowerCase().includes(q);
+        });
+
+        cuentasEl.innerHTML = filtradas.length
+          ? filtradas
+              .map((u) => {
+                const esAdminCuenta = u.role === "dueno";
+                const btnAccion = esAdminCuenta
+                  ? `<span class="tag tag-ok">Dueño</span>`
+                  : u.isBlocked
+                  ? `<button type="button" class="btn btn-success btn-sm" onclick="adminCambiarBloqueoUsuario('${u.id}', false)">Desbloquear</button>`
+                  : `<button type="button" class="btn btn-danger btn-sm" onclick="adminCambiarBloqueoUsuario('${u.id}', true)">Bloquear</button>`;
+
+                return `
+                  <div class="item-card">
+                    <div class="item-top">
+                      <div>
+                        <strong>@${u.username}</strong>
+                        <div class="muted-note">${u.email} · Rol: <strong>${u.role}</strong></div>
+                        ${u.isBlocked ? `<div class="muted-note" style="color:#f87171;">Bloqueado: ${u.blockedReason || "Normas"}</div>` : ""}
+                      </div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span class="tag ${u.isBlocked ? "tag-danger" : "tag-ok"}">${u.isBlocked ? "Bloqueado" : "Activo"}</span>
+                        ${btnAccion}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<p class="muted-note">No hay cuentas que coincidan con la búsqueda.</p>`;
+      }
+
+      const movsEl = document.getElementById("admin-lista-movimientos");
+      if (movsEl) {
+        const movimientos = [
+          ...state.requests.map((r) => ({
+            fecha: r.date || "",
+            tipo: "Servicio",
+            detalle: `${r.equipment} · Cliente @${r.requester} · Técnico @${r.technician || "sin asignar"}`,
+            monto: `$${Number(r.totalPaid || r.laborAmount || 0).toFixed(2)}`,
+            estado: r.status
+          })),
+          ...state.partsSales.map((p) => ({
+            fecha: p.date || "",
+            tipo: "Repuesto/Cons.",
+            detalle: `${p.item} (x${p.quantity}) · Cliente @${p.client}`,
+            monto: `$${Number(p.amountPaid || 0).toFixed(2)}`,
+            estado: p.status
+          })),
+          ...state.topups.map((t) => ({
+            fecha: t.date || "",
+            tipo: "Recarga",
+            detalle: `@${t.username} · ${t.method} · Ref ${t.reference}`,
+            monto: `$${Number(t.amountUsd || 0).toFixed(2)}`,
+            estado: t.status
+          })),
+          ...state.withdrawals.map((w) => ({
+            fecha: w.date || "",
+            tipo: "Retiro",
+            detalle: `@${w.username} · ${w.method} (${w.bank || ""})`,
+            monto: `-$${Number(w.amount || 0).toFixed(2)}`,
+            estado: w.status
+          }))
+        ].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+
+        movsEl.innerHTML = movimientos.length
+          ? movimientos
+              .map(
+                (m) => `
+                <div class="item-card">
+                  <div class="item-top">
+                    <div>
+                      <strong>[${m.tipo}] ${m.detalle}</strong>
+                      <div class="muted-note">Fecha: ${m.fecha || "N/D"}</div>
+                    </div>
+                    <span class="tag">${m.monto} · ${m.estado}</span>
+                  </div>
+                </div>
+              `
+              )
+              .join("")
+          : `<p class="muted-note">Sin movimientos registrados aún.</p>`;
+      }
+    }
+
     function renderTodo() {
       const fxInput = document.getElementById("fx-rate-input");
       if (fxInput && document.activeElement !== fxInput) {
@@ -3142,6 +3496,8 @@
         activeCard.style.display = "none";
       }
 
+      renderPortalAdminTotal();
+
       // Ocultar cuentas registradas al público; solo visible para el dueño
       const cuentasCard = document.getElementById("card-cuentas-registradas");
       const listaUsuarios = document.getElementById("lista-usuarios");
@@ -3157,7 +3513,7 @@
                     <strong>@${u.username}</strong>
                     <div class="muted-note">${u.email} · Cédula: ${u.cedula || "N/D"}</div>
                   </div>
-                  <span class="tag">${u.role}</span>
+                  <span class="tag ${u.isBlocked ? "tag-danger" : ""}">${u.isBlocked ? "bloqueado" : u.role}</span>
                 </div>
                 <div class="muted-note">${u.city || ""}, ${u.state || ""}, ${u.country || ""} — ${u.address || ""}</div>
               </div>
