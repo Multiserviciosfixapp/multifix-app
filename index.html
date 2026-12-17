@@ -190,6 +190,22 @@
       border-color: rgba(34, 211, 238, 0.28);
     }
 
+    .queue-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
     .wallet-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1075,7 +1091,7 @@
         <span class="badge">Técnicos verificados</span>
         <h2 id="titulo-lista-tecnicos">Técnicos verificados disponibles</h2>
         <p id="subtitulo-lista-tecnicos">
-          Solo se muestran técnicos verificados para atender tus solicitudes.
+          Solo los técnicos verificados y autorizados pueden tomar trabajos con clientes.
         </p>
 
         <div id="filtro-rapido-tecnicos" class="quick-filters" style="margin-top: 12px;">
@@ -1340,10 +1356,28 @@
         </form>
       </div>
 
-      <!-- Cuentas registradas: oculto al público, visible solo para el dueño -->
+      <!-- Control de cuentas en Registro: oculto al público, visible solo para el dueño -->
       <div id="card-cuentas-registradas" class="card" style="display: none;">
         <span class="badge">Privado · Solo Dueño</span>
-        <h2>Cuentas registradas</h2>
+        <h2>Control de cuentas registradas</h2>
+
+        <div class="queue-box">
+          <div class="queue-header">
+            <h3>Técnicos esperando verificación y autorización</h3>
+            <span id="reg-count-techs-pendientes" class="tag tag-warn">0</span>
+          </div>
+          <div id="reg-lista-tecnicos-pendientes"></div>
+        </div>
+
+        <div class="queue-box">
+          <div class="queue-header">
+            <h3>Clientes esperando verificación</h3>
+            <span id="reg-count-clients-pendientes" class="tag tag-warn">0</span>
+          </div>
+          <div id="reg-lista-clientes-pendientes"></div>
+        </div>
+
+        <h3 style="margin-top: 14px;">Todas las cuentas</h3>
         <div id="lista-usuarios"></div>
       </div>
     </section>
@@ -1563,7 +1597,7 @@
       <div class="card">
         <h2>Solicitudes de clientes y toma de trabajo</h2>
         <p style="font-size: 0.82rem; margin-bottom: 10px;">
-          Los técnicos pueden elegir si toman el trabajo pulsando <strong>Tomar trabajo con este cliente</strong>.
+          Los técnicos verificados y autorizados pueden elegir si toman el trabajo pulsando <strong>Tomar trabajo con este cliente</strong>.
         </p>
 
         <div id="filtro-rapido-solicitudes" class="quick-filters" style="margin-bottom: 10px;">
@@ -1739,20 +1773,43 @@
         <span class="badge">Portal de Administrador Total · Dueño</span>
         <h2>Control global de usuarios, técnicos y movimientos</h2>
         <p>
-          Supervisa todos los movimientos de clientes y técnicos, revisa cédulas, verifica técnicos, aprueba recargas y bloquea o reactiva cuentas que incumplan las normas.
+          Supervisa todos los movimientos de clientes y técnicos, revisa cédulas, autoriza técnicos para tomar trabajos, verifica clientes y bloquea o reactiva cuentas.
         </p>
         <div id="admin-kpis-resumen" class="wallet-grid" style="margin-top: 12px;"></div>
       </div>
 
       <div class="card">
         <span class="badge">Control de cuentas</span>
-        <h2>Usuarios y técnicos registrados (Ver cédula / Verificar / Bloquear)</h2>
-        <div class="form-group" style="margin-top: 10px;">
-          <label for="admin-buscar-cuenta">Buscar por @usuario, correo o rol</label>
+        <h2>Verificación y autorización de cuentas</h2>
+
+        <div class="queue-box">
+          <div class="queue-header">
+            <h3>Técnicos registrados esperando verificación y autorización</h3>
+            <span id="admin-count-techs-pendientes" class="tag tag-warn">0</span>
+          </div>
+          <p class="muted-note" style="margin-top:0;">
+            Revisa credenciales y autoriza para que puedan tomar trabajos con clientes.
+          </p>
+          <div id="admin-lista-tecnicos-pendientes"></div>
+        </div>
+
+        <div class="queue-box">
+          <div class="queue-header">
+            <h3>Clientes registrados esperando verificación</h3>
+            <span id="admin-count-clients-pendientes" class="tag tag-warn">0</span>
+          </div>
+          <p class="muted-note" style="margin-top:0;">
+            Revisa cédula y domicilio del cliente y marca su cuenta como verificada.
+          </p>
+          <div id="admin-lista-clientes-pendientes"></div>
+        </div>
+
+        <div class="form-group" style="margin-top: 14px;">
+          <label for="admin-buscar-cuenta">Buscar en todas las cuentas por @usuario, correo, rol o estado</label>
           <input
             type="text"
             id="admin-buscar-cuenta"
-            placeholder="Ej. @tecnico, correo o bloqueado"
+            placeholder="Ej. @tecnico, correo, pendiente o bloqueado"
             oninput="renderPortalAdminTotal()"
           />
         </div>
@@ -1970,7 +2027,7 @@
       return data;
     }
 
-    const STORAGE_KEY = "multifix_state_v32";
+    const STORAGE_KEY = "multifix_state_v33";
     let rutaPrimerPaso = "cliente";
     let filtroRapidoTecnicos = "todos";
 
@@ -1997,6 +2054,7 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem("multifix_state_v32") ||
           localStorage.getItem("multifix_state_v31") ||
           localStorage.getItem("multifix_state_v30");
         if (!raw) return JSON.parse(JSON.stringify(estadoInicial));
@@ -2126,6 +2184,7 @@
         username: profile?.username || fallbackUsername,
         email: authUser.email || profile?.email || "",
         role: rolNormalizado,
+        clientVerified: esCorreoDueno ? true : Boolean(profile?.client_verified),
         isBlocked: esCorreoDueno ? false : Boolean(profile?.is_blocked),
         blockedReason: esCorreoDueno ? "" : (profile?.blocked_reason || "")
       };
@@ -2238,23 +2297,27 @@
         }
 
         if (profilesRes.data) {
-          state.users = profilesRes.data.map((p) => ({
-            id: p.id,
-            authUserId: p.auth_user_id,
-            username: p.username,
-            email: p.email,
-            cedula: p.cedula || "",
-            city: p.city || "",
-            state: p.state || "",
-            country: p.country || "",
-            address: p.address || "",
-            idFileName: p.id_file_path || "",
-            passportFileName: p.passport_file_path || null,
-            role: OWNER_EMAILS.includes(String(p.email || "").toLowerCase()) ? "dueno" : (p.role || "cliente"),
-            isBlocked: OWNER_EMAILS.includes(String(p.email || "").toLowerCase()) ? false : Boolean(p.is_blocked),
-            blockedReason: p.blocked_reason || "",
-            specialties: []
-          }));
+          state.users = profilesRes.data.map((p) => {
+            const esDuenoPerfil = OWNER_EMAILS.includes(String(p.email || "").toLowerCase()) || p.role === "dueno";
+            return {
+              id: p.id,
+              authUserId: p.auth_user_id,
+              username: p.username,
+              email: p.email,
+              cedula: p.cedula || "",
+              city: p.city || "",
+              state: p.state || "",
+              country: p.country || "",
+              address: p.address || "",
+              idFileName: p.id_file_path || "",
+              passportFileName: p.passport_file_path || null,
+              role: esDuenoPerfil ? "dueno" : (p.role || "cliente"),
+              clientVerified: esDuenoPerfil ? true : Boolean(p.client_verified),
+              isBlocked: esDuenoPerfil ? false : Boolean(p.is_blocked),
+              blockedReason: p.blocked_reason || "",
+              specialties: []
+            };
+          });
 
           if (state.activeUser) {
             const currentDbProfile = profilesRes.data.find(
@@ -2564,7 +2627,8 @@
       }
 
       const authUserId = authData.user?.id;
-      const roleAsignado = OWNER_EMAILS.includes(email)
+      const esCorreoDueno = OWNER_EMAILS.includes(email);
+      const roleAsignado = esCorreoDueno
         ? "dueno"
         : tipo === "tecnico"
         ? "tecnico"
@@ -2592,6 +2656,7 @@
           username,
           email,
           role: roleAsignado,
+          client_verified: esCorreoDueno,
           cedula,
           city,
           state: stateName,
@@ -2638,7 +2703,7 @@
           city,
           state: stateName,
           country,
-          verified: false
+          verified: esCorreoDueno
         });
 
         if (techInsertError) {
@@ -2743,7 +2808,7 @@
       }
 
       document.getElementById("form-ascenso-tecnico").reset();
-      mostrarToast("Postulación enviada. Ya puedes ver tu perfil en revisión hasta verificación.");
+      mostrarToast("Postulación enviada. Queda en espera de verificación y autorización.");
       renderTodo();
     }
 
@@ -2761,6 +2826,12 @@
           mostrarToast("Error verificando técnico: " + error.message);
           return;
         }
+        if (esUuidValido(tech.profileId)) {
+          await supabaseClient
+            .from("profiles")
+            .update({ role: "tecnico" })
+            .eq("id", tech.profileId);
+        }
         await cargarDesdeSupabase();
       } else {
         tech.status = "verificado";
@@ -2768,7 +2839,31 @@
         guardarEstado();
       }
 
-      mostrarToast(`Técnico @${tech.username} verificado.`);
+      mostrarToast(`Técnico @${tech.username} verificado y autorizado para tomar trabajos.`);
+      renderTodo();
+    }
+
+    async function verificarCliente(profileId) {
+      if (!esDueno()) return;
+      const usr = state.users.find((u) => u.id === profileId);
+      if (!usr) return;
+
+      if (supabaseClient && esUuidValido(profileId)) {
+        const { error } = await supabaseClient
+          .from("profiles")
+          .update({ client_verified: true })
+          .eq("id", profileId);
+        if (error) {
+          mostrarToast("Error verificando cliente: " + error.message);
+          return;
+        }
+        await cargarDesdeSupabase();
+      } else {
+        usr.clientVerified = true;
+        guardarEstado();
+      }
+
+      mostrarToast(`Cliente @${usr.username} marcado como verificado.`);
       renderTodo();
     }
 
@@ -2778,7 +2873,7 @@
       document.getElementById("cred-modal-usuario").textContent = `@${tech.username}`;
       document.getElementById("cred-modal-ubicacion").textContent = `${tech.city || ""}, ${tech.state || ""}, ${tech.country || ""}`;
       const badge = document.getElementById("cred-modal-estado");
-      badge.textContent = tech.verified ? "Verificado" : "En revisión";
+      badge.textContent = tech.verified ? "Verificado y autorizado" : "Esperando verificación y autorización";
       badge.className = `tag ${tech.verified ? "tag-ok" : "tag-warn"}`;
       document.getElementById("cred-modal-ramas").textContent = (tech.specialties || []).join(", ");
       const ratingTxt = typeof tech.avgRating === "number" ? `${tech.avgRating.toFixed(1)} ★ (${tech.ratingCount})` : "Sin calificación";
@@ -2953,8 +3048,8 @@
       const req = state.requests.find((r) => r.id === reqId);
       if (!req) return;
       const techProfile = state.technicians.find((t) => t.username === state.activeUser.username);
-      if (!techProfile && !esDueno()) {
-        mostrarToast("Solo técnicos registrados o el dueño pueden tomar trabajos.");
+      if (!esDueno() && (!techProfile || !techProfile.verified)) {
+        mostrarToast("Tu cuenta técnica está esperando verificación y autorización para tomar trabajos.");
         return;
       }
 
@@ -3417,6 +3512,70 @@
       renderTodo();
     }
 
+    function construirHtmlTecnicosPendientes(techsPendientes) {
+      if (!techsPendientes.length) {
+        return `<p class="muted-note">No hay técnicos esperando verificación o autorización.</p>`;
+      }
+
+      return techsPendientes
+        .map((t) => {
+          const userProfile = state.users.find((u) => u.username === t.username);
+          const btnVerCedula =
+            userProfile?.idFileName && supabaseClient && String(userProfile.idFileName).includes("/")
+              ? `<button type="button" class="btn btn-secondary btn-sm" onclick="abrirDocumentoPrivadoCredencial(decodeURIComponent('${encodeURIComponent(String(userProfile.idFileName))}'))">Ver cédula</button>`
+              : "";
+
+          return `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <strong>@${t.username}</strong>
+                  <div class="muted-note">${t.email || userProfile?.email || ""} · ${t.experience || 0} años exp. · ${(t.specialties || []).join(", ")}</div>
+                  <div class="muted-note">Credenciales adjuntas: <strong>${t.credentialsCount || 0}</strong> · Zona: ${t.city || ""}, ${t.state || ""}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="abrirCredencialesTecnico('${t.id}')">Credenciales</button>
+                  ${btnVerCedula}
+                  <button type="button" class="btn btn-success btn-sm" onclick="aprobarTecnico('${t.id}')">Verificar y autorizar</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function construirHtmlClientesPendientes(clientesPendientes) {
+      if (!clientesPendientes.length) {
+        return `<p class="muted-note">No hay clientes esperando verificación.</p>`;
+      }
+
+      return clientesPendientes
+        .map((u) => {
+          const btnVerCedula =
+            u.idFileName && supabaseClient && String(u.idFileName).includes("/")
+              ? `<button type="button" class="btn btn-secondary btn-sm" onclick="abrirDocumentoPrivadoCredencial(decodeURIComponent('${encodeURIComponent(String(u.idFileName))}'))">Ver cédula</button>`
+              : "";
+
+          return `
+            <div class="item-card">
+              <div class="item-top">
+                <div>
+                  <strong>@${u.username}</strong>
+                  <div class="muted-note">${u.email} · Cédula: <strong>${u.cedula || "N/D"}</strong></div>
+                  <div class="muted-note">${u.city || ""}, ${u.state || ""}, ${u.country || ""} — ${u.address || ""}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  ${btnVerCedula}
+                  <button type="button" class="btn btn-success btn-sm" onclick="verificarCliente('${u.id}')">Verificar cliente</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
     function renderPortalAdminTotal() {
       const adminSec = document.getElementById("view-admin-total");
       const navBtn = document.getElementById("nav-admin-total");
@@ -3433,6 +3592,26 @@
 
       if (navBtn) navBtn.style.display = "flex";
 
+      const techsPendientes = state.technicians.filter((t) => !t.verified);
+      const pendingTechUsernames = new Set(techsPendientes.map((t) => t.username));
+      const clientesPendientes = state.users.filter((u) => {
+        const esAdminCuenta =
+          u.role === "dueno" || OWNER_EMAILS.includes(String(u.email || "").toLowerCase());
+        if (esAdminCuenta || u.isBlocked) return false;
+        if (u.role === "tecnico" || pendingTechUsernames.has(u.username)) return false;
+        return !u.clientVerified;
+      });
+
+      const admTechCount = document.getElementById("admin-count-techs-pendientes");
+      const admTechList = document.getElementById("admin-lista-tecnicos-pendientes");
+      if (admTechCount) admTechCount.textContent = String(techsPendientes.length);
+      if (admTechList) admTechList.innerHTML = construirHtmlTecnicosPendientes(techsPendientes);
+
+      const admCliCount = document.getElementById("admin-count-clients-pendientes");
+      const admCliList = document.getElementById("admin-lista-clientes-pendientes");
+      if (admCliCount) admCliCount.textContent = String(clientesPendientes.length);
+      if (admCliList) admCliList.innerHTML = construirHtmlClientesPendientes(clientesPendientes);
+
       const kpisEl = document.getElementById("admin-kpis-resumen");
       const totalBloqueados = state.users.filter((u) => u.isBlocked).length;
       const totalMovimientos =
@@ -3441,9 +3620,9 @@
       if (kpisEl) {
         kpisEl.innerHTML = `
           <div class="wallet-box">
-            <span>Cuentas / Bloqueadas</span>
-            <strong>${state.users.length} / ${totalBloqueados}</strong>
-            <small>Control de normas</small>
+            <span>Pendientes por verificar</span>
+            <strong>${techsPendientes.length} Téc. / ${clientesPendientes.length} Cli.</strong>
+            <small>Bloqueados: ${totalBloqueados} · Cuentas: ${state.users.length}</small>
           </div>
           <div class="wallet-box">
             <span>Movimientos totales</span>
@@ -3459,7 +3638,8 @@
         const filtradas = state.users.filter((u) => {
           if (!q) return true;
           const estadoTxt = u.isBlocked ? "bloqueado bloqueada" : "activo activa";
-          return `${u.username || ""} ${u.email || ""} ${u.role || ""} ${estadoTxt}`.toLowerCase().includes(q);
+          const verifTxt = u.clientVerified ? "verificado" : "pendiente sin verificar";
+          return `${u.username || ""} ${u.email || ""} ${u.role || ""} ${estadoTxt} ${verifTxt}`.toLowerCase().includes(q);
         });
 
         cuentasEl.innerHTML = filtradas.length
@@ -3477,7 +3657,12 @@
 
                 const btnVerificarTech =
                   techAsociado && !techAsociado.verified
-                    ? `<button type="button" class="btn btn-success btn-sm" onclick="aprobarTecnico('${techAsociado.id}')">Verificar</button>`
+                    ? `<button type="button" class="btn btn-success btn-sm" onclick="aprobarTecnico('${techAsociado.id}')">Autorizar técnico</button>`
+                    : "";
+
+                const btnVerificarCli =
+                  !esAdminCuenta && !techAsociado && !u.clientVerified
+                    ? `<button type="button" class="btn btn-success btn-sm" onclick="verificarCliente('${u.id}')">Verificar cliente</button>`
                     : "";
 
                 const btnAccion = esAdminCuenta
@@ -3486,19 +3671,26 @@
                   ? `<button type="button" class="btn btn-success btn-sm" onclick="adminCambiarBloqueoUsuario('${u.id}', false)">Desbloquear</button>`
                   : `<button type="button" class="btn btn-danger btn-sm" onclick="adminCambiarBloqueoUsuario('${u.id}', true)">Bloquear</button>`;
 
+                const estadoVerifBadge = techAsociado
+                  ? `<span class="tag ${techAsociado.verified ? "tag-ok" : "tag-warn"}">${techAsociado.verified ? "Técnico autorizado" : "Técnico pendiente"}</span>`
+                  : esAdminCuenta
+                  ? `<span class="tag tag-ok">Verificado</span>`
+                  : `<span class="tag ${u.clientVerified ? "tag-ok" : "tag-warn"}">${u.clientVerified ? "Cliente verificado" : "Cliente pendiente"}</span>`;
+
                 return `
                   <div class="item-card">
                     <div class="item-top">
                       <div>
                         <strong>@${u.username}</strong>
                         <div class="muted-note">${u.email} · Rol: <strong>${esAdminCuenta ? "dueno" : u.role}</strong> · Cédula: ${u.cedula || "N/D"}</div>
-                        ${techAsociado ? `<div class="muted-note">Perfil técnico: <strong>${techAsociado.verified ? "Verificado" : "En revisión"}</strong></div>` : ""}
                         ${u.isBlocked ? `<div class="muted-note" style="color:#f87171;">Bloqueado: ${u.blockedReason || "Normas"}</div>` : ""}
                       </div>
                       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                         <span class="tag ${u.isBlocked ? "tag-danger" : "tag-ok"}">${u.isBlocked ? "Bloqueado" : "Activo"}</span>
+                        ${estadoVerifBadge}
                         ${btnVerCedula}
                         ${btnVerificarTech}
+                        ${btnVerificarCli}
                         ${btnAccion}
                       </div>
                     </div>
@@ -3605,6 +3797,27 @@
         if (cuentasCard) {
           if (esDueno()) {
             cuentasCard.style.display = "block";
+
+            const techsPendientes = state.technicians.filter((t) => !t.verified);
+            const pendingTechUsernames = new Set(techsPendientes.map((t) => t.username));
+            const clientesPendientes = state.users.filter((u) => {
+              const esAdminCuenta =
+                u.role === "dueno" || OWNER_EMAILS.includes(String(u.email || "").toLowerCase());
+              if (esAdminCuenta || u.isBlocked) return false;
+              if (u.role === "tecnico" || pendingTechUsernames.has(u.username)) return false;
+              return !u.clientVerified;
+            });
+
+            const regTechCount = document.getElementById("reg-count-techs-pendientes");
+            const regTechList = document.getElementById("reg-lista-tecnicos-pendientes");
+            if (regTechCount) regTechCount.textContent = String(techsPendientes.length);
+            if (regTechList) regTechList.innerHTML = construirHtmlTecnicosPendientes(techsPendientes);
+
+            const regCliCount = document.getElementById("reg-count-clients-pendientes");
+            const regCliList = document.getElementById("reg-lista-clientes-pendientes");
+            if (regCliCount) regCliCount.textContent = String(clientesPendientes.length);
+            if (regCliList) regCliList.innerHTML = construirHtmlClientesPendientes(clientesPendientes);
+
             if (listaUsuarios) {
               listaUsuarios.innerHTML = state.users
                 .map(
@@ -3680,7 +3893,7 @@
                   const calText = typeof t.avgRating === "number" ? `${t.avgRating.toFixed(1)} ★ (${t.ratingCount})` : "Sin calificación";
                   const aprobarBtn =
                     esDueno() && !t.verified
-                      ? `<button type="button" class="btn btn-success btn-sm" onclick="aprobarTecnico('${t.id}')">Verificar</button>`
+                      ? `<button type="button" class="btn btn-success btn-sm" onclick="aprobarTecnico('${t.id}')">Verificar y autorizar</button>`
                       : "";
                   return `
                     <div class="item-card">
@@ -3688,12 +3901,12 @@
                         <div>
                           <strong>@${t.username}</strong>
                           <div class="tech-badges-row">
-                            <span class="tag ${t.verified ? "tag-ok" : "tag-warn"}">${t.verified ? "Verificado" : "En revisión"}</span>
+                            <span class="tag ${t.verified ? "tag-ok" : "tag-warn"}">${t.verified ? "Verificado y autorizado" : "Esperando autorización"}</span>
                             <span class="rating-pill">${calText}</span>
                             <span class="cred-pill">${t.credentialsCount || 0} credenciales</span>
                           </div>
                         </div>
-                        <div style="display:flex;gap:6px;">
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
                           ${aprobarBtn}
                           <button type="button" class="btn btn-secondary btn-sm" onclick="abrirCredencialesTecnico('${t.id}')">Ver credenciales</button>
                         </div>
@@ -3787,18 +4000,24 @@
           listaSolEl.innerHTML = reqs.length
             ? reqs
                 .map((r) => {
-                  const isTechOrOwner =
-                    state.activeUser &&
-                    (esDueno() || state.activeUser.role === "tecnico" || state.technicians.some((t) => t.username === state.activeUser.username));
+                  const techRecord = state.activeUser
+                    ? state.technicians.find((t) => t.username === state.activeUser.username)
+                    : null;
+                  const isVerifiedTechOrOwner =
+                    state.activeUser && (esDueno() || Boolean(techRecord && techRecord.verified));
+                  const isPendingTech =
+                    state.activeUser && !esDueno() && Boolean(techRecord && !techRecord.verified);
                   const isClientOrOwner =
                     state.activeUser && (esDueno() || state.activeUser.username === r.requester);
 
                   const btnTomar =
-                    isTechOrOwner && !r.technician && r.status !== "culminada"
+                    isVerifiedTechOrOwner && !r.technician && r.status !== "culminada"
                       ? `<button type="button" class="btn btn-primary btn-sm" onclick="tomarTrabajo('${r.id}')">Tomar trabajo con este cliente</button>`
+                      : isPendingTech && !r.technician && r.status !== "culminada"
+                      ? `<span class="tag tag-warn">Esperando autorización para tomar trabajo</span>`
                       : "";
                   const btnReporte =
-                    isTechOrOwner && r.status !== "culminada"
+                    isVerifiedTechOrOwner && r.status !== "culminada"
                       ? `<button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalReporteTecnico('${r.id}')">Reportar trabajo</button>`
                       : "";
                   const btnCulminar =
