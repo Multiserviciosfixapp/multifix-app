@@ -71,16 +71,16 @@
     }
 
     .mf-wrench-anim {
-      animation: mfWrenchMotion 1.4s ease-in-out infinite;
+      animation: mfWrenchMotion 1.25s ease-in-out infinite;
       transform-origin: center;
     }
 
     @keyframes mfWrenchMotion {
       0%, 100% {
-        transform: translate(-3px, 2px) rotate(-24deg);
+        transform: translate(-4px, 2px) rotate(-26deg);
       }
       50% {
-        transform: translate(3px, -2px) rotate(24deg);
+        transform: translate(4px, -2px) rotate(26deg);
       }
     }
 
@@ -1119,7 +1119,7 @@
             <input
               type="text"
               id="filtro-ubicacion-tecnicos"
-              placeholder="Ej. Cumaná o Sucre"
+              placeholder="Ej. Maturín o Monagas"
               oninput="renderTodo()"
             />
           </div>
@@ -1470,7 +1470,7 @@
                 <option value="Bancamiga">Bancamiga</option>
                 <option value="Polygon">Polygon</option>
                 <option value="Arbitrum">Arbitrum</option>
-                <option value="Tron (TRC20)">Tron (TRC20)</option>
+                <option value="Tron (TRC20)">Tron / TRC20</option>
               </select>
             </div>
 
@@ -1820,17 +1820,19 @@
   </nav>
 
   <script>
+    const INTRO_DURATION_MS = 2500;
+    let introTimerId = null;
+
     function cerrarIntroAnimada() {
+      if (introTimerId) {
+        clearTimeout(introTimerId);
+        introTimerId = null;
+      }
       const overlay = document.getElementById("mf-intro-overlay");
       if (!overlay) return;
       overlay.classList.add("hidden");
       overlay.style.display = "none";
     }
-
-    setTimeout(cerrarIntroAnimada, 1400);
-    window.addEventListener("DOMContentLoaded", () => {
-      setTimeout(cerrarIntroAnimada, 1400);
-    });
 
     const SUPABASE_URL = "https://hbbjcxboizgsnotnatoi.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiYmpjeGJvaXpnc25vdG5hdG9pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODk1NzksImV4cCI6MjExMTU2NTU3OX0.G7YsM5f5_JIxqLQfPffke-yqRAJ9gHO191ofj0A0o9w";
@@ -2674,8 +2676,8 @@
             credentials_count: files.length,
             credentials_files: files,
             bio,
-            city: userObj.city || "Cumaná",
-            state: userObj.state || "Sucre",
+            city: userObj.city || "Maturín",
+            state: userObj.state || "Monagas",
             country: userObj.country || "Venezuela",
             verified: false
           },
@@ -2707,8 +2709,8 @@
             credentialsCount: files.length,
             credentialsFiles: files,
             bio,
-            city: userObj.city || "Cumaná",
-            state: userObj.state || "Sucre",
+            city: userObj.city || "Maturín",
+            state: userObj.state || "Monagas",
             country: userObj.country || "Venezuela",
             status: "en_revision",
             verified: false,
@@ -3981,14 +3983,13 @@
         }
       } catch (err) {
         console.warn("Error en renderTodo:", err);
-      } finally {
-        cerrarIntroAnimada();
       }
     }
 
     actualizarEquivalenteRetiro();
     renderTodo();
     restaurarSesionSupabase();
+    introTimerId = setTimeout(cerrarIntroAnimada, INTRO_DURATION_MS);
   </script>
 </body>
 </html>
