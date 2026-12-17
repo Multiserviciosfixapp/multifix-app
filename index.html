@@ -120,6 +120,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -160,6 +161,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .status-pill {
@@ -1002,6 +1004,7 @@
         </div>
       </div>
       <div class="topbar-right">
+        <div id="live-datetime-badge" class="status-pill">Cargando fecha y hora...</div>
         <div id="session-badge" class="status-pill">Sin sesión</div>
         <button type="button" id="btn-auth-top" class="btn btn-primary btn-sm" onclick="abrirModalLogin()">
           Iniciar sesión
@@ -1396,7 +1399,8 @@
         <div class="fx-bar">
           <div>
             <strong>Tasa de referencia (Bs / USD):</strong>
-            <span class="muted-note" style="display:block;margin-top:2px;">Ajustable para cálculos en bolívares.</span>
+            <span id="fx-live-datetime" class="muted-note" style="display:block;margin-top:2px;color:#cbd5e1;">Fecha y hora actual: --/--/---- --:--:--</span>
+            <span id="fx-updated-at" class="muted-note" style="display:block;margin-top:2px;">Última actualización de tasa: --/--/---- --:--:--</span>
           </div>
           <div class="fx-inline">
             <input type="number" id="fx-rate-input" step="0.01" min="1" value="939.55" oninput="actualizarTasaCambio()" />
@@ -1411,7 +1415,7 @@
         <span class="badge">Recargar wallet</span>
         <h2>Recarga con Pago Móvil, Transferencia, USDC o USDT</h2>
         <p>
-          Registra tu operación en <strong>Bolívares (VES)</strong> o <strong>USD</strong> y pega la referencia bancaria o hash (`tx_hash`).
+          Registra tu operación en <strong>Bolívares (VES)</strong> o <strong>USD</strong> y pega la referencia bancaria o hash (<code>tx_hash</code>).
         </p>
 
         <div class="bank-info-box" style="margin-top: 10px;">
@@ -1895,6 +1899,33 @@
       overlay.style.display = "none";
     }
 
+    function formatearFechaHoraActual(date = new Date()) {
+      const fecha = date.toLocaleDateString("es-VE", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+      const hora = date.toLocaleTimeString("es-VE", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+      return { fecha, hora, completa: `${fecha} · ${hora}` };
+    }
+
+    function actualizarFechaHoraEnVivo() {
+      const ahora = formatearFechaHoraActual(new Date());
+      const badge = document.getElementById("live-datetime-badge");
+      if (badge) {
+        badge.textContent = ahora.completa;
+      }
+      const fxLive = document.getElementById("fx-live-datetime");
+      if (fxLive) {
+        fxLive.textContent = `Fecha y hora actual: ${ahora.completa}`;
+      }
+    }
+
     const SUPABASE_URL = "https://hbbjcxboizgsnotnatoi.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiYmpjeGJvaXpnc25vdG5hdG9pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODk1NzksImV4cCI6MjExMTU2NTU3OX0.G7YsM5f5_JIxqLQfPffke-yqRAJ9gHO191ofj0A0o9w";
     const OWNER_EMAILS = ["multiserviciosberkotapp@gmail.com"];
@@ -2058,13 +2089,14 @@
       return data;
     }
 
-    const STORAGE_KEY = "multifix_state_v33";
+    const STORAGE_KEY = "multifix_state_v34";
     let rutaPrimerPaso = "cliente";
     let filtroRapidoTecnicos = "todos";
 
     const estadoInicial = {
       activeUser: null,
       fxRateVesPerUsd: 939.55,
+      fxUpdatedAt: formatearFechaHoraActual().completa,
       wallets: {
         users: {},
         technicians: {},
@@ -2085,6 +2117,7 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem("multifix_state_v33") ||
           localStorage.getItem("multifix_state_v32") ||
           localStorage.getItem("multifix_state_v31") ||
           localStorage.getItem("multifix_state_v30");
@@ -2106,7 +2139,8 @@
         return {
           ...JSON.parse(JSON.stringify(estadoInicial)),
           ...parsed,
-          fxRateVesPerUsd: Math.max(1, Number(parsed.fxRateVesPerUsd || estadoInicial.fxRateVesPerUsd))
+          fxRateVesPerUsd: Math.max(1, Number(parsed.fxRateVesPerUsd || estadoInicial.fxRateVesPerUsd)),
+          fxUpdatedAt: parsed.fxUpdatedAt || formatearFechaHoraActual().completa
         };
       } catch {
         return JSON.parse(JSON.stringify(estadoInicial));
@@ -2134,6 +2168,7 @@
       const input = document.getElementById("fx-rate-input");
       const val = Math.max(1, Number(input?.value || getFxRate()));
       state.fxRateVesPerUsd = val;
+      state.fxUpdatedAt = formatearFechaHoraActual(new Date()).completa;
       guardarEstado();
       autocompletarMontoUsd();
       actualizarEquivalenteRetiro();
@@ -3827,6 +3862,11 @@
           fxInput.value = getFxRate().toFixed(2);
         }
 
+        const fxUpdatedEl = document.getElementById("fx-updated-at");
+        if (fxUpdatedEl) {
+          fxUpdatedEl.textContent = `Última actualización de tasa: ${state.fxUpdatedAt || formatearFechaHoraActual().completa}`;
+        }
+
         const badge = document.getElementById("session-badge");
         const authBtn = document.getElementById("btn-auth-top");
         const activeCard = document.getElementById("active-user-card");
@@ -4295,6 +4335,8 @@
       }
     }
 
+    actualizarFechaHoraEnVivo();
+    setInterval(actualizarFechaHoraEnVivo, 1000);
     actualizarEquivalenteRetiro();
     renderTodo();
     restaurarSesionSupabase();
