@@ -575,6 +575,7 @@
       align-items: flex-start;
       gap: 8px;
       margin-bottom: 6px;
+      flex-wrap: wrap;
     }
 
     .tech-badges-row {
@@ -1738,14 +1739,14 @@
         <span class="badge">Portal de Administrador Total · Dueño</span>
         <h2>Control global de usuarios, técnicos y movimientos</h2>
         <p>
-          Supervisa todos los movimientos de clientes y técnicos, aprueba recargas o verificaciones y bloquea o reactiva cuentas que incumplan las normas.
+          Supervisa todos los movimientos de clientes y técnicos, revisa cédulas, verifica técnicos, aprueba recargas y bloquea o reactiva cuentas que incumplan las normas.
         </p>
         <div id="admin-kpis-resumen" class="wallet-grid" style="margin-top: 12px;"></div>
       </div>
 
       <div class="card">
         <span class="badge">Control de cuentas</span>
-        <h2>Usuarios y técnicos registrados (Bloquear / Reactivar)</h2>
+        <h2>Usuarios y técnicos registrados (Ver cédula / Verificar / Bloquear)</h2>
         <div class="form-group" style="margin-top: 10px;">
           <label for="admin-buscar-cuenta">Buscar por @usuario, correo o rol</label>
           <input
@@ -1821,6 +1822,8 @@
   <script>
     const SUPABASE_URL = "https://hbbjcxboizgsnotnatoi.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhiYmpjeGJvaXpnc25vdG5hdG9pIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5ODk1NzksImV4cCI6MjExMTU2NTU3OX0.G7YsM5f5_JIxqLQfPffke-yqRAJ9gHO191ofj0A0o9w";
+    const OWNER_EMAILS = ["multiserviciosberkotapp@gmail.com"];
+
     const supabaseClient =
       SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase
         ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -2044,11 +2047,18 @@
     }
 
     function esDueno() {
-      return Boolean(state.activeUser && state.activeUser.role === "dueno" && !state.activeUser.isBlocked);
+      if (!state.activeUser) return false;
+      const email = String(state.activeUser.email || "").toLowerCase();
+      return (
+        OWNER_EMAILS.includes(email) ||
+        (state.activeUser.role === "dueno" && !state.activeUser.isBlocked)
+      );
     }
 
     function usuarioEstaBloqueado(profile) {
-      return Boolean(profile && profile.is_blocked === true);
+      if (!profile) return false;
+      if (OWNER_EMAILS.includes(String(profile.email || "").toLowerCase())) return false;
+      return Boolean(profile.is_blocked === true);
     }
 
     async function manejarUsuarioBloqueado(profile) {
@@ -2077,7 +2087,10 @@
         (u) => u.id === state.activeUser.id || u.username === state.activeUser.username
       );
 
-      if (state.activeUser.isBlocked || usuarioEstaBloqueado(perfilLocal)) {
+      if (
+        !OWNER_EMAILS.includes(String(state.activeUser.email || "").toLowerCase()) &&
+        (state.activeUser.isBlocked || usuarioEstaBloqueado(perfilLocal))
+      ) {
         manejarUsuarioBloqueado(perfilLocal || state.activeUser);
         return false;
       }
@@ -2088,7 +2101,10 @@
     function construirUsuarioActivoDesdePerfil(authUser, profile) {
       const email = (profile?.email || authUser?.email || "").toLowerCase();
       const fallbackUsername = email ? email.split("@")[0] : "usuario";
-      const rolNormalizado = String(profile?.role || "cliente").toLowerCase();
+      const esCorreoDueno = OWNER_EMAILS.includes(email);
+      const rolNormalizado = esCorreoDueno
+        ? "dueno"
+        : String(profile?.role || "cliente").toLowerCase();
 
       return {
         id: profile?.id || authUser.id,
@@ -2096,8 +2112,8 @@
         username: profile?.username || fallbackUsername,
         email: authUser.email || profile?.email || "",
         role: rolNormalizado,
-        isBlocked: Boolean(profile?.is_blocked),
-        blockedReason: profile?.blocked_reason || ""
+        isBlocked: esCorreoDueno ? false : Boolean(profile?.is_blocked),
+        blockedReason: esCorreoDueno ? "" : (profile?.blocked_reason || "")
       };
     }
 
@@ -2170,7 +2186,7 @@
 
       if (mostrarBienvenida && state.activeUser) {
         mostrarToast(
-          state.activeUser.role === "dueno"
+          esDueno()
             ? `Sesión iniciada como Dueño (@${state.activeUser.username}). Portal de Administrador Total habilitado.`
             : `Sesión iniciada como @${state.activeUser.username}.`
         );
@@ -2205,8 +2221,8 @@
             address: p.address || "",
             idFileName: p.id_file_path || "",
             passportFileName: p.passport_file_path || null,
-            role: p.role || "cliente",
-            isBlocked: Boolean(p.is_blocked),
+            role: OWNER_EMAILS.includes(String(p.email || "").toLowerCase()) ? "dueno" : (p.role || "cliente"),
+            isBlocked: OWNER_EMAILS.includes(String(p.email || "").toLowerCase()) ? false : Boolean(p.is_blocked),
             blockedReason: p.blocked_reason || "",
             specialties: []
           }));
@@ -2513,7 +2529,11 @@
       }
 
       const authUserId = authData.user?.id;
-      const roleAsignado = tipo === "tecnico" ? "tecnico" : "cliente";
+      const roleAsignado = OWNER_EMAILS.includes(email)
+        ? "dueno"
+        : tipo === "tecnico"
+        ? "tecnico"
+        : "cliente";
 
       let idFilePath = idFileObj?.name || "cedula_subida.jpg";
       let passportFilePath = passportFileObj?.name || null;
@@ -3009,910 +3029,4 @@
 
       const workPerformed = document.getElementById("ccp-trabajo-confirmado").value.trim();
       const techRating = Number(document.getElementById("ccp-rating-tecnico").value || 5);
-      const appRating = Number(document.getElementById("ccp-rating-app").value || 5);
-      const ratingComment = document.getElementById("ccp-comentario-calificacion").value.trim();
-      const totalPaid = Math.max(0.01, Number(document.getElementById("ccp-monto-pagar").value || 0));
-      const paymentMethod = document.getElementById("ccp-metodo-pago").value;
-      const paymentRef = document.getElementById("ccp-referencia-pago").value.trim();
-
-      const laborAmount = Number(req.laborAmount || totalPaid);
-      const partsAmount = Number(req.partsPaidAmount || 0);
-      const { comisionDueno, netoTecnico } = calcularLiquidacionServicio(laborAmount);
-
-      try {
-        if (supabaseClient && esUuidValido(req.id)) {
-          await ejecutarLiquidacionRpcSupabase(req, {
-            laborAmount,
-            partsAmount,
-            totalPaid,
-            paymentMethod,
-            paymentReference: paymentRef,
-            workPerformed,
-            techRating,
-            appRating,
-            ratingComment
-          });
-          await cargarDesdeSupabase();
-        } else {
-          req.workPerformed = workPerformed;
-          req.techRating = techRating;
-          req.appRating = appRating;
-          req.ratingComment = ratingComment;
-          req.totalPaid = totalPaid;
-          req.paymentMethod = paymentMethod;
-          req.paymentRef = paymentRef;
-          req.paidInApp = true;
-          req.status = "culminada";
-
-          if (req.technician) {
-            state.wallets.technicians[req.technician] = Number(state.wallets.technicians[req.technician] || 0) + netoTecnico;
-          }
-          state.wallets.owner = Number(state.wallets.owner || 0) + comisionDueno;
-          if (partsAmount > 0) {
-            state.wallets.partsSales = Number(state.wallets.partsSales || 0) + partsAmount;
-          }
-          guardarEstado();
-        }
-      } catch (err) {
-        mostrarToast(err.message || "Error liquidando servicio.");
-        return;
-      }
-
-      cerrarModal("modal-culminar-calificar-pagar");
-      mostrarToast("Servicio culminado, calificado y liquidado.");
-      renderTodo();
-    }
-
-    function aplicarFiltroRapidoTecnicos(tipo) {
-      filtroRapidoTecnicos = tipo;
-      document.querySelectorAll("#filtro-rapido-tecnicos .chip-btn").forEach((b) => b.classList.remove("active"));
-      if (tipo === "todos") document.getElementById("chip-todos")?.classList.add("active");
-      if (tipo === "exp_alta") document.getElementById("chip-exp-alta")?.classList.add("active");
-      if (tipo === "cred_alta") document.getElementById("chip-cred-alta")?.classList.add("active");
-      renderTodo();
-    }
-
-    function limpiarFiltrosTecnicos() {
-      filtroRapidoTecnicos = "todos";
-      document.getElementById("buscar-usuario-tecnicos").value = "";
-      document.getElementById("filtro-especialidad-tecnicos").value = "todas";
-      document.getElementById("filtro-ubicacion-tecnicos").value = "";
-      document.getElementById("filtro-calificacion-tecnicos").value = "todas";
-      document.getElementById("filtro-experiencia-tecnicos").value = "todas";
-      document.getElementById("orden-tecnicos").value = "calificacion_desc";
-      aplicarFiltroRapidoTecnicos("todos");
-    }
-
-    function aplicarFiltroRapidoSolicitudes(estado) {
-      document.getElementById("filtro-solicitudes-estado").value = estado;
-      document.querySelectorAll("#filtro-rapido-solicitudes .chip-btn").forEach((b) => b.classList.remove("active"));
-      const map = {
-        todas: "chip-sol-todas",
-        sin_tecnico: "chip-sol-disponibles",
-        asignadas: "chip-sol-asignadas",
-        pendiente_confirmar: "chip-sol-por-confirmar",
-        culminada: "chip-sol-culminadas"
-      };
-      document.getElementById(map[estado] || "chip-sol-todas")?.classList.add("active");
-      renderTodo();
-    }
-
-    function limpiarFiltrosSolicitudes() {
-      document.getElementById("buscar-solicitudes").value = "";
-      document.getElementById("filtro-solicitudes-categoria").value = "todas";
-      document.getElementById("filtro-solicitudes-tecnico").value = "todas";
-      document.getElementById("orden-solicitudes").value = "fecha_desc";
-      aplicarFiltroRapidoSolicitudes("todas");
-    }
-
-    function ajustarCamposRecarga() {
-      const method = document.getElementById("topup-method").value;
-      const refLabel = document.getElementById("topup-ref-label");
-      const currLabel = document.getElementById("topup-amount-curr-label");
-      if (method === "usdt" || method === "usdc") {
-        refLabel.textContent = `Hash de transacción (tx_hash) ${method.toUpperCase()} *`;
-        currLabel.textContent = `Monto enviado (${method.toUpperCase()}) *`;
-      } else {
-        refLabel.textContent = "Referencia de Pago Móvil / Transferencia *";
-        currLabel.textContent = "Monto enviado (Bs / VES) *";
-      }
-      autocompletarMontoUsd();
-    }
-
-    function autocompletarMontoUsd() {
-      const method = document.getElementById("topup-method").value;
-      const val = Number(document.getElementById("topup-amount-currency").value || 0);
-      if (val <= 0) return;
-      if (method === "usdt" || method === "usdc") {
-        document.getElementById("topup-amount-usd").value = val.toFixed(2);
-      } else {
-        document.getElementById("topup-amount-usd").value = (val / getFxRate()).toFixed(2);
-      }
-    }
-
-    function autocompletarMontoVes() {
-      const method = document.getElementById("topup-method").value;
-      const usd = Number(document.getElementById("topup-amount-usd").value || 0);
-      if (usd <= 0) return;
-      if (method === "usdt" || method === "usdc") {
-        document.getElementById("topup-amount-currency").value = usd.toFixed(2);
-      } else {
-        document.getElementById("topup-amount-currency").value = (usd * getFxRate()).toFixed(2);
-      }
-    }
-
-    function actualizarEquivalenteRetiro() {
-      const amt = Number(document.getElementById("wd-amount")?.value || 0);
-      const el = document.getElementById("wd-ves-preview");
-      if (el) {
-        el.textContent = `Equivalente estimado en Bs: ${formatVes(amt)} (Tasa: ${getFxRate().toFixed(2)} Bs/USD)`;
-      }
-    }
-
-    async function registrarRecargaWallet(event) {
-      event.preventDefault();
-      if (!validarSesionActivaNoBloqueada()) return;
-      const method = document.getElementById("topup-method").value;
-      const network = document.getElementById("topup-network").value;
-      const amountCurrency = Number(document.getElementById("topup-amount-currency").value || 0);
-      const amountUsd = Math.max(0.01, Number(document.getElementById("topup-amount-usd").value || 0));
-      const reference = document.getElementById("topup-reference").value.trim();
-
-      const esBancario = method === "pago_movil" || method === "transferencia";
-      const statusInicial = esBancario ? "pendiente" : "aprobada";
-
-      if (supabaseClient) {
-        const { error } = await supabaseClient.from("wallet_topups").insert({
-          profile_id: esUuidValido(state.activeUser.id) ? state.activeUser.id : null,
-          username: state.activeUser.username,
-          method,
-          network,
-          currency: method === "usdt" || method === "usdc" ? method.toUpperCase() : "VES",
-          amount_currency: amountCurrency,
-          amount_usd: amountUsd,
-          fx_rate: getFxRate(),
-          reference,
-          status: statusInicial
-        });
-        if (error) {
-          mostrarToast("Error registrando recarga: " + error.message);
-          return;
-        }
-        await cargarDesdeSupabase();
-      } else {
-        state.topups.unshift({
-          id: "top-" + Date.now(),
-          profileId: state.activeUser.id,
-          username: state.activeUser.username,
-          method,
-          network,
-          currency: method === "usdt" || method === "usdc" ? method.toUpperCase() : "VES",
-          amountCurrency,
-          amountUsd,
-          fxRate: getFxRate(),
-          reference,
-          status: statusInicial,
-          date: new Date().toISOString().slice(0, 10)
-        });
-        if (!esBancario) {
-          state.wallets.users[state.activeUser.username] =
-            Number(state.wallets.users[state.activeUser.username] || 0) + amountUsd;
-        }
-        guardarEstado();
-      }
-
-      document.getElementById("form-recarga-wallet").reset();
-      ajustarCamposRecarga();
-      mostrarToast(
-        esBancario
-          ? "Recarga registrada como PENDIENTE hasta verificación bancaria."
-          : `+$${amountUsd.toFixed(2)} acreditados.`
-      );
-      renderTodo();
-    }
-
-    async function aprobarRecargaWallet(topupId) {
-      if (!esDueno()) return;
-      const top = state.topups.find((t) => t.id === topupId);
-      if (!top || top.status === "aprobada") return;
-
-      if (supabaseClient && esUuidValido(topupId)) {
-        const { error } = await supabaseClient
-          .from("wallet_topups")
-          .update({ status: "aprobada" })
-          .eq("id", topupId);
-        if (error) {
-          mostrarToast("Error aprobando recarga: " + error.message);
-          return;
-        }
-        if (esUuidValido(top.profileId)) {
-          const prevBal = Number(state.wallets.users[top.username] || 0);
-          await supabaseClient
-            .from("profiles")
-            .update({ wallet_user_usd: prevBal + Number(top.amountUsd || 0) })
-            .eq("id", top.profileId);
-        }
-        await cargarDesdeSupabase();
-      } else {
-        top.status = "aprobada";
-        state.wallets.users[top.username] =
-          Number(state.wallets.users[top.username] || 0) + Number(top.amountUsd || 0);
-        guardarEstado();
-      }
-
-      mostrarToast(`Recarga de @${top.username} aprobada.`);
-      renderTodo();
-    }
-
-    async function solicitarRetiroWallet(event) {
-      event.preventDefault();
-      if (!validarSesionActivaNoBloqueada()) return;
-      if (state.activeUser.role !== "tecnico" && state.activeUser.role !== "dueno") {
-        mostrarToast("Solo técnicos y dueño pueden retirar saldo de la wallet.");
-        return;
-      }
-
-      const amount = Math.max(0.01, Number(document.getElementById("wd-amount").value || 0));
-      const method = document.getElementById("wd-method").value;
-      const bank = document.getElementById("wd-bank").value;
-      const idPhone = document.getElementById("wd-id-phone").value.trim();
-      const destination = document.getElementById("wd-destination").value.trim();
-
-      const disponible = esDueno()
-        ? Number(state.wallets.owner || 0)
-        : Number(state.wallets.technicians[state.activeUser.username] || 0);
-
-      if (amount > disponible) {
-        mostrarToast(`Saldo insuficiente. Disponible: $${disponible.toFixed(2)}`);
-        return;
-      }
-
-      if (supabaseClient) {
-        const { error } = await supabaseClient.from("wallet_withdrawals").insert({
-          profile_id: esUuidValido(state.activeUser.id) ? state.activeUser.id : null,
-          username: state.activeUser.username,
-          role: state.activeUser.role,
-          amount_usd: amount,
-          amount_ves: Number((amount * getFxRate()).toFixed(2)),
-          fx_rate: getFxRate(),
-          method,
-          bank_or_network: bank,
-          id_or_phone: idPhone,
-          destination,
-          status: "procesado"
-        });
-        if (error) {
-          mostrarToast("Error solicitando retiro: " + error.message);
-          return;
-        }
-        if (!esDueno() && esUuidValido(state.activeUser.id)) {
-          await supabaseClient
-            .from("profiles")
-            .update({ wallet_tech_usd: Number((disponible - amount).toFixed(2)) })
-            .eq("id", state.activeUser.id);
-        }
-        await cargarDesdeSupabase();
-      } else {
-        if (esDueno()) {
-          state.wallets.owner = Number((disponible - amount).toFixed(2));
-        } else {
-          state.wallets.technicians[state.activeUser.username] = Number((disponible - amount).toFixed(2));
-        }
-        state.withdrawals.unshift({
-          id: "wd-" + Date.now(),
-          username: state.activeUser.username,
-          role: state.activeUser.role,
-          amount,
-          amountVes: Number((amount * getFxRate()).toFixed(2)),
-          fxRate: getFxRate(),
-          method,
-          bank,
-          idPhone,
-          destination,
-          status: "procesado",
-          date: new Date().toISOString().slice(0, 10)
-        });
-        guardarEstado();
-      }
-
-      document.getElementById("form-retiro-wallet").reset();
-      actualizarEquivalenteRetiro();
-      mostrarToast("Solicitud de retiro registrada.");
-      renderTodo();
-    }
-
-    async function adminCambiarBloqueoUsuario(profileId, bloquear) {
-      if (!esDueno()) {
-        mostrarToast("Solo el dueño puede bloquear o desbloquear usuarios.");
-        return;
-      }
-
-      let motivo = "";
-      if (bloquear) {
-        motivo =
-          window.prompt("Motivo del bloqueo por incumplimiento de normas:", "Incumplimiento de las normas de MultiFix") ||
-          "Incumplimiento de normas";
-      }
-
-      if (supabaseClient && esUuidValido(profileId)) {
-        const { error } = await supabaseClient.rpc("admin_set_user_blocked", {
-          p_profile_id: profileId,
-          p_blocked: Boolean(bloquear),
-          p_reason: motivo
-        });
-        if (error) {
-          mostrarToast("Error al actualizar bloqueo: " + error.message);
-          return;
-        }
-        await cargarDesdeSupabase();
-      } else {
-        const usr = state.users.find((u) => u.id === profileId);
-        if (usr) {
-          usr.isBlocked = Boolean(bloquear);
-          usr.blockedReason = bloquear ? motivo : "";
-          guardarEstado();
-        }
-      }
-
-      mostrarToast(bloquear ? "Cuenta bloqueada." : "Cuenta reactivada.");
-      renderTodo();
-    }
-
-    function renderPortalAdminTotal() {
-      const adminSec = document.getElementById("view-admin-total");
-      const navBtn = document.getElementById("nav-admin-total");
-
-      if (!esDueno()) {
-        if (adminSec && adminSec.classList.contains("active")) {
-          cambiarVista("inicio");
-          return;
-        }
-        if (adminSec) adminSec.classList.remove("active");
-        if (navBtn) navBtn.style.display = "none";
-        return;
-      }
-
-      if (navBtn) navBtn.style.display = "flex";
-
-      const kpisEl = document.getElementById("admin-kpis-resumen");
-      const totalBloqueados = state.users.filter((u) => u.isBlocked).length;
-      const totalMovimientos =
-        state.requests.length + state.partsSales.length + state.topups.length + state.withdrawals.length;
-
-      if (kpisEl) {
-        kpisEl.innerHTML = `
-          <div class="wallet-box">
-            <span>Cuentas / Bloqueadas</span>
-            <strong>${state.users.length} / ${totalBloqueados}</strong>
-            <small>Control de normas</small>
-          </div>
-          <div class="wallet-box">
-            <span>Movimientos totales</span>
-            <strong>${totalMovimientos}</strong>
-            <small>Servicios, repuestos, wallet</small>
-          </div>
-        `;
-      }
-
-      const q = (document.getElementById("admin-buscar-cuenta")?.value || "").trim().toLowerCase();
-      const cuentasEl = document.getElementById("admin-lista-cuentas");
-      if (cuentasEl) {
-        const filtradas = state.users.filter((u) => {
-          if (!q) return true;
-          const estadoTxt = u.isBlocked ? "bloqueado bloqueada" : "activo activa";
-          return `${u.username || ""} ${u.email || ""} ${u.role || ""} ${estadoTxt}`.toLowerCase().includes(q);
-        });
-
-        cuentasEl.innerHTML = filtradas.length
-          ? filtradas
-              .map((u) => {
-                const esAdminCuenta = u.role === "dueno";
-                const btnAccion = esAdminCuenta
-                  ? `<span class="tag tag-ok">Dueño</span>`
-                  : u.isBlocked
-                  ? `<button type="button" class="btn btn-success btn-sm" onclick="adminCambiarBloqueoUsuario('${u.id}', false)">Desbloquear</button>`
-                  : `<button type="button" class="btn btn-danger btn-sm" onclick="adminCambiarBloqueoUsuario('${u.id}', true)">Bloquear</button>`;
-
-                return `
-                  <div class="item-card">
-                    <div class="item-top">
-                      <div>
-                        <strong>@${u.username}</strong>
-                        <div class="muted-note">${u.email} · Rol: <strong>${u.role}</strong></div>
-                        ${u.isBlocked ? `<div class="muted-note" style="color:#f87171;">Bloqueado: ${u.blockedReason || "Normas"}</div>` : ""}
-                      </div>
-                      <div style="display:flex;align-items:center;gap:6px;">
-                        <span class="tag ${u.isBlocked ? "tag-danger" : "tag-ok"}">${u.isBlocked ? "Bloqueado" : "Activo"}</span>
-                        ${btnAccion}
-                      </div>
-                    </div>
-                  </div>
-                `;
-              })
-              .join("")
-          : `<p class="muted-note">No hay cuentas que coincidan con la búsqueda.</p>`;
-      }
-
-      const movsEl = document.getElementById("admin-lista-movimientos");
-      if (movsEl) {
-        const movimientos = [
-          ...state.requests.map((r) => ({
-            fecha: r.date || "",
-            tipo: "Servicio",
-            detalle: `${r.equipment} · Cliente @${r.requester} · Técnico @${r.technician || "sin asignar"}`,
-            monto: `$${Number(r.totalPaid || r.laborAmount || 0).toFixed(2)}`,
-            estado: r.status
-          })),
-          ...state.partsSales.map((p) => ({
-            fecha: p.date || "",
-            tipo: "Repuesto/Cons.",
-            detalle: `${p.item} (x${p.quantity}) · Cliente @${p.client}`,
-            monto: `$${Number(p.amountPaid || 0).toFixed(2)}`,
-            estado: p.status
-          })),
-          ...state.topups.map((t) => ({
-            fecha: t.date || "",
-            tipo: "Recarga",
-            detalle: `@${t.username} · ${t.method} · Ref ${t.reference}`,
-            monto: `$${Number(t.amountUsd || 0).toFixed(2)}`,
-            estado: t.status
-          })),
-          ...state.withdrawals.map((w) => ({
-            fecha: w.date || "",
-            tipo: "Retiro",
-            detalle: `@${w.username} · ${w.method} (${w.bank || ""})`,
-            monto: `-$${Number(w.amount || 0).toFixed(2)}`,
-            estado: w.status
-          }))
-        ].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
-
-        movsEl.innerHTML = movimientos.length
-          ? movimientos
-              .map(
-                (m) => `
-                <div class="item-card">
-                  <div class="item-top">
-                    <div>
-                      <strong>[${m.tipo}] ${m.detalle}</strong>
-                      <div class="muted-note">Fecha: ${m.fecha || "N/D"}</div>
-                    </div>
-                    <span class="tag">${m.monto} · ${m.estado}</span>
-                  </div>
-                </div>
-              `
-              )
-              .join("")
-          : `<p class="muted-note">Sin movimientos registrados aún.</p>`;
-      }
-    }
-
-    function renderTodo() {
-      const fxInput = document.getElementById("fx-rate-input");
-      if (fxInput && document.activeElement !== fxInput) {
-        fxInput.value = getFxRate().toFixed(2);
-      }
-
-      const badge = document.getElementById("session-badge");
-      const authBtn = document.getElementById("btn-auth-top");
-      const activeCard = document.getElementById("active-user-card");
-
-      if (state.activeUser) {
-        badge.textContent = `@${state.activeUser.username}`;
-        authBtn.textContent = "Cerrar sesión";
-        authBtn.className = "btn btn-secondary btn-sm";
-        authBtn.onclick = cerrarSesion;
-        activeCard.style.display = "block";
-        activeCard.innerHTML = `
-          <span class="badge">Sesión activa</span>
-          <h3>@${state.activeUser.username}</h3>
-          <p style="font-size:0.82rem;">Rol: <strong>${state.activeUser.role}</strong> · Correo: ${state.activeUser.email}</p>
-        `;
-      } else {
-        badge.textContent = "Sin sesión";
-        authBtn.textContent = "Iniciar sesión";
-        authBtn.className = "btn btn-primary btn-sm";
-        authBtn.onclick = abrirModalLogin;
-        activeCard.style.display = "none";
-      }
-
-      renderPortalAdminTotal();
-
-      // Ocultar cuentas registradas al público; solo visible para el dueño
-      const cuentasCard = document.getElementById("card-cuentas-registradas");
-      const listaUsuarios = document.getElementById("lista-usuarios");
-      if (cuentasCard) {
-        if (esDueno()) {
-          cuentasCard.style.display = "block";
-          listaUsuarios.innerHTML = state.users
-            .map(
-              (u) => `
-              <div class="item-card">
-                <div class="item-top">
-                  <div>
-                    <strong>@${u.username}</strong>
-                    <div class="muted-note">${u.email} · Cédula: ${u.cedula || "N/D"}</div>
-                  </div>
-                  <span class="tag ${u.isBlocked ? "tag-danger" : ""}">${u.isBlocked ? "bloqueado" : u.role}</span>
-                </div>
-                <div class="muted-note">${u.city || ""}, ${u.state || ""}, ${u.country || ""} — ${u.address || ""}</div>
-              </div>
-            `
-            )
-            .join("");
-        } else {
-          cuentasCard.style.display = "none";
-          if (listaUsuarios) listaUsuarios.innerHTML = "";
-        }
-      }
-
-      // Técnicos
-      const qUser = (document.getElementById("buscar-usuario-tecnicos")?.value || "").trim().toLowerCase().replace(/^@+/, "");
-      const fEsp = document.getElementById("filtro-especialidad-tecnicos")?.value || "todas";
-      const fUbi = (document.getElementById("filtro-ubicacion-tecnicos")?.value || "").trim().toLowerCase();
-      const fCal = document.getElementById("filtro-calificacion-tecnicos")?.value || "todas";
-      const fExp = document.getElementById("filtro-experiencia-tecnicos")?.value || "todas";
-      const ordTech = document.getElementById("orden-tecnicos")?.value || "calificacion_desc";
-
-      let techsFiltered = state.technicians.filter((t) => {
-        if (!esDueno() && !t.verified) return false;
-        if (filtroRapidoTecnicos === "exp_alta" && Number(t.experience || 0) < 5) return false;
-        if (filtroRapidoTecnicos === "cred_alta" && Number(t.credentialsCount || 0) < 3) return false;
-        if (qUser && !String(t.username || "").toLowerCase().includes(qUser)) return false;
-        if (fEsp !== "todas" && !(t.specialties || []).includes(fEsp)) return false;
-        if (fUbi) {
-          const ubi = `${t.city || ""} ${t.state || ""} ${t.country || ""}`.toLowerCase();
-          if (!ubi.includes(fUbi)) return false;
-        }
-        if (fExp !== "todas" && Number(t.experience || 0) < Number(fExp)) return false;
-        if (fCal === "sin_calificacion" && typeof t.avgRating === "number") return false;
-        if (fCal !== "todas" && fCal !== "sin_calificacion") {
-          if (typeof t.avgRating !== "number" || t.avgRating < Number(fCal)) return false;
-        }
-        return true;
-      });
-
-      techsFiltered.sort((a, b) => {
-        const ra = typeof a.avgRating === "number" ? a.avgRating : -1;
-        const rb = typeof b.avgRating === "number" ? b.avgRating : -1;
-        if (ordTech === "calificacion_desc") return rb - ra;
-        if (ordTech === "calificacion_asc") return ra - rb;
-        if (ordTech === "experiencia_desc") return Number(b.experience || 0) - Number(a.experience || 0);
-        if (ordTech === "experiencia_asc") return Number(a.experience || 0) - Number(b.experience || 0);
-        return 0;
-      });
-
-      document.getElementById("contador-tecnicos-encontrados").textContent =
-        `${techsFiltered.length} ${techsFiltered.length === 1 ? "técnico encontrado" : "técnicos encontrados"}`;
-
-      document.getElementById("lista-tecnicos").innerHTML = techsFiltered.length
-        ? techsFiltered
-            .map((t) => {
-              const calText = typeof t.avgRating === "number" ? `${t.avgRating.toFixed(1)} ★ (${t.ratingCount})` : "Sin calificación";
-              const aprobarBtn =
-                esDueno() && !t.verified
-                  ? `<button type="button" class="btn btn-success btn-sm" onclick="aprobarTecnico('${t.id}')">Verificar</button>`
-                  : "";
-              return `
-                <div class="item-card">
-                  <div class="item-top">
-                    <div>
-                      <strong>@${t.username}</strong>
-                      <div class="tech-badges-row">
-                        <span class="tag ${t.verified ? "tag-ok" : "tag-warn"}">${t.verified ? "Verificado" : "En revisión"}</span>
-                        <span class="rating-pill">${calText}</span>
-                        <span class="cred-pill">${t.credentialsCount || 0} credenciales</span>
-                      </div>
-                    </div>
-                    <div style="display:flex;gap:6px;">
-                      ${aprobarBtn}
-                      <button type="button" class="btn btn-secondary btn-sm" onclick="abrirCredencialesTecnico('${t.id}')">Ver credenciales</button>
-                    </div>
-                  </div>
-                  <p style="font-size:0.8rem;">${t.bio || ""}</p>
-                  <div class="detail-grid">
-                    <div><span>Especialidades:</span><br/><strong>${(t.specialties || []).join(", ")}</strong></div>
-                    <div><span>Experiencia / Zona:</span><br/><strong>${t.experience || 0} años · ${t.city || ""}</strong></div>
-                  </div>
-                </div>
-              `;
-            })
-            .join("")
-        : `<p class="muted-note">No hay técnicos que coincidan con el filtro.</p>`;
-
-      // Selector de técnico preferido en solicitudes
-      const prefSelect = document.getElementById("sol-tecnico-preferido");
-      if (prefSelect) {
-        const currentPref = prefSelect.value;
-        const verifiedTechs = state.technicians.filter((t) => t.verified);
-        prefSelect.innerHTML =
-          `<option value="">Cualquier técnico verificado disponible</option>` +
-          verifiedTechs.map((t) => `<option value="${t.username}">@${t.username} (${(t.specialties || []).join(", ")})</option>`).join("");
-        prefSelect.value = currentPref;
-      }
-
-      // Selector de filtro por técnico en solicitudes
-      const filterTechSel = document.getElementById("filtro-solicitudes-tecnico");
-      if (filterTechSel) {
-        const cur = filterTechSel.value;
-        const allTechNames = Array.from(new Set(state.technicians.map((t) => t.username)));
-        filterTechSel.innerHTML =
-          `<option value="todas">Todos los técnicos</option>` +
-          `<option value="sin_asignar">Sin técnico asignado</option>` +
-          allTechNames.map((u) => `<option value="${u}">@${u}</option>`).join("");
-        filterTechSel.value = cur;
-      }
-
-      // Contadores de filtros rápidos de solicitudes
-      const cTodas = state.requests.length;
-      const cDisp = state.requests.filter((r) => !r.technician && r.status !== "culminada").length;
-      const cAsig = state.requests.filter((r) => Boolean(r.technician) && r.status === "asignada").length;
-      const cConf = state.requests.filter((r) => r.status === "pendiente_confirmar").length;
-      const cCulm = state.requests.filter((r) => r.status === "culminada").length;
-
-      document.getElementById("chip-sol-todas").textContent = `Todas (${cTodas})`;
-      document.getElementById("chip-sol-disponibles").textContent = `Disponibles (${cDisp})`;
-      document.getElementById("chip-sol-asignadas").textContent = `Asignadas (${cAsig})`;
-      document.getElementById("chip-sol-por-confirmar").textContent = `Por confirmar (${cConf})`;
-      document.getElementById("chip-sol-culminadas").textContent = `Culminadas (${cCulm})`;
-
-      // Solicitudes filtradas
-      const qSol = (document.getElementById("buscar-solicitudes")?.value || "").trim().toLowerCase().replace(/^@+/, "");
-      const fSolEst = document.getElementById("filtro-solicitudes-estado")?.value || "todas";
-      const fSolCat = document.getElementById("filtro-solicitudes-categoria")?.value || "todas";
-      const fSolTech = document.getElementById("filtro-solicitudes-tecnico")?.value || "todas";
-      const ordSol = document.getElementById("orden-solicitudes")?.value || "fecha_desc";
-
-      let reqs = state.requests.filter((r) => {
-        if (fSolEst === "sin_tecnico" && (r.technician || r.status === "culminada")) return false;
-        if (fSolEst === "asignadas" && (!r.technician || r.status !== "asignada")) return false;
-        if (fSolEst === "pendiente_confirmar" && r.status !== "pendiente_confirmar") return false;
-        if (fSolEst === "culminada" && r.status !== "culminada") return false;
-        if (fSolCat !== "todas" && r.category !== fSolCat) return false;
-        if (fSolTech === "sin_asignar" && r.technician) return false;
-        if (fSolTech !== "todas" && fSolTech !== "sin_asignar" && r.technician !== fSolTech) return false;
-        if (qSol) {
-          const hay = `${r.equipment || ""} ${r.requester || ""} ${r.technician || ""}`.toLowerCase();
-          if (!hay.includes(qSol)) return false;
-        }
-        return true;
-      });
-
-      reqs.sort((a, b) => {
-        if (ordSol === "monto_desc") return Number(b.laborAmount || 0) - Number(a.laborAmount || 0);
-        if (ordSol === "monto_asc") return Number(a.laborAmount || 0) - Number(b.laborAmount || 0);
-        if (ordSol === "fecha_asc") return String(a.date || "").localeCompare(String(b.date || ""));
-        return String(b.date || "").localeCompare(String(a.date || ""));
-      });
-
-      document.getElementById("contador-solicitudes-visibles").textContent =
-        `${reqs.length} ${reqs.length === 1 ? "solicitud" : "solicitudes"}`;
-
-      document.getElementById("lista-solicitudes").innerHTML = reqs.length
-        ? reqs
-            .map((r) => {
-              const isTechOrOwner =
-                state.activeUser &&
-                (esDueno() || state.activeUser.role === "tecnico" || state.technicians.some((t) => t.username === state.activeUser.username));
-              const isClientOrOwner =
-                state.activeUser && (esDueno() || state.activeUser.username === r.requester);
-
-              const btnTomar =
-                isTechOrOwner && !r.technician && r.status !== "culminada"
-                  ? `<button type="button" class="btn btn-primary btn-sm" onclick="tomarTrabajo('${r.id}')">Tomar trabajo con este cliente</button>`
-                  : "";
-              const btnReporte =
-                isTechOrOwner && r.status !== "culminada"
-                  ? `<button type="button" class="btn btn-secondary btn-sm" onclick="abrirModalReporteTecnico('${r.id}')">Reportar trabajo</button>`
-                  : "";
-              const btnCulminar =
-                isClientOrOwner && r.status !== "culminada"
-                  ? `<button type="button" class="btn btn-success btn-sm" onclick="abrirModalCulminarCalificarPagar('${r.id}')">Culminar, calificar y pagar</button>`
-                  : "";
-
-              const stClass =
-                r.status === "culminada" ? "tag-ok" : r.status === "pendiente_confirmar" ? "tag-warn" : "tag";
-              const stLabel =
-                r.status === "culminada"
-                  ? "Culminada y pagada"
-                  : r.status === "pendiente_confirmar"
-                  ? "Por confirmar y pagar"
-                  : r.technician
-                  ? `Asignada a @${r.technician}`
-                  : "Disponible";
-
-              return `
-                <div class="item-card">
-                  <div class="item-top">
-                    <div>
-                      <strong>${r.equipment}</strong>
-                      <div class="muted-note">Cliente: @${r.requester} · ${r.serviceType} · ${r.date || ""}</div>
-                    </div>
-                    <span class="tag ${stClass}">${stLabel}</span>
-                  </div>
-                  <p style="font-size:0.82rem;">${r.details || ""}</p>
-                  ${r.workPerformed ? `<p style="font-size:0.8rem;margin-top:6px;color:#cbd5e1;"><strong>Trabajo realizado:</strong> ${r.workPerformed}</p>` : ""}
-                  <div class="detail-grid">
-                    <div><span>Estimado servicio:</span><br/><strong>$${Number(r.laborAmount || 0).toFixed(2)} USD</strong><br/><span class="muted-note">${formatVes(r.laborAmount || 0)}</span></div>
-                    <div><span>Total pagado:</span><br/><strong>${r.paidInApp ? "$" + Number(r.totalPaid || 0).toFixed(2) + " USD" : "Pendiente"}</strong><br/><span class="muted-note">${r.paidInApp ? formatVes(r.totalPaid || 0) : ""}</span></div>
-                  </div>
-                  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
-                    ${btnTomar}
-                    ${btnReporte}
-                    ${btnCulminar}
-                  </div>
-                </div>
-              `;
-            })
-            .join("")
-        : `<p class="muted-note">No hay solicitudes con los filtros seleccionados.</p>`;
-
-      // Comisiones interno (solo dueño)
-      const cardCom = document.getElementById("card-comisiones-interno");
-      const panelCom = document.getElementById("panel-comisiones-interno");
-      if (cardCom && panelCom) {
-        if (esDueno()) {
-          cardCom.style.display = "block";
-          panelCom.innerHTML = `
-            <div class="private-commission-box">
-              <div><strong>Comisión configurada:</strong> ${(OWNER_COMMISSION_RATE * 100).toFixed(0)}% sobre mano de obra</div>
-              <div><strong>Saldo acumulado Dueño:</strong> $${Number(state.wallets.owner || 0).toFixed(2)} USD (${formatVes(state.wallets.owner || 0)})</div>
-              <div><strong>Ventas de repuestos / consumibles:</strong> $${Number(state.wallets.partsSales || 0).toFixed(2)} USD (${formatVes(state.wallets.partsSales || 0)})</div>
-            </div>
-          `;
-        } else {
-          cardCom.style.display = "none";
-          panelCom.innerHTML = "";
-        }
-      }
-
-      // Recargas y retiros en vista Wallet y Hist.
-      const listaRecargas = document.getElementById("lista-recargas-wallet");
-      if (listaRecargas) {
-        const visibleTopups = !state.activeUser
-          ? []
-          : esDueno()
-          ? state.topups
-          : state.topups.filter((t) => t.username === state.activeUser.username);
-
-        listaRecargas.innerHTML = visibleTopups.length
-          ? visibleTopups
-              .map((t) => {
-                const isPend = t.status === "pendiente";
-                const approveBtn =
-                  esDueno() && isPend
-                    ? `<button type="button" class="btn btn-success btn-sm" onclick="aprobarRecargaWallet('${t.id}')">Aprobar recarga</button>`
-                    : "";
-                return `
-                  <div class="item-card">
-                    <div class="item-top">
-                      <div>
-                        <strong>$${Number(t.amountUsd || 0).toFixed(2)} USD</strong>
-                        <div class="muted-note">${formatVes(t.amountUsd || 0)} · ${t.method} · ${t.network} · Ref: <strong>${t.reference}</strong></div>
-                        <div class="muted-note">Usuario: @${t.username} · ${t.date}</div>
-                      </div>
-                      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-                        <span class="tag ${isPend ? "tag-warn" : "tag-ok"}">${isPend ? "Pendiente" : "Aprobada"}</span>
-                        ${approveBtn}
-                      </div>
-                    </div>
-                  </div>
-                `;
-              })
-              .join("")
-          : `<p class="muted-note">Sin recargas registradas para mostrar.</p>`;
-      }
-
-      const listaRetiros = document.getElementById("lista-retiros-wallet");
-      if (listaRetiros) {
-        const visibleWd = !state.activeUser
-          ? []
-          : esDueno()
-          ? state.withdrawals
-          : state.withdrawals.filter((w) => w.username === state.activeUser.username);
-
-        listaRetiros.innerHTML = visibleWd.length
-          ? visibleWd
-              .map(
-                (w) => `
-                <div class="item-card">
-                  <div class="item-top">
-                    <div>
-                      <strong>$${Number(w.amount || 0).toFixed(2)} USD</strong>
-                      <div class="muted-note">${formatVes(w.amount || 0)} · ${w.method} · ${w.bank || ""}</div>
-                      <div class="muted-note">Destino: ${w.idPhone || ""} · ${w.destination || ""} · @${w.username}</div>
-                    </div>
-                    <span class="tag tag-ok">${w.status}</span>
-                  </div>
-                </div>
-              `
-              )
-              .join("")
-          : `<p class="muted-note">Sin retiros registrados.</p>`;
-      }
-
-      // Wallets e historial privado
-      const panelWallets = document.getElementById("panel-wallets");
-      const histPriv = document.getElementById("contenido-historial-privado");
-      if (!state.activeUser) {
-        panelWallets.innerHTML = `<p class="muted-note" style="margin-top:8px;">Inicia sesión para consultar tu saldo disponible en USD y Bolívares (VES).</p>`;
-        histPriv.innerHTML = `<p class="muted-note" style="margin-top:8px;">Inicia sesión para ver tu historial privado de servicios, repuestos y pagos.</p>`;
-      } else if (esDueno()) {
-        panelWallets.innerHTML = `
-          <div class="wallet-grid">
-            <div class="wallet-box">
-              <span>Wallet Dueño (Comisiones)</span>
-              <strong>$${Number(state.wallets.owner || 0).toFixed(2)}</strong>
-              <small>${formatVes(state.wallets.owner || 0)}</small>
-            </div>
-            <div class="wallet-box">
-              <span>Ventas Repuestos</span>
-              <strong>$${Number(state.wallets.partsSales || 0).toFixed(2)}</strong>
-              <small>${formatVes(state.wallets.partsSales || 0)}</small>
-            </div>
-          </div>
-        `;
-        const partsHtml = state.partsSales
-          .map(
-            (p) => `
-            <div class="item-card">
-              <div class="item-top">
-                <div>
-                  <strong>${p.item} (x${p.quantity})</strong>
-                  <div class="muted-note">Cliente: @${p.client} · ${p.supplyType} · ${p.branch}</div>
-                  ${p.partCode || p.partNumber ? `<div class="muted-note">Código: <strong>${p.partCode || "N/A"}</strong> · N° Parte: <strong>${p.partNumber || "N/A"}</strong></div>` : ""}
-                </div>
-                <span class="tag tag-ok">$${Number(p.amountPaid || 0).toFixed(2)}</span>
-              </div>
-              ${p.partPhotoUrl ? `<img src="${p.partPhotoUrl}" class="part-thumb" alt="Foto de ${p.item}" />` : ""}
-            </div>
-          `
-          )
-          .join("");
-        histPriv.innerHTML = partsHtml || `<p class="muted-note">Sin movimientos registrados.</p>`;
-      } else {
-        const u = state.activeUser.username;
-        const clientBal = Number(state.wallets.users[u] || 0);
-        const techBal = Number(state.wallets.technicians[u] || 0);
-        panelWallets.innerHTML = `
-          <div class="wallet-grid">
-            <div class="wallet-box">
-              <span>Saldo Cliente (@${u})</span>
-              <strong>$${clientBal.toFixed(2)}</strong>
-              <small>${formatVes(clientBal)}</small>
-            </div>
-            <div class="wallet-box">
-              <span>Saldo Técnico (@${u})</span>
-              <strong>$${techBal.toFixed(2)}</strong>
-              <small>${formatVes(techBal)}</small>
-            </div>
-          </div>
-        `;
-        const myParts = state.partsSales.filter((p) => p.client === u);
-        histPriv.innerHTML = myParts.length
-          ? myParts
-              .map(
-                (p) => `
-                <div class="item-card">
-                  <div class="item-top">
-                    <div>
-                      <strong>${p.item} (x${p.quantity})</strong>
-                      <div class="muted-note">${p.supplyType} · ${p.branch} · ${p.date}</div>
-                      ${p.partCode || p.partNumber ? `<div class="muted-note">Código: <strong>${p.partCode || "N/A"}</strong> · N° Parte: <strong>${p.partNumber || "N/A"}</strong></div>` : ""}
-                    </div>
-                    <span class="tag">$${Number(p.amountPaid || 0).toFixed(2)}</span>
-                  </div>
-                  ${p.partPhotoUrl ? `<img src="${p.partPhotoUrl}" class="part-thumb" alt="Foto de ${p.item}" />` : ""}
-                </div>
-              `
-              )
-              .join("")
-          : `<p class="muted-note">Aún no tienes solicitudes de repuestos ni movimientos.</p>`;
-      }
-    }
-
-    actualizarEquivalenteRetiro();
-    renderTodo();
-    restaurarSesionSupabase();
-  </script>
-</body>
-</html>
+      const appRating = Number(document.getElementById
