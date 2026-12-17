@@ -782,6 +782,8 @@
       z-index: 120;
       display: none;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      max-width: 92vw;
+      text-align: center;
     }
 
     .toast.show {
@@ -1006,6 +1008,8 @@
         </button>
       </div>
     </header>
+
+    <div id="rls-diagnostic-banner" class="card" style="display:none;border-color:var(--danger);background:rgba(239,68,68,0.08);"></div>
 
     <!-- VISTA 1: INICIO -->
     <section id="view-inicio" class="view active">
@@ -1906,6 +1910,33 @@
 
     const OWNER_COMMISSION_RATE = 0.10;
     let fotoRepuestoActualDataUrl = "";
+    let rlsRecursionDetected = false;
+
+    function esErrorRecursionRls(err) {
+      const texto = `${err?.message || ""} ${err?.details || ""} ${err?.code || ""}`.toLowerCase();
+      return texto.includes("infinite recursion") || texto.includes("42p17");
+    }
+
+    function actualizarDiagnosticoRls() {
+      const banner = document.getElementById("rls-diagnostic-banner");
+      if (!banner) return;
+      if (!rlsRecursionDetected) {
+        banner.style.display = "none";
+        banner.innerHTML = "";
+        return;
+      }
+      banner.style.display = "block";
+      banner.innerHTML = `
+        <span class="badge" style="background:rgba(239,68,68,0.16);color:#f87171;border-color:rgba(239,68,68,0.4);">Aviso RLS en Supabase (42P17)</span>
+        <h3>Recursión infinita detectada en políticas de public.profiles</h3>
+        <p style="font-size:0.82rem;margin-top:4px;">
+          La app ya está funcionando con tu sesión y datos locales, pero PostgreSQL sigue bloqueando lecturas directas de <code>public.profiles</code> por una política en la base de datos.
+        </p>
+        <p class="muted-note">
+          Revisa en <strong>SQL Editor</strong> con <code>pg_policies</code> que no quede ninguna política antigua (como <code>profiles_insert_self</code>) consultando <code>public.profiles</code> sin <code>es_dueno_auth()</code>.
+        </p>
+      `;
+    }
 
     function previsualizarFotoRepuesto(event) {
       const file = event.target.files && event.target.files[0];
@@ -2181,7 +2212,7 @@
       return {
         id: profile?.id || authUser.id,
         authUserId: authUser.id,
-        username: profile?.username || fallbackUsername,
+        username: profile?.username || (esCorreoDueno ? "dueno_multifix" : fallbackUsername),
         email: authUser.email || profile?.email || "",
         role: rolNormalizado,
         clientVerified: esCorreoDueno ? true : Boolean(profile?.client_verified),
@@ -2201,6 +2232,10 @@
           .maybeSingle();
 
         if (errAuth) {
+          if (esErrorRecursionRls(errAuth)) {
+            rlsRecursionDetected = true;
+            return null;
+          }
           console.warn("Error leyendo perfil por auth_user_id:", errAuth.message);
           mostrarToast("Aviso perfil: " + errAuth.message);
         }
@@ -2214,6 +2249,10 @@
             .maybeSingle();
 
           if (errEmail) {
+            if (esErrorRecursionRls(errEmail)) {
+              rlsRecursionDetected = true;
+              return null;
+            }
             console.warn("Error leyendo perfil por email:", errEmail.message);
             mostrarToast("Aviso perfil por email: " + errEmail.message);
           }
@@ -2234,6 +2273,10 @@
 
         return null;
       } catch (err) {
+        if (esErrorRecursionRls(err)) {
+          rlsRecursionDetected = true;
+          return null;
+        }
         console.warn("Excepción al cargar perfil autenticado:", err.message || err);
         return null;
       }
@@ -2259,7 +2302,7 @@
 
       renderTodo();
 
-      if (mostrarBienvenida && state.activeUser) {
+      if (mostrarBienvenida && state.activeUser && !rlsRecursionDetected) {
         mostrarToast(
           esDueno()
             ? `Sesión iniciada como Dueño (@${state.activeUser.username}). Portal de Administrador Total habilitado.`
@@ -2274,6 +2317,7 @@
       if (!supabaseClient) return;
 
       try {
+        let recursionEnEstaCarga = false;
         const [profilesRes, techsRes, reqsRes, partsRes, topupsRes, wdRes] = await Promise.all([
           supabaseClient.from("profiles").select("*").order("created_at", { ascending: false }),
           supabaseClient.from("technicians").select("*").order("created_at", { ascending: false }),
@@ -2284,12 +2328,23 @@
         ]);
 
         const erroresConsulta = [];
-        if (profilesRes.error) erroresConsulta.push("profiles: " + profilesRes.error.message);
-        if (techsRes.error) erroresConsulta.push("technicians: " + techsRes.error.message);
-        if (reqsRes.error) erroresConsulta.push("service_requests: " + reqsRes.error.message);
-        if (partsRes.error) erroresConsulta.push("parts_orders: " + partsRes.error.message);
-        if (topupsRes.error) erroresConsulta.push("wallet_topups: " + topupsRes.error.message);
-        if (wdRes.error) erroresConsulta.push("wallet_withdrawals: " + wdRes.error.message);
+        [
+          ["profiles", profilesRes.error],
+          ["technicians", techsRes.error],
+          ["service_requests", reqsRes.error],
+          ["parts_orders", partsRes.error],
+          ["wallet_topups", topupsRes.error],
+          ["wallet_withdrawals", wdRes.error]
+        ].forEach(([tabla, err]) => {
+          if (!err) return;
+          if (esErrorRecursionRls(err)) {
+            recursionEnEstaCarga = true;
+          } else {
+            erroresConsulta.push(`${tabla}: ${err.message}`);
+          }
+        });
+
+        rlsRecursionDetected = recursionEnEstaCarga;
 
         if (erroresConsulta.length) {
           console.warn("Errores al consultar Supabase:", erroresConsulta);
@@ -2304,11 +2359,11 @@
               authUserId: p.auth_user_id,
               username: p.username,
               email: p.email,
-              cedula: p.cedula || "",
+              cedula: p.cedula || p.id_document || "",
               city: p.city || "",
-              state: p.state || "",
+              state: p.state || p.state_region || "",
               country: p.country || "",
-              address: p.address || "",
+              address: p.address || p.address_detail || "",
               idFileName: p.id_file_path || "",
               passportFileName: p.passport_file_path || null,
               role: esDuenoPerfil ? "dueno" : (p.role || "cliente"),
@@ -2443,6 +2498,11 @@
         guardarEstado();
         renderTodo();
       } catch (err) {
+        if (esErrorRecursionRls(err)) {
+          rlsRecursionDetected = true;
+          renderTodo();
+          return;
+        }
         console.warn("No se pudo sincronizar con Supabase:", err.message || err);
         mostrarToast("Error sincronizando Supabase: " + (err.message || err));
       }
@@ -2590,6 +2650,7 @@
         await supabaseClient.auth.signOut();
       }
       state.activeUser = null;
+      rlsRecursionDetected = false;
       guardarEstado();
       mostrarToast("Sesión cerrada.");
       renderTodo();
@@ -2658,10 +2719,13 @@
           role: roleAsignado,
           client_verified: esCorreoDueno,
           cedula,
+          id_document: cedula,
           city,
           state: stateName,
+          state_region: stateName,
           country,
           address,
+          address_detail: address,
           id_file_path: idFilePath,
           passport_file_path: passportFilePath
         })
@@ -3756,6 +3820,8 @@
 
     function renderTodo() {
       try {
+        actualizarDiagnosticoRls();
+
         const fxInput = document.getElementById("fx-rate-input");
         if (fxInput && document.activeElement !== fxInput) {
           fxInput.value = getFxRate().toFixed(2);
