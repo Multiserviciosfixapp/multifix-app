@@ -2057,7 +2057,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(mostrarToast._timer);
-      mostrarToast._timer = setTimeout(() => el.classList.remove("show"), 3400);
+      mostrarToast._timer = setTimeout(() => el.classList.remove("show"), 4200);
     }
 
     function esDueno() {
@@ -2143,6 +2143,7 @@
 
         if (errAuth) {
           console.warn("Error leyendo perfil por auth_user_id:", errAuth.message);
+          mostrarToast("Aviso perfil: " + errAuth.message);
         }
         if (byAuthId) return byAuthId;
 
@@ -2155,6 +2156,7 @@
 
           if (errEmail) {
             console.warn("Error leyendo perfil por email:", errEmail.message);
+            mostrarToast("Aviso perfil por email: " + errEmail.message);
           }
 
           if (byEmail) {
@@ -2221,6 +2223,19 @@
           supabaseClient.from("wallet_topups").select("*").order("created_at", { ascending: false }),
           supabaseClient.from("wallet_withdrawals").select("*").order("created_at", { ascending: false })
         ]);
+
+        const erroresConsulta = [];
+        if (profilesRes.error) erroresConsulta.push("profiles: " + profilesRes.error.message);
+        if (techsRes.error) erroresConsulta.push("technicians: " + techsRes.error.message);
+        if (reqsRes.error) erroresConsulta.push("service_requests: " + reqsRes.error.message);
+        if (partsRes.error) erroresConsulta.push("parts_orders: " + partsRes.error.message);
+        if (topupsRes.error) erroresConsulta.push("wallet_topups: " + topupsRes.error.message);
+        if (wdRes.error) erroresConsulta.push("wallet_withdrawals: " + wdRes.error.message);
+
+        if (erroresConsulta.length) {
+          console.warn("Errores al consultar Supabase:", erroresConsulta);
+          mostrarToast("Error de lectura en Supabase -> " + erroresConsulta[0]);
+        }
 
         if (profilesRes.data) {
           state.users = profilesRes.data.map((p) => ({
@@ -2366,6 +2381,7 @@
         renderTodo();
       } catch (err) {
         console.warn("No se pudo sincronizar con Supabase:", err.message || err);
+        mostrarToast("Error sincronizando Supabase: " + (err.message || err));
       }
     }
 
@@ -2376,6 +2392,7 @@
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) {
           console.warn("Error obteniendo sesión:", error.message);
+          mostrarToast("Error de sesión: " + error.message);
           return;
         }
 
@@ -2609,7 +2626,7 @@
           }
         }
 
-        await supabaseClient.from("technicians").insert({
+        const { error: techInsertError } = await supabaseClient.from("technicians").insert({
           profile_id: insertedProfile.id,
           username,
           email,
@@ -2623,6 +2640,10 @@
           country,
           verified: false
         });
+
+        if (techInsertError) {
+          mostrarToast("Perfil creado, pero falló technicians: " + techInsertError.message);
+        }
       }
 
       state.activeUser = construirUsuarioActivoDesdePerfil(authData.user, insertedProfile);
@@ -2722,7 +2743,7 @@
       }
 
       document.getElementById("form-ascenso-tecnico").reset();
-      mostrarToast("Postulación enviada. Queda en revisión hasta verificación.");
+      mostrarToast("Postulación enviada. Ya puedes ver tu perfil en revisión hasta verificación.");
       renderTodo();
     }
 
@@ -3615,8 +3636,11 @@
         const fExp = document.getElementById("filtro-experiencia-tecnicos")?.value || "todas";
         const ordTech = document.getElementById("orden-tecnicos")?.value || "calificacion_desc";
 
+        const activeUsername = String(state.activeUser?.username || "").toLowerCase();
+
         let techsFiltered = state.technicians.filter((t) => {
-          if (!esDueno() && !t.verified) return false;
+          const esPropio = Boolean(activeUsername && String(t.username || "").toLowerCase() === activeUsername);
+          if (!esDueno() && !t.verified && !esPropio) return false;
           if (filtroRapidoTecnicos === "exp_alta" && Number(t.experience || 0) < 5) return false;
           if (filtroRapidoTecnicos === "cred_alta" && Number(t.credentialsCount || 0) < 3) return false;
           if (qUser && !String(t.username || "").toLowerCase().includes(qUser)) return false;
